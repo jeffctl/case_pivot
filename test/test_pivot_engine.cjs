@@ -4,6 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const zlib = require('node:zlib');
 const P = require('../js/pivot_engine.js');
+const { createDecoder } = require('../js/pivot_decode.js');
 const samplesDir = path.join(__dirname, '..', '.local_samples');
 let passed = 0;
 function test(name, fn) {
@@ -260,6 +261,58 @@ async function asyncTest(name, fn) {
     await assert.rejects(P.decodeInput(new Uint8Array([0xff, 0xfe, 0x00])), /UTF-8/);
     const truncated = zlib.gzipSync(raw).subarray(0, 12);
     await assert.rejects(P.decodeInput(truncated), /Gzip decompression failed/);
+  });
+  await asyncTest('Encoded case arrays preserve reported totals, exact IDs and source strings', async () => {
+    const rows = [{
+      id: 'example-001',
+      name: 'Example detection',
+      created: '2030-01-01T10:00:00Z',
+      occurred: '2030-01-01T09:00:00Z',
+      CustomFields: { commandline: 'cmd.exe /c "C:\\Example\\Case file.exe"', rawJSON: '{"unfinished":' }
+    }];
+    const packed = zlib.gzipSync(JSON.stringify(rows)).toString('base64');
+    for (const key of ['data', 'incidents']) {
+      const input = JSON.stringify({ total: key === 'data' ? 5 : '5', [key]: packed.replace(/.{1,12}/g, '$&\n') });
+      const decoded = await P.decodeInput(input);
+      assert.equal(decoded.encoding, 'plain');
+      const parsed = await P.parseDecodedInput(decoded);
+      assert.equal(parsed.format, 'json');
+      assert.equal(P.selectCandidate(parsed), 0);
+      assert.equal(parsed.candidates[0].path, '$.' + key);
+      assert.equal(parsed.candidates[0].total, 5);
+      assert.deepEqual(parsed.candidates[0].rows, rows);
+    }
+    const original = { total: 5, data: packed, metadata: { source: 'example' }, ['__proto__']: { example: true } };
+    const decoder = createDecoder();
+    const expanded = await decoder.decodeEnvelope(original);
+    assert.deepEqual(expanded.data, rows);
+    assert.equal(original.data, packed);
+    assert.strictEqual(expanded.metadata, original.metadata);
+    assert.strictEqual(Object.getPrototypeOf(expanded), Object.prototype);
+    assert.strictEqual(expanded.__proto__, original.__proto__);
+    assert.strictEqual(await decoder.decodeEnvelope(expanded), expanded);
+    const singleton = { ...rows[0], data: 'H4sI*source-field' };
+    assert.strictEqual(await decoder.decodeEnvelope(singleton), singleton);
+    assert.deepEqual((await P.parseDecodedInput({ text: JSON.stringify(singleton) })).candidates[0].rows, [singleton]);
+  });
+  await asyncTest('Packed envelope rejects malformed content without exposing it', async () => {
+    const parseRows = async data => P.parseDecodedInput(await P.decodeInput(JSON.stringify({ total: 1, data })));
+    const pack = text => zlib.gzipSync(text).toString('base64');
+    await assert.rejects(parseRows('H4sI*not-valid'), /Invalid base64/);
+    await assert.rejects(parseRows(pack('[invalid example content')), {
+      message: 'The encoded case rows are not valid JSON. Copy the complete response body.'
+    });
+    await assert.rejects(parseRows(pack('[{"id":"example-001"},null]')), /must be a JSON array of objects/);
+    await assert.rejects(P.parseDecodedInput({ text: JSON.stringify({ log: { entries: [] }, data: 'H4sI*not-valid' }) }), /HAR/);
+  });
+  await asyncTest('Shared gzip decoder enforces its byte budget and cancels on abort', async () => {
+    const zipped = zlib.gzipSync('x'.repeat(1024));
+    const limited = createDecoder({ maxBytes: 128 });
+    await assert.rejects(limited.decodeEnvelope({ total: 1, data: zipped.toString('base64') }), { code: 'INPUT_SIZE_LIMIT' });
+    const controller = new AbortController();
+    const decoding = P.decodeInput(zipped, { signal: controller.signal });
+    controller.abort();
+    await assert.rejects(decoding, { name: 'AbortError' });
   });
   await asyncTest('40 MB decoded bound stops compressed expansion and raw oversized text', async () => {
     const oversized = 'x'.repeat(40000001);

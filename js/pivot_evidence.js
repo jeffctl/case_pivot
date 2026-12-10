@@ -8,8 +8,9 @@
 
   var own = function (o, k) { return Object.prototype.hasOwnProperty.call(o, k); };
   var MAX_SOURCE = 524288, MAX_SOURCES = 64, MAX_SECTIONS = 500, MAX_REFERENCES = 1000;
+  var MAX_COMMAND_LENGTH = 16384, MAX_COMMAND_MATCHES = 100, MAX_ANCHOR_TAIL = 256;
   var EXTENSIONS = 'dylib|psm1|psd1|docm|xlsm|pptm|exe|dll|xll|sys|ps1|bat|cmd|vbs|vbe|jse|wsf|wsh|hta|msi|msp|scr|com|cpl|ocx|jar|elf|app|deb|rpm|pkg|lnk|js|py|sh|so';
-  var LABELS = 'Tactic|Technique|Host|User|Severity|Grandparent File Path|Grandparent Process Path|Parent File Path|Parent Command Line|Process Path|Process Command Line|File Hash|For additional details, visit CrowdStrike URL';
+  var LABELS = 'Tactic|Technique|Host|User|Severity|Grandparent File Path|Grandparent Process Path|Grandparent (?:Process )?Command Line|Parent File Path|Parent Process Path|Parent (?:Process )?Command Line|Process Path|Process Command Line|File Hash|For additional details, visit CrowdStrike URL';
 
   function invalidFilename(value) {
     if (!value || !value.trim()) return 'Empty filename';
@@ -135,6 +136,116 @@
     return sections;
   }
 
+  function visitCommands(row, commandField, core, visit, onLimit) {
+    var sources = [], sourceSeen = new Set();
+    function addSource(item, labelled) {
+      if (sourceSeen.has(item.source)) return;
+      sourceSeen.add(item.source);
+      if (sources.length >= MAX_SOURCES) {
+        if (onLimit) onLimit('', item.source, 'Evidence not scanned: source limit reached');
+        return;
+      }
+      item.labelled = labelled; sources.push(item);
+    }
+    Object.keys(row).filter(function (key) { return /(?:^|\.)threatdescription$/i.test(key); }).forEach(function (key) {
+      var parsed = readField(row, key, core);
+      sourcesFrom(parsed.field, parsed.value).forEach(function (item) { addSource(item, true); });
+    });
+    if (commandField && !/(?:^|\.)tachyon(?:summary|findings)$/i.test(commandField)) {
+      var command = readField(row, commandField, core);
+      sourcesFrom(command.field, command.value).forEach(function (item) { addSource(item, /(?:^|\.)threatdescription$/i.test(commandField)); });
+    }
+    sources.some(function (item) {
+      var text = item.text;
+      if (text.length > MAX_SOURCE) {
+        if (onLimit) onLimit('', item.source, 'Evidence not scanned: source exceeds ' + MAX_SOURCE + ' characters');
+        return false;
+      }
+      var sections = item.labelled ? commandSections(text) : [{ section: 'Command line', start: 0, end: text.length }];
+      if (sections.length > MAX_SECTIONS) {
+        if (onLimit) onLimit('', item.source, 'Evidence not scanned: source exceeds ' + MAX_SECTIONS + ' command sections');
+        return false;
+      }
+      return sections.some(function (section) { return visit(item, section); });
+    });
+  }
+
+  function visitReferencedFiles(text, section, first, visit) {
+    var regex = new RegExp('\\.(?:' + EXTENSIONS + ')', 'gi'), match;
+    var sectionText = text.slice(section.start, section.end);
+    while ((match = regex.exec(sectionText))) {
+      var dot = section.start + match.index, end = section.start + regex.lastIndex;
+      if (!rightBoundary(text, end, section.end)) continue;
+      var span = filenameSpan(text, dot, end, section.start);
+      if (!span || span.start >= first.start && span.end <= first.end) continue;
+      if (visit(span) === false) break;
+    }
+  }
+
+  function leadingArguments(args) {
+    var head = [], remaining = args.trimStart();
+    while (head.length < 12) {
+      var token = /^[^\s;|&<>]+/.exec(remaining);
+      if (!token) break;
+      var value = token[0];
+      var option = /^((?:-{1,2}|\/)[a-z][a-z0-9_-]{0,62})(?:([=:])(.*))?$/i.exec(value);
+      if (option) {
+        head.push(option[1] + (option[2] || ''));
+        if (option[2]) break;
+      } else if (!head.length && /^[a-z][a-z0-9_-]{0,31}$/i.test(value)) head.push(value);
+      else break;
+      remaining = remaining.slice(value.length).trimStart();
+    }
+    return head;
+  }
+
+  function hasSeparateCommand(args) {
+    var quote = '';
+    for (var i = 0; i < args.length; i++) {
+      var ch = args[i], next = args[i + 1];
+      if ((ch === '\\' || ch === '`') && (next === '"' || next === "'")) { i++; continue; }
+      if (quote) { if (ch === quote) quote = ''; }
+      else if (ch === '"' || ch === "'") quote = ch;
+      else if (/[;|&<>\r\n]/.test(ch)) return true;
+    }
+    return quote !== '';
+  }
+
+  function commandMatches(row, mapping, core) {
+    var matches = [], commandField = (mapping || {}).commandline;
+    if (/(?:^|\.|\[")(?:tachyon(?:summary|findings)|(?:grand)?parent[ _-]*(?:process[ _-]*)?(?:command|cmd)[ _-]*line)(?:$|"\])/i.test(commandField || '')) commandField = '';
+    visitCommands(row || {}, commandField, core, function (item, section) {
+      if (section.end - section.start > MAX_COMMAND_LENGTH) return false;
+      var text = item.text.slice(section.start, section.end);
+      var original = text.trim();
+      if (!original || /[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/.test(original)) return false;
+      var start = section.start + text.indexOf(original), end = start + original.length;
+      var first = firstToken(item.text, start, end);
+      var launcher = item.text.slice(first.start, first.end);
+      if (/^["']/.test(launcher)) launcher = launcher.slice(1, -1);
+      launcher = launcher.split(/[\\/]/).pop();
+      if (!launcher || invalidReference(launcher) || !/^[a-z0-9_\u0080-\uffff][a-z0-9_\u0080-\uffff .()+-]{0,127}$/i.test(launcher)) return false;
+      if (/\s/.test(launcher) && !/\.[a-z0-9]{1,12}$/i.test(launcher)) return false;
+      var args = item.text.slice(first.end, end);
+      if (!/^\s+[^\s;|&<>]/.test(args) || /^(?:not (?:available|found|reported)|no command (?:line|available)|unable to .*)$/i.test(original)) return false;
+
+      var last = null;
+      if (!hasSeparateCommand(args)) {
+        visitReferencedFiles(item.text, { start: start, end: end }, first, function (span) { last = span; });
+      }
+      var kind = 'exact', value = original;
+      if (last && end - last.end <= MAX_ANCHOR_TAIL) {
+        var operator = item.text.slice(start, first.start).trim();
+        var head = [operator, launcher].filter(Boolean).concat(leadingArguments(args));
+        value = head.join(' ') + ' … ' + last.value;
+        kind = 'anchors';
+      }
+      matches.push({ value: value, kind: kind, source: item.source, section: section.section, start: start, end: end, text: original });
+      return matches.length >= MAX_COMMAND_MATCHES;
+    });
+    return matches;
+  }
+
   function extract(row, mapping, core) {
     row = row || {}; mapping = mapping || {}; core = core || {};
     var out = { names: [], reported: [], references: [], excluded: [], recovered: false };
@@ -154,47 +265,21 @@
     });
     if (out.reported.length && !out.excluded.length) return out;
 
-    var sources = [], sourceSeen = new Set();
-    function addSource(item, labelled) {
-      if (sourceSeen.has(item.source)) return;
-      sourceSeen.add(item.source);
-      if (sources.length >= MAX_SOURCES) { exclude('', item.source, 'Evidence not scanned: source limit reached'); return; }
-      item.labelled = labelled; sources.push(item);
-    }
-    Object.keys(row).filter(function (key) { return /(?:^|\.)threatdescription$/i.test(key); }).forEach(function (key) {
-      var parsed = readField(row, key, core);
-      sourcesFrom(parsed.field, parsed.value).forEach(function (item) { addSource(item, true); });
-    });
-    if (mapping.commandline && !/(?:^|\.)tachyon(?:summary|findings)$/i.test(mapping.commandline)) {
-      var command = readField(row, mapping.commandline, core);
-      sourcesFrom(command.field, command.value).forEach(function (item) { addSource(item, /(?:^|\.)threatdescription$/i.test(mapping.commandline)); });
-    }
-    sources.forEach(function (item) {
-      var text = item.text;
-      if (text.length > MAX_SOURCE) { exclude('', item.source, 'Evidence not scanned: source exceeds ' + MAX_SOURCE + ' characters'); return; }
-      var sections = item.labelled ? commandSections(text) : [{ section: 'Command line', start: 0, end: text.length }];
-      if (sections.length > MAX_SECTIONS) { exclude('', item.source, 'Evidence not scanned: source exceeds ' + MAX_SECTIONS + ' command sections'); return; }
-      sections.forEach(function (section) {
-        var regex = new RegExp('\\.(?:' + EXTENSIONS + ')', 'gi'), match;
-        var first = firstToken(text, section.start, section.end);
-        var sectionText = text.slice(section.start, section.end);
-        while ((match = regex.exec(sectionText))) {
-          var dot = section.start + match.index, end = section.start + regex.lastIndex;
-          if (!rightBoundary(text, end, section.end)) continue;
-          var span = filenameSpan(text, dot, end, section.start);
-          if (!span || reportedSeen.has(span.value) || span.start >= first.start && span.end <= first.end) continue;
-          var key = item.source + '\u0000' + span.start + '\u0000' + span.end;
-          if (refSeen.has(key)) continue;
-          if (out.references.length >= MAX_REFERENCES) { exclude('', item.source, 'Remaining evidence not scanned: reference limit reached'); break; }
-          refSeen.add(key);
-          out.references.push({ value: span.value, source: item.source, section: section.section, start: span.start, end: span.end, kind: 'command-reference', excerpt: text.slice(Math.max(section.start, span.start - 60), Math.min(section.end, span.end + 60)) });
-          addName(span.value);
-        }
+    visitCommands(row, mapping.commandline, core, function (item, section) {
+      var first = firstToken(item.text, section.start, section.end);
+      visitReferencedFiles(item.text, section, first, function (span) {
+        if (reportedSeen.has(span.value)) return;
+        var key = item.source + '\u0000' + span.start + '\u0000' + span.end;
+        if (refSeen.has(key)) return;
+        if (out.references.length >= MAX_REFERENCES) { exclude('', item.source, 'Remaining evidence not scanned: reference limit reached'); return false; }
+        refSeen.add(key);
+        out.references.push({ value: span.value, source: item.source, section: section.section, start: span.start, end: span.end, kind: 'command-reference', excerpt: item.text.slice(Math.max(section.start, span.start - 60), Math.min(section.end, span.end + 60)) });
+        addName(span.value);
       });
-    });
+    }, exclude);
     out.recovered = out.references.length > 0;
     return out;
   }
 
-  return { extract: extract };
+  return { extract: extract, commandMatches: commandMatches };
 });

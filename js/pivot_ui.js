@@ -1,10 +1,11 @@
 (function(){
 'use strict';
 const P=window.PivotCore,$=id=>document.getElementById(id),FILE_FIELD='@File names',ENTITY_FIELD='@Entities',HASH_FIELD='@File hashes',FILE_EVIDENCE=Symbol('fileEvidence');
+const COMMAND_FIELD='@Command patterns',COMMAND_EVIDENCE=Symbol('commandEvidence');
 const roles=[['id','Case ID'],['title','Case trigger / title'],['rule','Contributing risk rule'],['entity','Risk object'],['entityType','Risk object type'],['created','Created'],['occurred','Occurred'],['owner','Owner'],['status','Status'],['urgency','Urgency'],['host','Host'],['user','User'],['filename','File names'],['filepath','File paths'],['hash','File hash'],['commandline','Command line'],['destIP','Destination IP']];
 const defaults={displayZone:'UTC',naiveZone:'UTC',dateOrder:'YMD',linkTemplate:'',showOwner:true,showUrgency:true,showBothTimes:false,ignoreCase:false,timeBasis:'occurred',preset:'files',maps:{}};
 const S={rows:[],fields:[],mapping:{},cases:[],filtered:[],profile:'',encoding:'',source:'',total:null,imported:null,build:null,preset:'entity',custom:[],result:null,groups:[],other:[],selection:'',selected:null,search:new Map(),issues:[],groupError:'',pending:null,record:null,loading:false,loadToken:0,prefs:null,fieldStats:new Map(),sharedStats:[],sharedAll:null,parseMetadata:null};
-let toastTimer,searchTimer;
+let toastTimer,searchTimer,importController;
 function refreshDropdowns(){window.PivotSelect.refresh();}
 function node(tag,text,cls){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;}
 function string(v){return v===null||v===undefined?'':Array.isArray(v)?v.map(string).join('\n'):typeof v==='object'?JSON.stringify(v):String(v);}
@@ -40,6 +41,7 @@ function decodedValues(row,field){
  const parsed=P.parsedFieldFor?row[P.parsedFieldFor(field)]:null;
  return values(Array.isArray(parsed)&&parsed.every(v=>v===null||typeof v!=='object')?parsed:row[field]);
 }
+function commandKey(match){return match.kind+'\u0000'+match.value;}
 function deriveRows(rows,mapping){return rows.map(raw=>{
  const r=Object.assign(Object.create(null),raw),identities=new Set(),kinds={system:'Host',host:'Host',user:'User'};
  const riskKind=scalar(r[mapping.entityType]);
@@ -49,17 +51,24 @@ function deriveRows(rows,mapping){return rows.map(raw=>{
  const evidence=window.PivotEvidence.extract(r,mapping,P);
  r[FILE_FIELD]=evidence.names;r[HASH_FIELD]=decodedValues(r,mapping.hash);
  Object.defineProperty(r,FILE_EVIDENCE,{value:evidence});
+ const commands=window.PivotEvidence.commandMatches(r,mapping,P);
+ r[COMMAND_FIELD]=[...new Set(commands.map(commandKey))];
+ Object.defineProperty(r,COMMAND_EVIDENCE,{value:commands});
  return r;
 });}
 function setLoading(loading){S.loading=loading;$('loadTextBtn').disabled=loading;$('loadTextBtn').textContent=loading?'Loading':'Load';}
 async function importInput(input,source='Pasted response',reservedToken=null){
  const token=reservedToken===null?++S.loadToken:reservedToken;
  if(token!==S.loadToken)return;
+ importController?.abort();
+ importController=new AbortController();
+ const options={signal:importController.signal};
  window.PivotSelect.close();
  S.pending=null;errorIn('importError','');$('candidateWrap').hidden=true;setLoading(true);
  try{
-  const decoded=await P.decodeInput(input);if(token!==S.loadToken)return;
-  const parsed=P.parseInput(decoded.text),idx=P.selectCandidate(parsed);
+  const decoded=await P.decodeInput(input,options);if(token!==S.loadToken)return;
+  const parsed=await P.parseDecodedInput(decoded,options);if(token!==S.loadToken)return;
+  const idx=P.selectCandidate(parsed);
   S.pending={parsed,decoded,source,token};
   if(idx<0){
    $('candidateSelect').replaceChildren();
@@ -68,7 +77,7 @@ async function importInput(input,source='Pasted response',reservedToken=null){
   }
   commitCandidate(idx);
  }catch(e){if(token===S.loadToken)errorIn('importError',e.message);}
- finally{if(token===S.loadToken)setLoading(false);}
+ finally{if(token===S.loadToken){importController=null;setLoading(false);}}
 }
 function commitCandidate(index){
  const pending=S.pending;if(!pending||pending.token!==S.loadToken)return;
@@ -93,17 +102,18 @@ function commitRows(pending,candidate,flat,profile,mapping){
  for(const id of ['sharedFieldsDialog','settingsDialog','recordDialog','copyDialog'])closeDialog(id);
  rebuildIndex();renderOwnerStatus();buildPresetControls();render();
 }
-function rebuildIndex(){S.search=new Map(S.cases.map(c=>[c.id,Object.entries(c.fields).filter(([k])=>!['rawJSON','rawData'].includes(k)).map(([,v])=>string(v)).join('\n').toLowerCase()]));rebuildFieldStats();}
+function rebuildIndex(){S.search=new Map(S.cases.map(c=>[c.id,Object.entries(c.fields).filter(([k])=>!['rawJSON','rawData',COMMAND_FIELD].includes(k)).map(([,v])=>string(v)).join('\n').toLowerCase()]));rebuildFieldStats();}
 function renderOwnerStatus(){for(const [id,role,label] of [['ownerFilter','owner','All owners'],['statusFilter','status','All statuses']]){const s=$(id),before=s.value,f=S.mapping[role];s.replaceChildren();const first=node('option',label);first.value='';s.append(first);s.disabled=!f;if(f){for(const v of [...new Set(S.cases.map(c=>string(c.fields[f]).trim()))].sort()){const o=node('option',v||'(blank)');o.value=JSON.stringify(v);s.append(o);}}if([...s.options].some(o=>o.value===before))s.value=before;}}
-const presetDefs=[['trigger','Trigger',['title']],['rule','Risk rule',['rule']],['entity','Entity',[]],['files','Files',[]],['host','Host',['host']],['user','User',['user']],['hostUser','Host + user',['host','user']],['hash','Hash',['hash']],['destIP','Destination IP',['destIP']],['custom','Custom',[]]];
-function presetFields(key=S.preset){if(key==='files')return[FILE_FIELD];if(key==='hash')return[HASH_FIELD];if(key==='entity')return[ENTITY_FIELD];if(key==='custom')return S.custom;const def=presetDefs.find(p=>p[0]===key);return def?def[2].map(r=>S.mapping[r]).filter(Boolean):[];}
+const presetDefs=[['trigger','Trigger',['title']],['rule','Risk rule',['rule']],['entity','Entity',[]],['files','Files',[]],['commands','Commands',[]],['host','Host',['host']],['user','User',['user']],['hostUser','Host + user',['host','user']],['hash','Hash',['hash']],['destIP','Destination IP',['destIP']],['custom','Custom',[]]];
+const visiblePresets=['trigger','rule','entity','files','commands'];
+function presetFields(key=S.preset){if(key==='files')return[FILE_FIELD];if(key==='commands')return[COMMAND_FIELD];if(key==='hash')return[HASH_FIELD];if(key==='entity')return[ENTITY_FIELD];if(key==='custom')return S.custom;const def=presetDefs.find(p=>p[0]===key);return def?def[2].map(r=>S.mapping[r]).filter(Boolean):[];}
 function usablePreset(key){const fields=presetFields(key);return fields.length>0&&fields.every(f=>S.cases.some(c=>present(c.fields[f])));}
 function buildPresetControls(){
  $('presetButtons').replaceChildren();$('otherPivot').replaceChildren();const base=node('option','More pivots');base.value='';$('otherPivot').append(base);
- for(const [key,label] of presetDefs){if(['trigger','rule','entity','files'].includes(key)){if(!usablePreset(key))continue;const b=node('button',label);b.dataset.preset=key;b.addEventListener('click',()=>changePreset(key));$('presetButtons').append(b);}else if(key==='custom'||usablePreset(key)){const o=node('option',label);o.value=key;$('otherPivot').append(o);}}
+ for(const [key,label] of presetDefs){if(visiblePresets.includes(key)){if(!usablePreset(key))continue;const b=node('button',label);b.dataset.preset=key;b.addEventListener('click',()=>changePreset(key));$('presetButtons').append(b);}else if(key==='custom'||usablePreset(key)){const o=node('option',label);o.value=key;$('otherPivot').append(o);}}
  if(!usablePreset(S.preset))S.preset=['entity','rule','trigger','files'].find(usablePreset)||'custom';highlightPreset();
 }
-function highlightPreset(){for(const b of $('presetButtons').children)b.classList.toggle('active',b.dataset.preset===S.preset);$('otherPivot').value=['trigger','rule','entity','files'].includes(S.preset)?'':S.preset;refreshDropdowns();}
+function highlightPreset(){for(const b of $('presetButtons').children)b.classList.toggle('active',b.dataset.preset===S.preset);$('otherPivot').value=visiblePresets.includes(S.preset)?'':S.preset;refreshDropdowns();}
 function changePreset(key){if(key==='custom'&&!S.custom.length){openSettings('custom');return;}S.preset=key;S.selection='';takePrefs();highlightPreset();render();}
 function filteredCases(){const query=$('search').value.trim().toLowerCase();return S.cases.filter(c=>{if(query&&!S.search.get(c.id).includes(query))return false;for(const [id,role]of [['ownerFilter','owner'],['statusFilter','status']]){const v=$(id).value;if(v&&string(c.fields[S.mapping[role]]).trim()!==JSON.parse(v))return false;}return true;});}
 function quality(){const q=[];if(S.total!==null&&S.total!==S.cases.length)q.push(S.cases.length+' case IDs loaded; the latest response reports '+S.total+' results.');if(S.total===null)q.push('The input does not provide a total result count.');if(S.build?.missingId)q.push(S.build.missingId+' imported rows lack a usable case ID.');if(S.build?.duplicateIds)q.push(S.build.duplicateIds+' duplicate ID rows collapsed. Last imported row wins.');if(S.build?.conflictingDuplicates)q.push(S.build.conflictingDuplicates+' repeated IDs had changed fields. Last row kept.');if(S.result?.invalidTimes)q.push(S.result.invalidTimes+' cases have missing or unsupported '+$('timeBasis').value+' timestamps.'+(Number($('windowMinutes').value)?' They are excluded from timed groups.':''));if(S.result?.truncated)q.push(S.result.truncated+' cases exceeded the multi-value combination limit.');if(S.groupError)q.push(S.groupError);return q;}
@@ -127,11 +137,19 @@ function render(){
  renderGroupList();if(S.selection==='all')selectGroup('all');else if(S.selection==='other'&&S.other.length)selectGroup('other');else if(S.groups.some(g=>g.key===S.selection))selectGroup(S.selection);else selectGroup(S.groups[0]?.key||'all');highlightPreset();
 }
 function groupCount(count){const out=node('div',undefined,'group-count');out.append(node('b',String(count)),node('small',count===1?'case':'cases'));return out;}
+function matchesCommandGroup(match,group){return P.normalize(commandKey(match),$('ignoreCase').checked)===group.values[0];}
+function commandGroupMatch(group){return group.cases[0]?.fields[COMMAND_EVIDENCE]?.find(match=>matchesCommandGroup(match,group));}
+function commandGroupName(match){
+ if(!match)return 'Command match';
+ if(match.kind==='anchors')return match.value;
+ const preview=match.value.replace(/\s+/g,' ');
+ return preview.length>120?preview.slice(0,117)+'...':preview;
+}
 function renderGroupList(){
  const out=$('groupList');out.replaceChildren();const fields=presetFields();
  for(const g of S.groups.slice(0,500)){
   const b=node('button',undefined,'group-btn');b.dataset.key=g.key;b.append(groupCount(g.count));const text=node('div');
-  const names=g.sharedFileNames||fields.map((f,i)=>displayGroupValue(f,g.values[i]));
+  const names=S.preset==='commands'?[commandGroupName(commandGroupMatch(g))]:g.sharedFileNames||fields.map((f,i)=>displayGroupValue(f,g.values[i]));
   for(const name of names){const label=node('div',name,'group-name');label.title=name;text.append(label);}
   const span=groupSpan(g);if(span)text.append(node('div',span,'group-sub'));
   b.append(text);b.addEventListener('click',()=>selectGroup(g.key));out.append(b);
@@ -147,18 +165,66 @@ function renderGroupList(){
 }
 function detection(c){const rule=values(c.fields[S.mapping.rule]);return rule.length?{kind:'Risk rule',text:rule.join(' | ')}:{kind:'Trigger',text:scalar(c.fields[S.mapping.title])};}
 function selectedCases(){return S.selected?.cases||[];}
-function selectGroup(key){S.selection=key;let group=S.groups.find(g=>g.key===key);if(!group){const cases=key==='other'?S.other:S.filtered;group={key,values:[],caseIds:cases.map(c=>c.id),cases,count:cases.length,first:null,last:null,unknownTimes:0,pseudo:true};}S.selected=group;$('allBtn').classList.toggle('active',group.pseudo&&key!=='other');for(const b of $('groupList').querySelectorAll('button[data-key]'))b.classList.toggle('active',b.dataset.key===key);const fields=presetFields();$('selectionTitle').textContent=group.pseudo?(key==='other'?'Other cases':'All cases'):group.sharedFileNames?group.sharedFileNames.join(', '):fields.map((f,i)=>displayGroupValue(f,group.values[i])).join(' + ');$('selectionTitle').title=group.pseudo?'':(group.sharedFileNames||group.values).join(' | ');const entityCount=new Set(group.cases.flatMap(c=>values(c.fields[ENTITY_FIELD]))).size;$('selectionMeta').textContent=group.count+' cases'+(group.sharedFileNames?.length>1?' | '+group.sharedFileNames.length+' shared file names':'')+(entityCount?' | '+entityCount+' entity values':'')+(groupSpan(group)?' | '+$('timeBasis').value+' '+groupSpan(group):'');const sharedDetections=[...new Set(group.cases.map(c=>JSON.stringify(detection(c))))];if(sharedDetections.length===1&&!['rule','trigger'].includes(S.preset)){const common=JSON.parse(sharedDetections[0]);if(common.text)$('selectionMeta').textContent+=' | '+common.kind+': '+(common.kind==='Risk rule'?prettyRule(common.text):common.text);}$('copyIdsBtn').disabled=!group.count;$('groupAction').disabled=!group.count;$('caseRows').replaceChildren(renderCaseTable(group.cases,fields,group.pseudo));updateSharedSummary();}
+function selectGroup(key){
+ S.selection=key;
+ let group=S.groups.find(g=>g.key===key);
+ if(!group){
+  const cases=key==='other'?S.other:S.filtered;
+  group={key,values:[],caseIds:cases.map(c=>c.id),cases,count:cases.length,first:null,last:null,unknownTimes:0,pseudo:true};
+ }
+ S.selected=group;
+ $('allBtn').classList.toggle('active',group.pseudo&&key!=='other');
+ for(const b of $('groupList').querySelectorAll('button[data-key]'))b.classList.toggle('active',b.dataset.key===key);
+ const fields=presetFields(), command=S.preset==='commands'&&!group.pseudo?commandGroupMatch(group):null;
+ const title=$('selectionTitle');
+ if(group.pseudo){title.textContent=key==='other'?'Other cases':'All cases';title.title='';}
+ else if(S.preset==='commands'){title.textContent=commandGroupName(command);title.title=title.textContent;}
+ else{
+  title.textContent=group.sharedFileNames?group.sharedFileNames.join(', '):fields.map((f,i)=>displayGroupValue(f,group.values[i])).join(' + ');
+  title.title=(group.sharedFileNames||group.values).join(' | ');
+ }
+ const entityCount=new Set(group.cases.flatMap(c=>values(c.fields[ENTITY_FIELD]))).size;
+ const meta=$('selectionMeta');
+ meta.textContent=group.count+' cases'+(group.sharedFileNames?.length>1?' | '+group.sharedFileNames.length+' shared file names':'')+(entityCount?' | '+entityCount+' entity values':'')+(groupSpan(group)?' | '+$('timeBasis').value+' '+groupSpan(group):'');
+ if(command)meta.textContent+=command.kind==='anchors'?' | Shared command pattern':' | Command text match';
+ const sharedDetections=[...new Set(group.cases.map(c=>JSON.stringify(detection(c))))];
+ if(sharedDetections.length===1&&!['rule','trigger'].includes(S.preset)){
+  const common=JSON.parse(sharedDetections[0]);
+  if(common.text)meta.textContent+=' | '+common.kind+': '+(common.kind==='Risk rule'?prettyRule(common.text):common.text);
+ }
+ $('copyIdsBtn').disabled=!group.count;$('groupAction').disabled=!group.count;
+ $('caseRows').replaceChildren(renderCaseTable(group.cases,fields,group.pseudo));
+ updateSharedSummary();
+}
 function caseURL(id){const template=$('linkTemplate').value.trim();if(!template.includes('{id}'))return null;try{const u=new URL(template.replaceAll('{id}',encodeURIComponent(id)));return['http:','https:'].includes(u.protocol)&&!u.username&&!u.password?u.href:null;}catch{return null;}}
 function caseEntity(c){const risk=scalar(c.fields[S.mapping.entity]);return risk?{name:risk,kind:scalar(c.fields[S.mapping.entityType])}:{name:values(c.fields[ENTITY_FIELD]).join(' | '),kind:''};}
-function renderCaseTable(cases,groupFields,pseudo){if(!cases.length)return node('div','No cases in this view.','empty-mini');const wrap=node('div'),table=node('table',undefined,'case-table'),head=node('thead'),header=node('tr'),body=node('tbody');const has=role=>S.mapping[role]&&cases.some(c=>present(c.fields[S.mapping[role]]));const columns=[{key:'id',label:'Case',cls:'case-id'}];if(cases.some(c=>caseEntity(c).name))columns.push({key:'entityDisplay',label:'Entity',cls:'entity-cell'});
+function renderCaseTable(cases,groupFields,pseudo){if(!cases.length)return node('div','No cases in this view.','empty-mini');const wrap=node('div'),table=node('table',undefined,'case-table'),head=node('thead'),header=node('tr'),body=node('tbody');const has=role=>S.mapping[role]&&cases.some(c=>present(c.fields[S.mapping[role]]));const columns=[{key:'id',label:'Case',cls:'case-id'}];
+ if(S.preset==='commands'){
+  if(has('host'))columns.push({key:'host',label:'Host',cls:'entity-cell'});
+  if(has('user'))columns.push({key:'user',label:'Account',cls:'owner-cell'});
+ }
+ if(columns.length===1&&cases.some(c=>caseEntity(c).name))columns.push({key:'entityDisplay',label:'Entity',cls:'entity-cell'});
  const detections=new Set(cases.map(c=>{const d=detection(c);return d.kind+':'+d.text;}));if(detections.size>1||(pseudo&&cases.some(c=>detection(c).text)))columns.push({key:'detection',label:'Rule / trigger',cls:'rule-cell'});
  const timeKeys=$('showBothTimes').checked?['occurred','created']:[$('timeBasis').value];for(const key of timeKeys)if(S.mapping[key])columns.push({key,label:(key==='created'?'Created':'Occurred')+' ('+($('displayZone').value==='UTC'?'UTC':'local')+')',cls:'time-cell'});
  if($('showOwner').checked&&has('owner'))columns.push({key:'owner',label:'Owner',cls:'owner-cell'});if($('showUrgency').checked&&has('urgency'))columns.push({key:'urgency',label:'Urgency',cls:'urgency-cell'});
  for(const col of columns)header.append(node('th',col.label));head.append(header);table.append(head,body);wrap.append(table);const tf=timeField();const ordered=[...cases].sort((a,b)=>(parseTime(b.fields[tf])??-Infinity)-(parseTime(a.fields[tf])??-Infinity)||a.id.localeCompare(b.id));let shown=0;
- function add(){for(const c of ordered.slice(shown,shown+150)){const tr=node('tr');tr.title='Open case details';for(const col of columns){const td=node('td',undefined,col.cls);const v=c.fields[S.mapping[col.key]];if(col.key==='id'){const u=caseURL(c.id);if(u){const a=node('a',c.id);a.href=u;a.target='_blank';a.rel='noopener noreferrer';a.addEventListener('click',e=>e.stopPropagation());td.append(a);}else td.textContent=c.id;}else if(col.key==='entityDisplay'){const e=caseEntity(c);td.append(node('span',e.name));if(e.kind)td.append(node('span',e.kind,'entity-kind'));}else if(['occurred','created'].includes(col.key)){td.textContent=timeDisplay(v);td.title=string(v);}else if(col.key==='detection'){const d=detection(c);td.append(node('span',d.kind==='Risk rule'?prettyRule(d.text):d.text));td.append(node('span',d.kind,'entity-kind'));td.title=d.text;}else if(col.key==='urgency'){const s=string(v);td.append(node('span',s,'urgency'+(/^(1-|2-)|critical|high/i.test(s)?' high':'')));}else td.textContent=string(v);tr.append(td);}tr.addEventListener('click',()=>openRecord(c));body.append(tr);}shown=Math.min(shown+150,ordered.length);}
+ function add(){for(const c of ordered.slice(shown,shown+150)){const tr=node('tr');tr.title='Open case details';for(const col of columns){const td=node('td',undefined,col.cls);const v=c.fields[S.mapping[col.key]];if(col.key==='id'){const u=caseURL(c.id);if(u){const a=node('a',c.id);a.href=u;a.target='_blank';a.rel='noopener noreferrer';a.addEventListener('click',e=>e.stopPropagation());td.append(a);}else td.textContent=c.id;}else if(col.key==='entityDisplay'){const e=caseEntity(c);td.append(node('span',e.name));if(e.kind)td.append(node('span',e.kind,'entity-kind'));}else if(['host','user'].includes(col.key)){td.textContent=decodedValues(c.fields,S.mapping[col.key]).join(' | ');}else if(['occurred','created'].includes(col.key)){td.textContent=timeDisplay(v);td.title=string(v);}else if(col.key==='detection'){const d=detection(c);td.append(node('span',d.kind==='Risk rule'?prettyRule(d.text):d.text));td.append(node('span',d.kind,'entity-kind'));td.title=d.text;}else if(col.key==='urgency'){const s=string(v);td.append(node('span',s,'urgency'+(/^(1-|2-)|critical|high/i.test(s)?' high':'')));}else td.textContent=string(v);tr.append(td);}tr.addEventListener('click',()=>openRecord(c));body.append(tr);}shown=Math.min(shown+150,ordered.length);}
  add();if(cases.length>150){const b=node('button','Show next 150','small');b.style.margin='12px';b.addEventListener('click',()=>{add();if(shown===ordered.length)b.remove();});wrap.append(b);}return wrap;
 }
-function groupSummary(){const g=S.selected;if(!g)return '';const lines=[];if(g.pseudo)lines.push($('selectionTitle').textContent);else if(g.sharedFileNames)lines.push('Shared file names: '+g.sharedFileNames.join(', '));else presetFields().forEach((f,i)=>lines.push(valueLabel(f)+': '+g.values[i]));lines.push('Cases ('+g.count+'): '+g.caseIds.join(', '));if(groupSpan(g))lines.push(($('timeBasis').value==='created'?'Created':'Occurred')+': '+groupSpan(g)+' ('+($('displayZone').value==='UTC'?'UTC':'local')+')');lines.push('Loaded: '+S.imported.toISOString());return lines.join('\n');}
+function groupSummary(){
+ const g=S.selected;if(!g)return '';
+ const lines=[];
+ if(g.pseudo)lines.push($('selectionTitle').textContent);
+ else if(g.sharedFileNames)lines.push('Shared file names: '+g.sharedFileNames.join(', '));
+ else if(S.preset==='commands'){
+  const match=commandGroupMatch(g);
+  lines.push(match?.kind==='anchors'?'Shared command pattern: '+match.value:'Command text match');
+ }
+ else presetFields().forEach((f,i)=>lines.push(valueLabel(f)+': '+g.values[i]));
+ lines.push('Cases ('+g.count+'): '+g.caseIds.join(', '));
+ if(groupSpan(g))lines.push(($('timeBasis').value==='created'?'Created':'Occurred')+': '+groupSpan(g)+' ('+($('displayZone').value==='UTC'?'UTC':'local')+')');
+ lines.push('Loaded: '+S.imported.toISOString());return lines.join('\n');
+}
 function exportSelected(){const selected=selectedCases(),m=S.mapping;const keys=['id','title','rule','entity','entityType','created','occurred','owner','urgency','filename','filepath'];const rows=[keys.map(k=>roles.find(([r])=>r===k)[1])];for(const c of selected)rows.push(keys.map(k=>k==='id'?c.id:string(c.fields[m[k]])));exportFile('case_pivot_selection.csv',P.escapeCSV(rows));}
 function addRecordPair(label,value,title=''){
  if(!present(value))return;
@@ -169,7 +235,7 @@ function renderRawFields(){
  const out=$('rawFields');out.replaceChildren();if(!S.record)return;
  const terms=$('rawFieldSearch').value.trim().toLowerCase().split(/\s+/).filter(Boolean);
  for(const [f,v]of Object.entries(S.record.fields)){
-  if([FILE_FIELD,ENTITY_FIELD,HASH_FIELD].includes(f)||!present(v))continue;
+  if([FILE_FIELD,ENTITY_FIELD,HASH_FIELD,COMMAND_FIELD].includes(f)||!present(v))continue;
   const text=string(v);if(!terms.every(term=>(f+' '+text).toLowerCase().includes(term)))continue;
   const tr=node('tr');tr.append(node('td',f),node('td',text));out.append(tr);
  }
@@ -189,6 +255,20 @@ function renderFileSources(c){
   const block=node('div',undefined,'file-source');block.append(node('strong',item.value),node('div',item.source+' | '+item.reason,'shared-source'));out.append(block);
  }
 }
+function renderCommandSources(commands){
+ const pair=node('div',undefined,'pair'),body=node('dd'),details=node('details');
+ pair.append(node('dt','Command sources'),body);
+ body.append(details);
+ details.append(node('summary','Command evidence'));
+ for(const command of commands){
+  const block=node('div',undefined,'file-source');
+  const label=command.kind==='anchors'?command.value:'Command text';
+  const source=command.source+' | '+command.section;
+  block.append(node('strong',label),node('div',source,'shared-source'),node('pre',command.text,'source-excerpt'));
+  details.append(block);
+ }
+ $('recordDetails').append(pair);
+}
 function openRecord(c){
  S.record=c;$('recordTitle').textContent='Case '+c.id;
  const u=caseURL(c.id);$('recordOpenLink').hidden=!u;if(u)$('recordOpenLink').href=u;
@@ -206,7 +286,12 @@ function openRecord(c){
  }
  addRecordPair('File paths (reported)',c.fields[S.mapping.filepath]);
  addRecordPair('Hash',c.fields[HASH_FIELD]);
- addRecordPair('Command line',c.fields[S.mapping.commandline]);
+ const commands=c.fields[COMMAND_EVIDENCE];
+ if(S.preset==='commands'&&commands.length){
+  const selected=S.selected;
+  renderCommandSources(!selected||selected.pseudo?commands:commands.filter(match=>matchesCommandGroup(match,selected)));
+ }
+ else addRecordPair('Command line',c.fields[S.mapping.commandline]);
  renderFileSources(c);$('rawDetails').open=false;$('rawFieldSearch').value='';$('rawFields').replaceChildren();showDialog('recordDialog');
 }
 function settingsTab(name){window.PivotSelect.close();for(const k of ['display','mapping','custom','capture'])$('tab-'+k).hidden=k!==name;for(const b of $('settingsDialog').querySelectorAll('[data-tab]'))b.classList.toggle('active',b.dataset.tab===name);if(name==='mapping')mappingUI();if(name==='custom')customUI();if(name==='capture')importDetailsUI();refreshDropdowns();}
@@ -242,6 +327,7 @@ function importDetailsUI(){
 function clearCases(){
  window.PivotSelect.close();
  ++S.loadToken;clearTimeout(searchTimer);clearTimeout(toastTimer);
+ importController?.abort();importController=null;
  Object.assign(S,{parseMetadata:null,fieldStats:new Map(),sharedStats:[],sharedAll:null,rows:[],fields:[],mapping:{},cases:[],filtered:[],profile:'',encoding:'',source:'',total:null,imported:null,build:null,result:null,groups:[],other:[],selection:'',selected:null,search:new Map(),issues:[],groupError:'',pending:null,record:null,custom:[],preset:S.prefs.preset});
  // Hide results first, then discard every data-bearing view and pending import.
  for(const id of ['workspace','controls','bottom','coverageBtn','candidateWrap','toast'])$(id).hidden=true;
@@ -301,6 +387,7 @@ $('useCandidateBtn').addEventListener('click',()=>commitCandidate(Number($('cand
 $('openBtn').addEventListener('click',()=>{$('fileInput').value='';$('fileInput').click();});
 $('fileInput').addEventListener('change',async e=>{
  const f=e.target.files[0];if(!f)return;window.PivotSelect.close();const token=++S.loadToken;S.pending=null;setLoading(true);errorIn('importError','');$('candidateWrap').hidden=true;
+ importController?.abort();importController=null;
  try{
   if(f.size>50*1024*1024)throw Error('Use a file smaller than 50 MB.');
   const bytes=new Uint8Array(await f.arrayBuffer());if(token!==S.loadToken)return;

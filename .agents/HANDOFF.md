@@ -4,9 +4,9 @@
 
 Open `dist/index.html` for the current app. `VERSION` tracks the release and is printed by the build.
 
-SHA-256 is `f9d80ec91bbf7979e183673faad067b25b6e9a90cb1b9840dbb69dd07d2d43e0`. The build writes it to `dist/MANIFEST.sha256.json` under `index.html`.
+SHA-256 is `20d2d68d40dd1a6d3175c9f44c511decb2d1a85f27104af7561a13ce92508bb0`. The build writes it to `dist/MANIFEST.sha256.json` under `index.html`.
 
-The directory reorganization and removal of the displayed version were verified on 2026-12-10. The build and all seven test runners passed. Next work starts with the next change request.
+The 3.5 build adds a Commands pivot to the existing offline app. The build and all seven test runners passed on 2026-12-10. The 3.4 build added packed-response import, capture hardening, and the TermTools PasteDiff theme.
 
 ## Goal
 
@@ -16,14 +16,15 @@ XSOAR receives risk-threshold cases via Splunk and can also receive direct detec
 
 ## What is already implemented
 
-- Plain JSON, CSV/TSV, base64, gzip, and gzip plus base64 import.
+- Plain JSON, CSV/TSV, base64, gzip, and gzip plus base64 import. Load also unwraps gzip/base64 case arrays in `data` or `incidents` when the response includes its total.
 - Case-array selection, field mapping, last-record-wins ID deduplication, and separate loaded/reported totals.
-- Trigger, contributing risk rule, entity, files, host, user, host plus user, hash, destination IP, and custom field pivots.
+- Trigger, contributing risk rule, entity, files, commands, host, user, host plus user, hash, destination IP, and custom field pivots.
+- Commands uses the mapped command field and labeled Process Command Line sections of the loaded response. It shows exact command matches or candidates sharing a launcher basename, leading options, and last literal filename near the end of the same command. Groups show the hosts and accounts, and case details show the original command and its source.
 - Searchable dropdowns, field population counts and value previews, Shared fields view, and record field search.
 - Exact matching, optional case folding, anchored time windows, group overlap accounting, and selectable Other cases.
 - Normal paste and Load; each load replaces. Clear invalidates pending async imports and removes retained data from the UI.
 - Case detail view, copy IDs and summaries, CSV export, optional user-configured case links.
-- Passive capture bookmarklet in Help. It observes future searches in the user's session rather than making additional XSOAR requests.
+- Passive capture bookmarklet in Help. It observes future same-origin searches without making requests. It follows the first accepted response path until Stop. After starting it, run the intended queue search and check the captured count. Install the new bookmarklet from Help if you have an earlier copy.
 - All case data remains in page memory. Local storage contains preferences and mapping overrides, not case snapshots.
 
 ## v3.3 changes
@@ -40,8 +41,9 @@ The recovered group contains one reported executable name and two literal workbo
 
 | File | Purpose |
 | --- | --- |
-| `js/pivot_engine.js` | Import decoding, strict embedded JSON, label projection, mappings, times, grouping, CSV escaping |
-| `js/pivot_evidence.js` | Conservative filename extraction and provenance |
+| `js/pivot_decode.js` | Bounded offline decoder shared by Paste and Load and the bookmarklet |
+| `js/pivot_engine.js` | Input parsing, strict embedded JSON, label projection, mappings, times, grouping, CSV escaping |
+| `js/pivot_evidence.js` | Filename and command evidence with original source spans |
 | `js/pivot_ui.js` | App state, import flow, rendering, field discovery, Clear |
 | `templates/case_pivot.template.html` | Page structure and embedded CSS |
 | `VERSION` | Release version |
@@ -83,18 +85,20 @@ node test/test_pivot_integration.cjs
 node test/test_pivot_clear_state.cjs --display --search --fields
 ```
 
-- Engine: 46 checks passed.
+- Engine: 49 checks passed.
 - Embedded JSON: 13 checks passed.
-- File evidence: 13 checks passed.
-- Passive capture regression passed.
+- File and command evidence: 18 checks passed.
+- Passive capture regression passed against the built bookmarklet, including binary gzip, path pinning, and a clear notice for a failed decode on the pinned path.
 - Field statistics: six checks passed.
-- Standalone app integration: nine checks passed.
-- Clear state: 23 checks passed, including legacy import, searchable dropdowns, shared-field counts, and accounting.
-- Both integration runners used a Node VM and DOM/event shim. Live browser rendering and clipboard permissions were untested.
+- Standalone app integration: 11 checks passed, including packed-envelope replay and command grouping across different hosts and accounts. The command regression also covers case sensitivity, time windows, relevant source details, and Clear.
+- Clear state: 24 checks passed, including cancellation of a pending envelope decode.
+- Both integration runners used a Node VM and DOM/event shim. Live browser rendering and clipboard permissions remain unverified.
+- Both private JSON samples preserved the exact source rows and totals through bookmarklet VM replays with text and binary content types.
 - Current capture: 662 flattened fields, 278 physical JSON values decoded plus four nested values, 220 distinct label names, 14 invalid JSON-looking values preserved, zero decode-limit skips.
 - Files on the current capture: two groups covering four unique cases, ten Other cases.
 - Earlier JSON: 50 cases and all original timestamps preserved. Recovery adds a workbook match for a case lacking its filename field. Groups with explicit extensionless names stay intact.
 - CSV: 12 cases and all original timestamps preserved.
+- Commands replay: latest JSON showed four groups covering four distinct cases, with ten Other. Earlier JSON showed five groups covering 32 distinct cases, with 18 Other. The CSV had no shared command group.
 
 `test/pivot_v3_3_regression_report.json` records the original delivery checksum and counts. New integration reports go to `.local_samples/pivot_regression_report.json`.
 

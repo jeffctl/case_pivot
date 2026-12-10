@@ -1,9 +1,10 @@
 (function (root, factory) {
   'use strict';
-  var api = factory();
-  if (typeof module === 'object' && module.exports) module.exports = api;
+  var commonJS = typeof module === 'object' && module.exports;
+  var api = factory(commonJS ? require('./pivot_decode.js') : root.PivotDecode);
+  if (commonJS) module.exports = api;
   if (root) root.PivotCore = api;
-})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+})(typeof globalThis !== 'undefined' ? globalThis : this, function (PivotDecode) {
   'use strict';
 
   var own = function (o, k) { return Object.prototype.hasOwnProperty.call(o, k); };
@@ -11,7 +12,7 @@
   var forbidden = new Set(['__proto__', 'prototype', 'constructor']);
   var placeholders = new Set(['', 'unknown', 'n/a', 'na', 'none', 'null', 'undefined', '-', '(none)', '(null)', '<unknown>', 'not available', 'not set']);
   var token = function (s) { return String(s).toLowerCase().replace(/[^a-z0-9]/g, ''); };
-  var MAX_IMPORT_BYTES = 40000000;
+  var defaultDecoder = PivotDecode.createDecoder();
 
   function normalize(value, ignoreCase) {
     if (value === null || value === undefined || typeof value === 'object') return '';
@@ -44,9 +45,6 @@
   }
 
   function jsonCandidates(value) {
-    if (record(value) && record(value.log) && Array.isArray(value.log.entries)) {
-      throw new Error('A HAR file contains request details and is not accepted. Copy only the individual response body containing incident rows.');
-    }
     var out = [];
     var visited = 0;
     function walk(v, path, total, depth, key) {
@@ -141,7 +139,7 @@
     return rows;
   }
 
-  function parseInput(input) {
+  function parseInputWithJSON(input, fromJSON) {
     if (typeof input !== 'string') throw new Error('Paste text or choose a text file.');
     var text = input.replace(/^\uFEFF/, '').trim();
     if (!text) throw new Error('Paste a response body or a CSV/TSV table first.');
@@ -150,102 +148,36 @@
       var json;
       try { json = JSON.parse(text); }
       catch (e) { throw new Error('Invalid JSON. Copy the full response body. ' + e.message); }
-      return { candidates: jsonCandidates(json), format: 'json' };
+      if (record(json) && record(json.log) && Array.isArray(json.log.entries)) {
+        throw new Error('A HAR file contains request details and is not accepted. Copy only the individual response body containing incident rows.');
+      }
+      return fromJSON(json);
     }
     var delimiter = findDelimiter(text);
     var rows = parseDelimited(text, delimiter);
     return { candidates: [{ path: '$', label: 'Imported table (' + rows.length + ' records)', rows: rows, total: null }], format: delimiter === '\t' ? 'tsv' : 'csv' };
   }
 
-  function sizeError() {
-    var error = new Error('The decoded input exceeds 40 MB. Export a smaller time range.');
-    error.code = 'INPUT_SIZE_LIMIT';
-    return error;
+  function jsonResult(value) {
+    return { candidates: jsonCandidates(value), format: 'json' };
   }
 
-  function decodeUTF8(bytes) {
-    if (bytes.byteLength > MAX_IMPORT_BYTES) throw sizeError();
-    try { return new TextDecoder('utf-8', { fatal: true }).decode(bytes); }
-    catch (e) { throw new Error('The decoded content is not valid UTF-8 text.'); }
+  function parseInput(input) {
+    return parseInputWithJSON(input, jsonResult);
   }
 
-  function checkedText(text) {
-    if (text.length > MAX_IMPORT_BYTES || new TextEncoder().encode(text).byteLength > MAX_IMPORT_BYTES) throw sizeError();
-    return text;
+  function decoderFor(signal) {
+    return signal ? PivotDecode.createDecoder({ signal: signal }) : defaultDecoder;
   }
 
-  function base64Bytes(compact) {
-    if (!/^[A-Za-z0-9+/]*={0,2}$/.test(compact)) throw new Error('Invalid base64 input. Copy the complete encoded text without extra characters.');
-    var data = compact.replace(/=+$/, ''), padding = compact.length - data.length, remainder = data.length % 4;
-    if (remainder === 1 || (padding && (compact.length % 4 !== 0 || padding !== (4 - remainder) % 4))) {
-      throw new Error('Invalid base64 length or padding. Copy the complete encoded text.');
-    }
-    if (Math.floor(data.length * 3 / 4) > MAX_IMPORT_BYTES) throw sizeError();
-    var padded = data + '='.repeat((4 - remainder) % 4), binary;
-    try { binary = atob(padded); }
-    catch (e) { throw new Error('Invalid base64 input. Copy the complete encoded text.'); }
-    if (btoa(binary) !== padded) throw new Error('Invalid base64 padding bits. The encoded text is not canonical.');
-    var bytes = new Uint8Array(binary.length);
-    for (var i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
-    return bytes;
+  function decodeInput(input, { signal } = {}) {
+    return decoderFor(signal).decodeInput(input);
   }
 
-  async function decompressGzip(bytes) {
-    if (typeof DecompressionStream !== 'function') throw new Error('This browser does not support native gzip decompression. Paste uncompressed JSON or CSV instead.');
-    var reader, chunks = [], length = 0;
-    try {
-      reader = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip')).getReader();
-      while (true) {
-        var next = await reader.read();
-        if (next.done) break;
-        length += next.value.byteLength;
-        if (length > MAX_IMPORT_BYTES) {
-          try { await reader.cancel(); } catch (cancelError) { /* The size error is the useful result. */ }
-          throw sizeError();
-        }
-        chunks.push(next.value);
-      }
-    } catch (e) {
-      if (e && e.code === 'INPUT_SIZE_LIMIT') throw e;
-      throw new Error('Gzip decompression failed. The compressed input may be incomplete or corrupt.');
-    } finally {
-      if (reader) reader.releaseLock();
-    }
-    var output = new Uint8Array(length), offset = 0;
-    chunks.forEach(function (chunk) { output.set(chunk, offset); offset += chunk.byteLength; });
-    return output;
-  }
-
-  async function decodeBytes(bytes, encoding) {
-    if (bytes.byteLength > MAX_IMPORT_BYTES) throw sizeError();
-    if (bytes.length >= 2 && bytes[0] === 0x1f && bytes[1] === 0x8b) {
-      return { text: decodeUTF8(await decompressGzip(bytes)), encoding: encoding === 'base64' ? 'gzip+base64' : 'gzip' };
-    }
-    var text = decodeUTF8(bytes);
-    if (encoding === 'base64') return { text: text, encoding: 'base64' };
-    var result = await decodeInput(text);
-    if (result.encoding === 'plain') result.encoding = 'utf8';
-    return result;
-  }
-
-  async function decodeInput(input) {
-    if (typeof input !== 'string') {
-      var bytes;
-      if (input instanceof ArrayBuffer) bytes = new Uint8Array(input);
-      else if (ArrayBuffer.isView(input)) bytes = new Uint8Array(input.buffer, input.byteOffset, input.byteLength);
-      else throw new Error('Import text, a UTF-8 file, or gzip bytes.');
-      return decodeBytes(bytes, 'bytes');
-    }
-    if (input.length > Math.ceil(MAX_IMPORT_BYTES / 3) * 4 * 1.04 + 16) throw sizeError();
-    var trimmed = input.replace(/^\uFEFF/, '').trim();
-    var firstLine = trimmed.split(/[\r\n]/, 1)[0];
-    var obviousText = /^[\[{\"]/.test(trimmed) || /[,;\t]/.test(firstLine) || /^(id|case[ _]?id|incident[ _]?id)\s*[\r\n]/i.test(trimmed);
-    if (!obviousText) {
-      var compact = trimmed.replace(/\s+/g, '');
-      var encoded = /^H4sI/.test(compact) || /^eyJ/.test(compact) || (compact.length >= 2 && /={1,2}$/.test(compact)) || (compact.length >= 16 && /^[A-Za-z0-9+/_=-]+$/.test(compact));
-      if (encoded) return decodeBytes(base64Bytes(compact), 'base64');
-    }
-    return { text: checkedText(input), encoding: 'plain' };
+  async function parseDecodedInput(decoded, { signal } = {}) {
+    return parseInputWithJSON(decoded && decoded.text, async function (value) {
+      return jsonResult(await decoderFor(signal).decodeEnvelope(value));
+    });
   }
 
   function parsedFieldFor(originalField) {
@@ -701,5 +633,5 @@
     }).join('\r\n');
   }
 
-  return { decodeInput: decodeInput, parseInput: parseInput, selectCandidate: selectCandidate, flattenRows: flattenRows, parsedFieldFor: parsedFieldFor, suggestMapping: suggestMapping, splitEvidenceList: splitEvidenceList, buildCases: buildCases, normalize: normalize, parseTime: parseTime, groupCases: groupCases, escapeCSV: escapeCSV };
+  return { decodeInput: decodeInput, parseInput: parseInput, parseDecodedInput: parseDecodedInput, selectCandidate: selectCandidate, flattenRows: flattenRows, parsedFieldFor: parsedFieldFor, suggestMapping: suggestMapping, splitEvidenceList: splitEvidenceList, buildCases: buildCases, normalize: normalize, parseTime: parseTime, groupCases: groupCases, escapeCSV: escapeCSV };
 });

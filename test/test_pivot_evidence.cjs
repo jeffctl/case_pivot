@@ -142,4 +142,77 @@ check('source and token bounds are explicit and do not return partial long names
   assert.deepEqual(dense.names, []);
 });
 
+check('similar commands share literal anchors across launcher paths and service accounts', () => {
+  const commandA = String.raw`& "C:\Tools A\PowerShell.exe" -NoProfile -File "C:\Users\svc_first\Collect.ps1" -Owner "LAB\svc_first$"`;
+  const commandB = String.raw`& "D:\Tools B\PowerShell.exe" -NoProfile -File "D:\Users\svc_second\Collect.ps1" -Owner "LAB\svc_second$"`;
+  const rowA = { cmd: commandA, filename: 'reported.exe', host: 'test-1.lab', user: 'LAB\\svc_first$' };
+  const rowB = { cmd: commandB, host: 'test-2.lab', user: 'LAB\\svc_second$' };
+  const mapping = { commandline: 'cmd', filename: 'filename' };
+  const [first] = E.commandMatches(rowA, mapping, P);
+  const [second] = E.commandMatches(rowB, mapping, P);
+  assert.equal(first.kind, 'anchors');
+  assert.equal(first.value, '& PowerShell.exe -NoProfile -File … Collect.ps1');
+  assert.equal(second.value, first.value);
+  assert.equal(first.text, commandA);
+  assert.equal(second.text, commandB);
+  assert.equal(rowA.user, 'LAB\\svc_first$');
+  assert.deepEqual(E.extract(rowA, mapping, P).names, ['reported.exe'], 'file recovery still stops at valid reported names');
+});
+
+check('leading flags and literal filename case stay distinct in command anchors', () => {
+  const texts = [
+    'runner.exe -Prepare -File "C:\\One\\Task.ps1"',
+    'runner.exe -Run -File "C:\\One\\Task.ps1"',
+    'runner.exe -Run -File "C:\\One\\task.ps1"',
+    'runner.exe -Run -File "C:\\One\\Different.ps1"',
+    'runner.exe -Run -Load:"C:\\One\\Task.ps1"',
+    'runner.exe -Run -Check:"C:\\One\\Task.ps1"',
+  ];
+  const matches = E.commandMatches({ cmd: texts }, { commandline: 'cmd' }, P);
+  assert.equal(matches.length, texts.length);
+  assert.ok(matches.every(match => match.kind === 'anchors'));
+  assert.equal(new Set(matches.map(match => match.value)).size, texts.length);
+  assert.deepEqual(matches.map(match => match.source), texts.map((_, i) => 'cmd[' + i + ']'));
+  assert.ok(matches.every((match, i) => texts[i].slice(match.start, match.end) === match.text));
+});
+
+check('option operands vary across accounts without replacing the leading anchor', () => {
+  const anchor = cmd => E.commandMatches({ cmd }, { commandline: 'cmd' }, P)[0].value;
+  for (const separator of [' ', '=']) {
+    const first = anchor('runner.exe --user' + separator + 'svc-first --file Shared.ps1');
+    const second = anchor('runner.exe --user' + separator + 'svc-second --file Shared.ps1');
+    assert.equal(first, 'runner.exe --user' + (separator === '=' ? '=' : '') + ' … Shared.ps1');
+    assert.equal(first, second);
+  }
+  assert.notEqual(anchor('runner.exe install --file Shared.ps1'), anchor('runner.exe remove --file Shared.ps1'));
+  assert.equal(anchor('runner.exe -Command "first; second C:\\A\\Shared.ps1"'), 'runner.exe -Command … Shared.ps1');
+});
+
+check('command occurrences remain separate and keep original labeled spans', () => {
+  const text = 'Host: test.lab\r\nParent Command Line: parent.exe -run parent.ps1\r\nProcess Command Line: runner.exe -first C:\\A\\One.ps1  \r\nGrandparent Command Line: grand.exe -run grand.ps1\r\nProcess Command Line: runner.exe -second C:\\B\\Two.ps1\r\nParent Process Path: C:\\parent.exe';
+  const row = { 'CustomFields.threatdescription': text, 'CustomFields.parentCommandLine': 'parent.exe -bad parent.ps1' };
+  const matches = E.commandMatches(row, { commandline: 'CustomFields.parentCommandLine' }, P);
+  assert.deepEqual(matches.map(match => match.value), ['runner.exe -first … One.ps1', 'runner.exe -second … Two.ps1']);
+  for (const match of matches) {
+    assert.equal(match.source, 'CustomFields.threatdescription');
+    assert.equal(match.section, 'Process Command Line');
+    assert.equal(text.slice(match.start, match.end), match.text);
+  }
+  assert.deepEqual(E.extract(row, {}, P).names, ['One.ps1', 'Two.ps1']);
+  for (const field of ['@Label["Grandparent Process Command Line"]', 'CustomFields.tachyonsummary']) {
+    assert.deepEqual(E.commandMatches({ [field]: 'runner.exe -bad fake.ps1' }, { commandline: field }, P), []);
+  }
+});
+
+check('exact command fallback preserves arguments without merging chained commands', () => {
+  const values = [
+    'runner.exe status "two  spaces"',
+    'runner.exe -Start before.ps1; other.exe -End after.ps1',
+    'runner.exe -Run task.ps1 -notes ' + 'a'.repeat(300),
+  ];
+  assert.deepEqual(E.commandMatches({ cmd: values }, { commandline: 'cmd' }, P).map(match => [match.kind, match.value]),
+    values.map(value => ['exact', value]));
+  assert.deepEqual(E.commandMatches({ cmd: ['  ', 'unknown', 'not available', 'runner.exe', 'runner.exe ' + 'a'.repeat(16384)] }, { commandline: 'cmd' }, P), []);
+});
+
 console.log('Evidence checks passed: ' + checks);

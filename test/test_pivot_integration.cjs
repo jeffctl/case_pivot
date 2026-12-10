@@ -162,6 +162,23 @@ function checkFileAccounting(){
  await choosePreset('files');const excelBundle=S.groups.find(g=>g.caseIds.includes(olderFileExpectations.workbookCaseId));
  sameSet(excelBundle.caseIds,olderFileExpectations.bundleCaseIds,'Recovered and reported workbook names join the exact two cases');sameSet(excelBundle.sharedFileNames,olderFileExpectations.bundleNames,'Only shared workbook values form the bundle');
  report.old.missing_name_match={cases:excelBundle.count,shared_names:excelBundle.sharedFileNames.length};
+
+ const originalRows=S.rows;
+ const packedRows=zlib.gzipSync(JSON.stringify(old.data)).toString('base64');
+ await load(JSON.stringify({total:old.total,data:packedRows}));
+ verifyIdentity(old.data,old.total);
+ same(S.rows,originalRows,'Packed rows preserve original field values');
+ same(verifyTimeSources(old.data),report.old.time,'Packed rows preserve both source times');
+ assert.equal(S.encoding,'plain','The envelope is plain JSON');
+ const loadedCases=S.cases;
+ env.get('pasteInput').value=JSON.stringify({total:0,data:packedRows.slice(0,-16)});
+ await env.get('loadTextBtn').click();await env.flush();
+ assert.ok(env.get('importError').textContent.trim(),'Truncated packed rows show an import error');
+ assert.equal(S.loading,false,'Failed packed import releases Load');
+ assert.ok(S.cases===loadedCases,'Failed packed import preserves the previous snapshot');
+ verifyIdentity(old.data,old.total);
+ check('packed Paste and Load preserves rows, source times and totals, and rejects truncation');
+
  await load(csvText);verifyIdentity(csvRows,null);report.csv={cases:S.cases.length,time:verifyTimeSources(csvRows)};
  check('older JSON and CSV captures retain totals, explicit extensionless names and both times');
 
@@ -172,5 +189,46 @@ function checkFileAccounting(){
  assert.equal(env.get('recordFileSources').hidden,true);assert.equal(env.get('recordFileSources').open,false);assert.equal(env.get('recordDialog').open,false);assert.equal(env.get('workspace').hidden,true);assert.equal(env.get('groupAccounting').textContent,'');
  for(const value of env.saved.values())assert.ok(!currentIds.some(id=>value.includes(id)),'No current case IDs persisted in preferences');
  check('Clear removes raw/derived evidence, provenance, search results and parse metadata');
+
+ const firstCommand=String.raw`C:\Windows\System32\powershell.exe -NoProfile -File "C:\Node-A\queue-sync.ps1"`;
+ const secondCommand=String.raw`D:\Tools\powershell.exe -NoProfile -File "D:\Node-B\queue-sync.ps1"`;
+ const otherCommand=String.raw`C:\Tools\audit.exe --check scheduled-task`;
+ const commandCase=(id,host,account,occurred,evidence)=>({id,name:'Synthetic queue case',created:occurred,occurred,
+  CustomFields:{targethostname:host,targetusername:account,...evidence}});
+ const early='2026-12-10T15:00:00Z',later='2026-12-10T15:30:00Z';
+ const commandCases=[
+  commandCase('command-a','NODE-A.Example',String.raw`ORG\svc-queue-a$`,early,{commandline:firstCommand,filename:'reported.exe'}),
+  commandCase('command-b','NODE-B.Example',String.raw`ORG\svc-queue-b$`,later,{threatdescription:'Process Command Line: '+secondCommand+'\nParent Command Line: unrelated.exe\nProcess Command Line: '+otherCommand,filename:'reported.exe'}),
+  commandCase('different-file','NODE-C.Example',String.raw`ORG\svc-queue-c$`,early,{commandline:firstCommand.replace('queue-sync.ps1','unrelated.ps1')}),
+  commandCase('different-option','NODE-D.Example',String.raw`ORG\svc-queue-d$`,early,{commandline:firstCommand.replace('-NoProfile','-NonInteractive')}),
+  commandCase('case-variant','NODE-E.Example',String.raw`ORG\svc-queue-e$`,later,{commandline:firstCommand.replace('queue-sync.ps1','QUEUE-SYNC.ps1')})
+ ];
+ await load(JSON.stringify({total:commandCases.length,data:commandCases}),'Synthetic command replay');
+ await choosePreset('commands');
+ assert.equal(S.groups.length,1,'One group shares both command anchors');
+ sameSet(S.groups[0].caseIds,['command-a','command-b'],'Exact distinct matching IDs');
+ sameSet(S.other.map(c=>c.id),['different-file','different-option','case-variant'],'Unmatched command cases stay in Other');
+ assert.match(env.get('groupAccounting').textContent,/2 grouped \| 3 other = 5 cases/);
+ const table=env.get('caseRows');
+ for(const label of ['Host','Account'])assert.ok(table.querySelectorAll('th').some(th=>th.textContent===label),'Shows '+label);
+ assert.ok(table.textContent.includes('NODE-B.Example')&&table.textContent.includes(String.raw`ORG\svc-queue-b$`),'Exact host and account shown');
+ const caseRow=table.querySelector('tbody').children.find(tr=>tr.children[0].textContent==='command-b');
+ assert.ok(caseRow);await caseRow.click();
+ const commandSource=detail('Command sources');
+ assert.ok(commandSource?.querySelector('details')&&!commandSource.querySelector('details').open,'Command source stays collapsed');
+ assert.ok(commandSource.textContent.includes('CustomFields.threatdescription')&&commandSource.textContent.includes(secondCommand),'Original command and source shown');
+ assert.ok(!commandSource.textContent.includes('unrelated.exe'),'Parent section excluded');
+ assert.ok(!commandSource.textContent.includes(otherCommand),'Selected group only shows its matching occurrence');
+ env.get('recordDialog').close();
+ env.get('ignoreCase').checked=true;await env.get('ignoreCase').fire('change');
+ sameSet(S.groups[0].caseIds,['command-a','command-b','case-variant'],'Case folding is opt-in');
+ env.get('ignoreCase').checked=false;await env.get('ignoreCase').fire('change');
+ env.get('windowMinutes').value='5';await env.get('windowMinutes').fire('change');
+ assert.equal(S.groups.length,0,'Command group respects the time window');
+ assert.equal(S.other.length,5);
+ await env.get('clearBtn').click();
+ assert.equal(S.cases.length,0);assert.equal(env.get('recordDetails').children.length,0);
+ check('Commands groups across identities with explicit source evidence, separates differing anchors, and respects the time window and Clear');
+
  report.status='passed';report.completed_at=new Date().toISOString();fs.writeFileSync(reportPath,JSON.stringify(report,null,2)+'\n');console.log('Count-only integration report written.');
 })().catch(error=>{report.status='failed';report.failure={name:error.name,message:error.message,stack:error.stack?.split('\n').slice(0,7)};report.completed_at=new Date().toISOString();fs.writeFileSync(reportPath,JSON.stringify(report,null,2)+'\n');console.error('FAIL '+error.message);process.exitCode=1;});

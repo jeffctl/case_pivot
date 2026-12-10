@@ -5,17 +5,39 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>SOC Case Pivot</title>
 <style>
-:root{color-scheme:dark;--bg:#11161b;--panel:#181f26;--raised:#222c35;--line:#33414d;--text:#eaf0f4;--muted:#a6b3bf;--accent:#87d7c4;--accentbg:#203b35;--amber:#f3c17c;--red:#f5a49d;--shadow:#0005}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}button,input,select,textarea{font:inherit;color:inherit}button,a.button{background:var(--raised);border:1px solid var(--line);border-radius:6px;padding:8px 12px;cursor:pointer;white-space:nowrap;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:7px}button:hover,a.button:hover{border-color:var(--accent)}button:disabled{opacity:.4;cursor:default}button.primary{background:var(--accent);color:#102a22;border-color:var(--accent)}button.icon{width:35px;height:35px;padding:7px;font-size:18px}button.small{font-size:12px;padding:5px 9px}button.quiet{background:transparent}input,select,textarea{background:#10171d;border:1px solid var(--line);border-radius:5px;padding:8px 10px;min-width:0}input[type=checkbox]{accent-color:var(--accent);width:auto}textarea{width:100%;resize:vertical;min-height:150px;font:12px/1.5 ui-monospace,Consolas,monospace}label{font-size:12px;color:var(--muted)}label>input,label>select{display:block;width:100%;margin-top:4px}a{color:var(--accent)}h1,h2,h3,p{margin:0}h1{font-size:23px;letter-spacing:-.5px;font-weight:650}h2{font-size:18px}h3{font-size:14px;margin-bottom:10px}small,.muted{color:var(--muted)}.app{max-width:1920px;margin:auto;padding:18px 22px 12px;height:100vh;display:flex;flex-direction:column;min-height:500px}.top{display:flex;gap:16px;align-items:center;justify-content:space-between;margin-bottom:16px}.brand,.actions,.line{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.top .actions{flex-wrap:nowrap}.count-badge{font-size:12px;color:var(--muted);padding:4px 8px;border:1px solid var(--line);border-radius:4px;background:transparent;cursor:pointer}.count-badge.partial{color:var(--amber);border-color:#796244}.controls{display:flex;align-items:center;gap:12px;margin-bottom:15px;flex-wrap:wrap}.segments{display:flex;background:#141c22;border:1px solid var(--line);border-radius:6px;padding:3px;gap:3px}.segments button{border-color:transparent;background:transparent;padding:6px 13px;font-size:13px}.segments button.active{background:var(--accentbg);color:#b8efe2;border-color:#3b665c}.controls input[type=search]{flex:1;min-width:180px}.inline-label{display:flex;gap:6px;align-items:center;white-space:nowrap}.inline-label select{margin:0;width:auto;font-size:12px;padding:7px 8px}.workspace{display:grid;grid-template-columns:minmax(280px,27%) minmax(0,1fr);gap:16px;flex:1;min-height:0}.left,.right{border:1px solid var(--line);border-radius:8px;background:var(--panel);min-height:0;min-width:0;overflow:hidden;display:flex;flex-direction:column}.pane-top{padding:11px 14px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px}.pane-top>span{font-size:12px;color:var(--muted)}.group-list{overflow:auto;flex:1;padding:5px}.group-btn{width:100%;border:1px solid transparent;background:transparent;border-radius:5px;display:grid;grid-template-columns:52px minmax(0,1fr);gap:10px;text-align:left;padding:11px 10px;white-space:normal;font-weight:400;align-items:start}.group-btn:hover{background:#1d2931;border-color:#41515d}.group-btn.active{background:#20352f;border-color:#4b7669}.group-btn b{font-size:19px;font-variant-numeric:tabular-nums;color:var(--accent);line-height:1.2}.group-name{font-size:12px;line-height:1.5;word-break:normal;overflow-wrap:normal;overflow-x:auto}.group-sub{font-size:10px;color:var(--muted);margin-top:4px;font-variant-numeric:tabular-nums}.right .pane-top{padding:13px 16px;min-height:70px;align-items:flex-start}.selection{min-width:0;flex:1}.selection h2{font-size:16px;font-weight:600;white-space:normal;word-break:normal;overflow-wrap:normal;overflow-x:auto;line-height:1.5}.selection p{font-size:11px;color:var(--muted);margin-top:4px}.selection-actions{display:flex;gap:7px;align-items:center;flex-wrap:nowrap}.selection-actions select{font-size:12px;max-width:128px}.case-scroll{overflow:auto;flex:1;min-height:0}.case-table{border-collapse:separate;border-spacing:0;width:100%;text-align:left;font-size:12px;table-layout:auto}.case-table th{font-size:11px;white-space:nowrap;color:var(--muted);font-weight:500;background:#202b33;position:sticky;top:0;z-index:1;border-bottom:1px solid var(--line)}.case-table th,.case-table td{padding:10px 12px;vertical-align:top}.case-table td{border-bottom:1px solid #2d3943;white-space:nowrap;word-break:normal;overflow-wrap:normal}.case-table tbody tr{cursor:pointer}.case-table tbody tr:hover{background:#222e37}.case-table td.rule-cell{white-space:normal;min-width:245px;max-width:330px;line-height:1.6}.case-table td.entity-cell{min-width:170px}.case-table td.case-id{font-family:ui-monospace,Consolas,monospace;min-width:87px}.case-table td.time-cell{font-variant-numeric:tabular-nums;min-width:155px}.case-table td.owner-cell{min-width:85px}.case-table td.urgency-cell{min-width:90px}.entity-kind{font-size:10px;display:block;color:var(--muted);margin-top:2px}.urgency{display:inline-block;font-size:11px;padding:2px 5px;border:1px solid var(--line);border-radius:3px}.urgency.high{color:var(--amber);border-color:#775d3a}.bottom{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:11px;color:var(--muted);padding:9px 2px 0}.bottom button{font-size:11px;padding:0;background:transparent;border:0;color:var(--amber)}.empty{display:flex;align-items:center;justify-content:center;flex:1;flex-direction:column;gap:15px;color:var(--muted);padding:35px;text-align:center}.empty h2{font-size:20px;color:var(--text);font-weight:500}.empty p{font-size:13px;max-width:500px}.empty code{font:12px ui-monospace,Consolas,monospace}.empty .actions{justify-content:center}.empty-mini{padding:35px 20px;color:var(--muted);font-size:13px;text-align:center}.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);max-width:90vw;padding:10px 17px;background:#243d35;border:1px solid var(--accent);border-radius:6px;font-size:13px;z-index:20;box-shadow:0 6px 25px var(--shadow)}.toast.error{background:#34231f;border-color:var(--red);color:#ffd4c9}dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:9px;padding:0;width:min(850px,95vw);max-height:90vh;box-shadow:0 12px 60px #0009}dialog::backdrop{background:#0009}.dialog-top{padding:16px 20px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);gap:12px}.dialog-body{padding:20px;overflow:auto;max-height:calc(90vh - 120px)}.dialog-foot{padding:12px 20px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:9px}.dialog-body p{font-size:13px;color:var(--muted);margin:10px 0;line-height:1.6}.dialog-body ol,.dialog-body ul{padding-left:20px;font-size:13px;color:var(--muted)}.dialog-body li{margin:7px 0}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.grid.three{grid-template-columns:repeat(3,1fr)}.grid.single{grid-template-columns:1fr}.section{padding:17px 0;border-bottom:1px solid var(--line)}.section:first-child{padding-top:0}.section:last-child{border-bottom:0;padding-bottom:0}.check{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text)}.check input{margin:0}.field-coverage{font-size:10px;color:var(--muted);display:block;margin-top:3px}.tabs{display:flex;gap:7px;margin-bottom:20px;flex-wrap:wrap}.tabs button{font-size:12px}.tabs button.active{border-color:var(--accent);color:var(--accent)}.pair{display:grid;grid-template-columns:135px minmax(0,1fr);gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:12px}.pair dt{color:var(--muted);margin:0}.pair dd{margin:0;white-space:pre-wrap;word-break:normal;overflow-wrap:normal;overflow-x:auto;line-height:1.6}.pair dd.nowrap{white-space:nowrap}.detail-fields{margin:0}.record-tools{display:flex;gap:8px;margin-bottom:12px}.raw-table{border-collapse:collapse;width:100%;font-size:12px}.raw-table td{vertical-align:top;border-bottom:1px solid var(--line);padding:8px}.raw-table td:first-child{width:210px;color:var(--muted)}.raw-table td:last-child{white-space:pre-wrap;word-break:normal;overflow-wrap:normal;overflow-x:auto}.record-raw{max-width:100%;overflow:auto}.message{font-size:13px;padding:10px 12px;border-left:3px solid var(--amber);background:#302a20;margin:12px 0}.message.error{border-color:var(--red);background:#332424}.message:empty{display:none}.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}[hidden]{display:none!important}:focus-visible{outline:2px solid var(--accent);outline-offset:2px}svg{display:block}details summary{cursor:pointer;font-size:13px;color:var(--muted);padding:7px 0}.spacer{height:14px}
+/* Catppuccin Mocha colors and local font stack used by TermTools. */
+:root {
+  color-scheme: dark;
+  --font: "JetBrainsMonoNL Nerd Font", "JetBrainsMonoNL NF", "JetBrains Mono NL", "JetBrains Mono", "Cascadia Mono", "Cascadia Code", Consolas, "SF Mono", Menlo, monospace;
+  --bg: #1e1e2e;
+  --panel: #181825;
+  --input: #11111b;
+  --raised: #313244;
+  --accentbg: #292a3b;
+  --rule: #585b70;
+  --line: #6c7086;
+  --text: #cdd6f4;
+  --muted: #a6adc8;
+  --accent: #89b4fa;
+  --amber: #f9e2af;
+  --red: #f38ba8;
+  --warning-bg: #38322f;
+  --error-bg: #3d2738;
+  --shadow: #11111b99;
+  scrollbar-color: var(--rule) var(--bg);
+}
+::selection { background: var(--accent); color: var(--input); }
+input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
+*{box-sizing:border-box}body{margin:0;font-variant-ligatures:none;background:var(--bg);color:var(--text);font:14px/1.45 var(--font)}button,input,select,textarea{font:inherit;color:inherit}button,a.button{background:transparent;border:1px solid var(--line);border-radius:0;padding:8px 12px;cursor:pointer;white-space:nowrap;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:7px}button:hover,a.button:hover{background:var(--raised);border-color:var(--accent)}button:disabled{opacity:.4;cursor:default}button.primary{background:var(--accent);color:var(--input);border-color:var(--accent)}button.icon{width:35px;height:35px;padding:7px;font-size:18px}button.small{font-size:12px;padding:5px 9px}button.quiet{background:transparent}input,select,textarea{background:var(--input,#11111b);border:1px solid var(--line);border-radius:0;padding:8px 10px;min-width:0}input[type=checkbox]{accent-color:var(--accent);width:auto}textarea{width:100%;resize:vertical;min-height:150px;font:12px/1.5 var(--font)}label{font-size:12px;color:var(--muted)}label>input,label>select{display:block;width:100%;margin-top:4px}a{color:var(--accent)}h1,h2,h3,p{margin:0}h1{font-size:23px;color:var(--accent);font-weight:700}h2{font-size:18px}h3{font-size:14px;margin-bottom:10px}small,.muted{color:var(--muted)}.app{max-width:1920px;margin:auto;padding:18px 22px 12px;height:100vh;display:flex;flex-direction:column;min-height:500px}.top{display:flex;gap:16px;align-items:center;justify-content:space-between;margin-bottom:16px}.brand,.actions,.line{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.top .actions{flex-wrap:nowrap}.count-badge{font-size:12px;color:var(--muted);padding:4px 8px;border:1px solid var(--line);border-radius:0;background:transparent;cursor:pointer}.count-badge.partial{color:var(--amber);border-color:var(--amber)}.controls{display:flex;align-items:center;gap:12px;margin-bottom:15px;flex-wrap:wrap}.segments{display:flex;background:var(--panel);border:1px solid var(--line);border-radius:0;padding:3px;gap:3px}.segments button{border-color:transparent;background:transparent;padding:6px 13px;font-size:13px}.segments button.active{background:var(--accentbg);color:var(--accent);border-color:var(--accent)}.controls input[type=search]{flex:1;min-width:180px}.inline-label{display:flex;gap:6px;align-items:center;white-space:nowrap}.inline-label select{margin:0;width:auto;font-size:12px;padding:7px 8px}.workspace{display:grid;grid-template-columns:minmax(280px,27%) minmax(0,1fr);gap:16px;flex:1;min-height:0}.left,.right{border:1px solid var(--line);border-radius:0;background:var(--panel);min-height:0;min-width:0;overflow:hidden;display:flex;flex-direction:column}.pane-top{padding:11px 14px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px}.pane-top>span{font-size:12px;color:var(--muted)}.group-list{overflow:auto;flex:1;padding:5px}.group-btn{width:100%;border:1px solid transparent;background:transparent;border-radius:0;display:grid;grid-template-columns:52px minmax(0,1fr);gap:10px;text-align:left;padding:11px 10px;white-space:normal;font-weight:400;align-items:start}.group-btn:hover{background:var(--raised);border-color:var(--line)}.group-btn.active{background:var(--accentbg);border-color:var(--accent)}.group-btn b{font-size:19px;font-variant-numeric:tabular-nums;color:var(--accent);line-height:1.2}.group-name{font-size:12px;line-height:1.5;word-break:normal;overflow-wrap:normal;overflow-x:auto}.group-sub{font-size:10px;color:var(--muted);margin-top:4px;font-variant-numeric:tabular-nums}.right .pane-top{padding:13px 16px;min-height:70px;align-items:flex-start}.selection{min-width:0;flex:1}.selection h2{font-size:16px;font-weight:600;white-space:normal;word-break:normal;overflow-wrap:normal;overflow-x:auto;line-height:1.5}.selection p{font-size:11px;color:var(--muted);margin-top:4px}.selection-actions{display:flex;gap:7px;align-items:center;flex-wrap:nowrap}.selection-actions select{font-size:12px;max-width:128px}.case-scroll{overflow:auto;flex:1;min-height:0}.case-table{border-collapse:separate;border-spacing:0;width:100%;text-align:left;font-size:12px;table-layout:auto}.case-table th{font-size:11px;white-space:nowrap;color:var(--muted);font-weight:500;background:var(--raised);position:sticky;top:0;z-index:1;border-bottom:1px solid var(--line)}.case-table th,.case-table td{padding:10px 12px;vertical-align:top}.case-table td{border-bottom:1px solid var(--rule);white-space:nowrap;word-break:normal;overflow-wrap:normal}.case-table tbody tr{cursor:pointer}.case-table tbody tr:hover{background:var(--raised)}.case-table td.rule-cell{white-space:normal;min-width:245px;max-width:330px;line-height:1.6}.case-table td.entity-cell{min-width:170px}.case-table td.case-id{font-family:var(--font);min-width:87px}.case-table td.time-cell{font-variant-numeric:tabular-nums;min-width:155px}.case-table td.owner-cell{min-width:85px}.case-table td.urgency-cell{min-width:90px}.entity-kind{font-size:10px;display:block;color:var(--muted);margin-top:2px}.urgency{display:inline-block;font-size:11px;padding:2px 5px;border:1px solid var(--line);border-radius:0}.urgency.high{color:var(--amber);border-color:var(--amber)}.bottom{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:11px;color:var(--muted);padding:9px 2px 0}.bottom button{font-size:11px;padding:0;background:transparent;border:0;color:var(--amber)}.empty{display:flex;align-items:center;justify-content:center;flex:1;flex-direction:column;gap:15px;color:var(--muted);padding:35px;text-align:center}.empty h2{font-size:20px;color:var(--text);font-weight:500}.empty p{font-size:13px;max-width:500px}.empty code{font:12px var(--font)}.empty .actions{justify-content:center}.empty-mini{padding:35px 20px;color:var(--muted);font-size:13px;text-align:center}.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);max-width:90vw;padding:10px 17px;background:var(--raised);border:1px solid var(--accent);border-radius:0;font-size:13px;z-index:20;box-shadow:0 6px 25px var(--shadow)}.toast.error{background:var(--error-bg);border-color:var(--red);color:var(--red)}dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:0;padding:0;width:min(850px,95vw);max-height:90vh;box-shadow:0 12px 60px #0009}dialog::backdrop{background:#0009}.dialog-top{padding:16px 20px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);gap:12px}.dialog-body{padding:20px;overflow:auto;max-height:calc(90vh - 120px)}.dialog-foot{padding:12px 20px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:9px}.dialog-body p{font-size:13px;color:var(--muted);margin:10px 0;line-height:1.6}.dialog-body ol,.dialog-body ul{padding-left:20px;font-size:13px;color:var(--muted)}.dialog-body li{margin:7px 0}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.grid.three{grid-template-columns:repeat(3,1fr)}.grid.single{grid-template-columns:1fr}.section{padding:17px 0;border-bottom:1px solid var(--line)}.section:first-child{padding-top:0}.section:last-child{border-bottom:0;padding-bottom:0}.check{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text)}.check input{margin:0}.field-coverage{font-size:10px;color:var(--muted);display:block;margin-top:3px}.tabs{display:flex;gap:7px;margin-bottom:20px;flex-wrap:wrap}.tabs button{font-size:12px}.tabs button.active{border-color:var(--accent);color:var(--accent)}.pair{display:grid;grid-template-columns:135px minmax(0,1fr);gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:12px}.pair dt{color:var(--muted);margin:0}.pair dd{margin:0;white-space:pre-wrap;word-break:normal;overflow-wrap:normal;overflow-x:auto;line-height:1.6}.pair dd.nowrap{white-space:nowrap}.detail-fields{margin:0}.record-tools{display:flex;gap:8px;margin-bottom:12px}.raw-table{border-collapse:collapse;width:100%;font-size:12px}.raw-table td{vertical-align:top;border-bottom:1px solid var(--line);padding:8px}.raw-table td:first-child{width:210px;color:var(--muted)}.raw-table td:last-child{white-space:pre-wrap;word-break:normal;overflow-wrap:normal;overflow-x:auto}.record-raw{max-width:100%;overflow:auto}.message{font-size:13px;padding:10px 12px;border-left:3px solid var(--amber);background:var(--warning-bg);margin:12px 0}.message.error{border-color:var(--red);background:var(--error-bg)}.message:empty{display:none}.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}[hidden]{display:none!important}:focus-visible{outline:2px solid var(--accent);outline-offset:2px}button:not(.psc-button):not(:disabled):focus-visible,a.button:focus-visible{border-color:var(--accent)}textarea:focus-visible{box-shadow:inset 2px 0 var(--accent)}svg{display:block}details summary{cursor:pointer;font-size:13px;color:var(--muted);padding:7px 0}.spacer{height:14px}
 @media(min-width:1700px){.workspace{grid-template-columns:440px minmax(0,1fr)}}
 @media(max-width:1050px){.app{padding:13px}.top{gap:9px}.brand{gap:6px}h1{font-size:20px}.top .actions{gap:5px}.controls{gap:8px}.segments button{padding:6px 8px}.workspace{grid-template-columns:280px minmax(0,1fr)}.selection-actions{flex-wrap:wrap;justify-content:flex-end}}
-@media(max-width:720px){.app{height:auto;min-height:100vh}.top{flex-wrap:wrap}.top .actions{flex-wrap:wrap}.workspace{grid-template-columns:1fr;grid-template-rows:240px minmax(370px,1fr)}.case-scroll{max-height:60vh}.controls input[type=search]{order:3;flex-basis:100%}.grid,.grid.three{grid-template-columns:1fr}.pair{grid-template-columns:95px minmax(0,1fr)}}
+@media(max-width:720px){.app{height:auto;min-height:100vh}.top{flex-wrap:wrap}.top .actions{flex-wrap:wrap}.workspace{grid-template-columns:1fr;grid-template-rows:240px minmax(370px,1fr)}.case-scroll{max-height:60vh}.controls input[type=search]{order:3;flex-basis:100%}.segments{flex-wrap:wrap;max-width:100%}.grid,.grid.three{grid-template-columns:1fr}.pair{grid-template-columns:95px minmax(0,1fr)}}
 .import-panel{margin-bottom:14px;flex-shrink:0}.import-line{display:flex;align-items:center;gap:12px}.import-line textarea{height:64px;min-height:64px;max-height:180px;flex:1}.import-line .actions{flex-wrap:nowrap}.import-panel .message{margin-bottom:0}.import-panel #candidateWrap{margin-top:10px}#allBtn.active{border-color:var(--accent);color:var(--accent)}@media(max-width:700px){.import-line{align-items:stretch;flex-direction:column}.import-line .actions{justify-content:flex-end}.top{margin-bottom:12px}}
 .group-count b{display:block}.group-count small{display:block;font-size:10px;line-height:1.4;font-weight:400}.group-accounting{padding:8px 14px;border-bottom:1px solid var(--line);font-size:11px;color:var(--muted);display:flex;gap:4px 12px;flex-wrap:wrap}.group-other{border-top:1px solid var(--line);border-radius:0;margin-top:5px}.group-name+.group-name{margin-top:3px}
 .field-value-preview{display:block;margin-top:3px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#sharedFieldsDialog{width:min(1100px,95vw)}.shared-tools{display:flex;gap:16px;align-items:center}.shared-tools input[type=search]{flex:1;min-width:0}.shared-tools .check{white-space:nowrap}.shared-status{font-size:11px!important;margin:10px 0!important}.shared-table-wrap{overflow:auto}.shared-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:12px}.shared-table th{text-align:left;color:var(--muted);font-weight:500;padding:8px 10px;border-bottom:1px solid var(--line)}.shared-table th:first-child{width:32%}.shared-table th:last-child{width:80px}.shared-table td{padding:9px 10px;vertical-align:top;border-bottom:1px solid var(--line)}.shared-table td.shared-value{white-space:pre-wrap;word-break:normal;overflow-wrap:normal;overflow-x:auto}.shared-table td.shared-count{white-space:nowrap;font-variant-numeric:tabular-nums}.shared-source{font-size:10px;color:var(--muted);margin-top:4px;overflow:auto;white-space:nowrap}.shared-table button{max-width:100%;white-space:normal;text-align:left}
 .psc-native{display:none!important}
-button.psc-button{display:inline-flex;align-items:center;justify-content:space-between;gap:12px;min-width:0;max-width:100%;background:#10171d;border:1px solid var(--line,#33414d);border-radius:5px;padding:8px 10px;font:inherit;font-weight:400;color:var(--text,#eaf0f4);text-align:left;vertical-align:middle;white-space:nowrap}
-button.psc-button:hover,button.psc-button[aria-expanded=true]{border-color:var(--accent,#87d7c4)}
+button.psc-button{display:inline-flex;align-items:center;justify-content:space-between;gap:12px;min-width:0;max-width:100%;background:var(--input,#11111b);border:1px solid var(--line,#6c7086);border-radius:0;padding:8px 10px;font:inherit;font-weight:400;color:var(--text,#cdd6f4);text-align:left;vertical-align:middle;white-space:nowrap}
+button.psc-button:hover,button.psc-button[aria-expanded=true]{border-color:var(--accent,#89b4fa)}
 button.psc-button:disabled{opacity:.4;cursor:default}
 .psc-button-text{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .psc-caret{display:block;flex:0 0 auto;width:7px;height:7px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg);margin:0 2px 4px 0;opacity:.75}
@@ -23,26 +45,26 @@ label>button.psc-button{display:flex;width:100%;margin-top:4px}
 .inline-label>button.psc-button{width:auto;margin:0;font-size:12px;padding:7px 8px}
 .controls>button.psc-button{max-width:260px;font-size:12px}
 .selection-actions>button.psc-button{font-size:12px;max-width:150px}
-.psc-popup{position:fixed;z-index:2147483647;display:flex;flex-direction:column;min-width:0;padding:0;background:var(--panel,#181f26);color:var(--text,#eaf0f4);border:1px solid var(--accent,#87d7c4);border-radius:7px;box-shadow:0 10px 35px #0009;font:13px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden;isolation:isolate}
+.psc-popup{position:fixed;z-index:2147483647;display:flex;flex-direction:column;min-width:0;padding:0;background:var(--panel,#181825);color:var(--text,#cdd6f4);border:1px solid var(--accent,#89b4fa);border-radius:0;box-shadow:0 10px 35px #0009;font:13px/1.4 var(--font,monospace);overflow:hidden;isolation:isolate}
 .psc-popup[hidden]{display:none!important}
-.psc-search-wrap{flex:0 0 auto;padding:8px;border-bottom:1px solid var(--line,#33414d)}
-.psc-search-wrap>input.psc-search{display:block;width:100%;max-width:100%;min-width:0;height:35px;padding:7px 9px;margin:0;background:#10171d;border:1px solid var(--line,#33414d);border-radius:4px;font:inherit;color:inherit;box-sizing:border-box}
-.psc-search:focus{outline:1px solid var(--accent,#87d7c4);outline-offset:0;border-color:var(--accent,#87d7c4)}
+.psc-search-wrap{flex:0 0 auto;padding:8px;border-bottom:1px solid var(--line,#6c7086)}
+.psc-search-wrap>input.psc-search{display:block;width:100%;max-width:100%;min-width:0;height:35px;padding:7px 9px;margin:0;background:var(--input,#11111b);border:1px solid var(--line,#6c7086);border-radius:0;font:inherit;color:inherit;box-sizing:border-box}
+.psc-search:focus{outline:1px solid var(--accent,#89b4fa);outline-offset:0;border-color:var(--accent,#89b4fa)}
 .psc-list{flex:1 1 auto;min-height:30px;overflow:auto;overscroll-behavior:contain;padding:4px 0;scroll-padding:4px}
 .psc-option{display:block;width:max-content;min-width:100%;box-sizing:border-box;padding:8px 12px;white-space:nowrap;word-break:normal;overflow-wrap:normal;cursor:pointer}
 .psc-option-main{display:flex;align-items:baseline;justify-content:space-between;gap:16px;min-width:0}
 .psc-option-name{display:block;flex:1 0 auto;white-space:nowrap;word-break:normal;overflow-wrap:normal}
-.psc-option-count{display:block;flex:0 0 auto;white-space:nowrap;font-size:10px;font-weight:400;font-variant-numeric:tabular-nums;color:var(--muted,#a6b3bf)}
-.psc-option-preview{display:block;max-width:var(--psc-content-width,600px);margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;font-weight:400;color:var(--muted,#a6b3bf)}
-.psc-option:hover,.psc-option.psc-active{background:var(--accentbg,#203b35);color:#c4f3e8}
+.psc-option-count{display:block;flex:0 0 auto;white-space:nowrap;font-size:10px;font-weight:400;font-variant-numeric:tabular-nums;color:var(--muted,#a6adc8)}
+.psc-option-preview{display:block;max-width:var(--psc-content-width,600px);margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;font-weight:400;color:var(--muted,#a6adc8)}
+.psc-option:hover,.psc-option.psc-active{background:var(--accentbg,#292a3b);color:var(--accent,#89b4fa)}
 .psc-option[aria-selected=true]{font-weight:600}
-.psc-option[aria-disabled=true]{color:var(--muted,#a6b3bf);opacity:.45;cursor:default}
-.psc-option[aria-disabled=true]:hover{background:transparent;color:var(--muted,#a6b3bf)}
-.psc-group{display:block;min-width:100%;width:max-content;box-sizing:border-box;padding:8px 12px 4px;font-size:11px;font-weight:600;color:var(--muted,#a6b3bf);white-space:nowrap}
-.psc-empty{padding:16px 12px;color:var(--muted,#a6b3bf)}
-.psc-status{flex:0 0 auto;min-height:26px;padding:5px 10px;border-top:1px solid var(--line,#33414d);font-size:10px;color:var(--muted,#a6b3bf);white-space:nowrap}
+.psc-option[aria-disabled=true]{color:var(--muted,#a6adc8);opacity:.45;cursor:default}
+.psc-option[aria-disabled=true]:hover{background:transparent;color:var(--muted,#a6adc8)}
+.psc-group{display:block;min-width:100%;width:max-content;box-sizing:border-box;padding:8px 12px 4px;font-size:11px;font-weight:600;color:var(--muted,#a6adc8);white-space:nowrap}
+.psc-empty{padding:16px 12px;color:var(--muted,#a6adc8)}
+.psc-status{flex:0 0 auto;min-height:26px;padding:5px 10px;border-top:1px solid var(--line,#6c7086);font-size:10px;color:var(--muted,#a6adc8);white-space:nowrap}
 
-.file-source{padding:9px 0;border-bottom:1px solid var(--line);font-size:12px}.file-source strong{font-weight:550}.source-excerpt{margin:6px 0 0;padding:8px;background:#10171d;white-space:pre-wrap;word-break:normal;overflow-wrap:normal;overflow-x:auto;font:11px/1.5 ui-monospace,Consolas,monospace}#rawFieldSearch{width:100%;margin:8px 0}
+.file-source{padding:9px 0;border-bottom:1px solid var(--line);font-size:12px}.file-source strong{font-weight:550}.source-excerpt{margin:6px 0 0;padding:8px;background:var(--input,#11111b);white-space:pre-wrap;word-break:normal;overflow-wrap:normal;overflow-x:auto;font:11px/1.5 var(--font)}#rawFieldSearch{width:100%;margin:8px 0}
 </style>
 </head>
 <body>
@@ -65,8 +87,9 @@ label>button.psc-button{display:flex;width:100%;margin-top:4px}
 </div></dialog>
 <dialog id="helpDialog"><div class="dialog-top"><h2>Help</h2><button class="icon" data-close="helpDialog" aria-label="Close help">x</button></div><div class="dialog-body">
 <div class="section"><p>Paste response, then <strong>Load</strong>. Each load replaces the list.</p><p><strong>Created:</strong> case generated. <strong>Occurred:</strong> event happened.</p></div>
+<div class="section"><p><strong>Commands:</strong> Find cases with the same command text or a shared launcher, leading options, and last literal filename. Check the original command and source in case details before treating cases as related.</p></div>
 <div class="section"><p><strong>Files:</strong> exact reported names plus literal command references recovered when the reported names are incomplete. A reference does not establish execution. File sources keeps the original values and extraction context.</p><p><strong>Embedded JSON:</strong> complete objects and arrays are decoded into @JSON fields. @Label fields retain label names. Malformed text is preserved.</p></div>
-<div class="section"><h3>Capture shortcut</h3><p>Drag <a id="captureBookmark" class="button" href="#">Capture XSOAR cases</a> to your bookmarks bar. <button id="copyBookmarkBtn" class="small">Copy bookmark address</button></p><ol><li>Click the bookmark in XSOAR.</li><li>Run your queue search, then click <strong>Copy</strong>.</li><li>Paste here, then <strong>Load</strong>.</li></ol><p>Captures searches run after the bookmark starts.</p></div>
+<div class="section"><h3>Capture shortcut</h3><p>Drag <a id="captureBookmark" class="button" href="#">Capture XSOAR cases</a> to your bookmarks bar. <button id="copyBookmarkBtn" class="small">Copy bookmark address</button></p><ol><li>Click the bookmark in XSOAR just before running your queue search.</li><li>Run the search, check the captured case count, then click <strong>Copy latest cases</strong>.</li><li>Paste here, then <strong>Load</strong>.</li></ol><p>Capture follows the first endpoint that returns a case search. To switch endpoints, click <strong>Stop</strong> and start the bookmark again.</p></div>
 </div></dialog>
 <dialog id="sharedFieldsDialog"><div class="dialog-top"><h2>Shared fields</h2><button class="icon" data-close="sharedFieldsDialog" aria-label="Close shared fields">x</button></div><div class="dialog-body"><div class="shared-tools"><label class="sr-only" for="sharedFieldSearch">Find a field or value</label><input id="sharedFieldSearch" type="search" placeholder="Find a field or value" autocomplete="off"><label class="check"><input id="sharedAllFields" type="checkbox"> All fields</label></div><p id="sharedFieldStatus" class="shared-status"></p><div class="shared-table-wrap"><table class="shared-table"><thead><tr><th>Field</th><th>Shared value</th><th>Cases</th></tr></thead><tbody id="sharedFieldRows"></tbody></table></div></div></dialog>
 <dialog id="recordDialog"><div class="dialog-top"><h2 id="recordTitle">Case</h2><button class="icon" data-close="recordDialog" aria-label="Close case details">x</button></div><div class="dialog-body"><div class="record-tools"><button id="recordCopyBtn" class="small">Copy ID</button><a id="recordOpenLink" class="button" target="_blank" rel="noopener noreferrer" hidden>Open case</a></div><dl id="recordDetails" class="detail-fields"></dl><details id="recordFileSources" hidden><summary>File sources</summary><div id="recordFileSourceRows"></div></details><details id="rawDetails"><summary>All populated fields</summary><label class="sr-only" for="rawFieldSearch">Find a field or value</label><input id="rawFieldSearch" type="search" placeholder="Find a field or value" autocomplete="off"><div class="record-raw"><table id="rawFields" class="raw-table"></table></div></details></div></dialog>
@@ -74,11 +97,158 @@ label>button.psc-button{display:flex;width:100%;margin-top:4px}
 <div id="toast" class="toast" role="status" hidden></div>
 <script>
 (function (root, factory) {
-  'use strict';
-  var api = factory();
-  if (typeof module === 'object' && module.exports) module.exports = api;
-  if (root) root.PivotCore = api;
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.PivotDecode = factory();
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  'use strict';
+
+  var DEFAULT_MAX_BYTES = 40000000;
+  function record(value) { return value !== null && typeof value === 'object' && !Array.isArray(value); }
+  function own(value, key) { return Object.prototype.hasOwnProperty.call(value, key); }
+
+  function createDecoder({ maxBytes = DEFAULT_MAX_BYTES, signal } = {}) {
+    if (!Number.isSafeInteger(maxBytes) || maxBytes <= 0) throw new RangeError('The decoder byte limit must be a positive safe integer.');
+    var maxEncodedLength = Math.ceil(maxBytes / 3) * 4 * 1.04 + 16;
+
+    function checkAbort() {
+      if (signal && signal.aborted) throw signal.reason || new DOMException('The operation was aborted.', 'AbortError');
+    }
+
+    function sizeError() {
+      var limit = maxBytes === DEFAULT_MAX_BYTES ? '40 MB' : maxBytes + ' bytes';
+      var error = new Error('The decoded input exceeds ' + limit + '. Export a smaller time range.');
+      error.code = 'INPUT_SIZE_LIMIT';
+      return error;
+    }
+
+    function decodeUTF8(bytes) {
+      if (bytes.byteLength > maxBytes) throw sizeError();
+      try { return new TextDecoder('utf-8', { fatal: true }).decode(bytes); }
+      catch (e) { throw new Error('The decoded content is not valid UTF-8 text.'); }
+    }
+
+    function checkedText(text) {
+      if (text.length > maxBytes || new TextEncoder().encode(text).byteLength > maxBytes) throw sizeError();
+      return text;
+    }
+
+    function base64Bytes(compact) {
+      if (!/^[A-Za-z0-9+/]*={0,2}$/.test(compact)) throw new Error('Invalid base64 input. Copy the complete encoded text without extra characters.');
+      var data = compact.replace(/=+$/, ''), padding = compact.length - data.length, remainder = data.length % 4;
+      if (remainder === 1 || (padding && (compact.length % 4 !== 0 || padding !== (4 - remainder) % 4))) {
+        throw new Error('Invalid base64 length or padding. Copy the complete encoded text.');
+      }
+      if (Math.floor(data.length * 3 / 4) > maxBytes) throw sizeError();
+      var padded = data + '='.repeat((4 - remainder) % 4), binary;
+      try { binary = atob(padded); }
+      catch (e) { throw new Error('Invalid base64 input. Copy the complete encoded text.'); }
+      if (btoa(binary) !== padded) throw new Error('Invalid base64 padding bits. The encoded text is not canonical.');
+      var bytes = new Uint8Array(binary.length);
+      for (var i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+      return bytes;
+    }
+
+    async function decompressGzip(bytes) {
+      if (typeof DecompressionStream !== 'function') throw new Error('This browser does not support native gzip decompression. Paste uncompressed JSON or CSV instead.');
+      var reader, chunks = [], length = 0;
+      async function cancel() {
+        try { await reader.cancel(); } catch (e) { /* The abort or size error is the useful result. */ }
+      }
+      try {
+        reader = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip')).getReader();
+        if (signal) signal.addEventListener('abort', cancel, { once: true });
+        checkAbort();
+        while (true) {
+          var next = await reader.read();
+          checkAbort();
+          if (next.done) break;
+          length += next.value.byteLength;
+          if (length > maxBytes) {
+            await cancel();
+            throw sizeError();
+          }
+          chunks.push(next.value);
+        }
+      } catch (e) {
+        checkAbort();
+        if (e && e.code === 'INPUT_SIZE_LIMIT') throw e;
+        throw new Error('Gzip decompression failed. The compressed input may be incomplete or corrupt.');
+      } finally {
+        if (signal) signal.removeEventListener('abort', cancel);
+        if (reader) reader.releaseLock();
+      }
+      var output = new Uint8Array(length), offset = 0;
+      chunks.forEach(function (chunk) { output.set(chunk, offset); offset += chunk.byteLength; });
+      return output;
+    }
+
+    async function decodeBytes(bytes, encoding) {
+      if (bytes.byteLength > maxBytes) throw sizeError();
+      if (bytes.length >= 2 && bytes[0] === 0x1f && bytes[1] === 0x8b) {
+        var uncompressed = await decompressGzip(bytes);
+        checkAbort();
+        return { text: decodeUTF8(uncompressed), encoding: encoding === 'base64' ? 'gzip+base64' : 'gzip' };
+      }
+      var text = decodeUTF8(bytes);
+      if (encoding === 'base64') return { text: text, encoding: 'base64' };
+      var result = await decodeInput(text);
+      if (result.encoding === 'plain') result.encoding = 'utf8';
+      return result;
+    }
+
+    async function decodeInput(input) {
+      checkAbort();
+      if (typeof input !== 'string') {
+        var bytes;
+        if (input instanceof ArrayBuffer) bytes = new Uint8Array(input);
+        else if (ArrayBuffer.isView(input)) bytes = new Uint8Array(input.buffer, input.byteOffset, input.byteLength);
+        else throw new Error('Import text, a UTF-8 file, or gzip bytes.');
+        return decodeBytes(bytes, 'bytes');
+      }
+      if (input.length > maxEncodedLength) throw sizeError();
+      var trimmed = input.replace(/^\uFEFF/, '').trim();
+      var firstLine = trimmed.split(/[\r\n]/, 1)[0];
+      var obviousText = /^[\[{\"]/.test(trimmed) || /[,;\t]/.test(firstLine) || /^(id|case[ _]?id|incident[ _]?id)\s*[\r\n]/i.test(trimmed);
+      if (!obviousText) {
+        var compact = trimmed.replace(/\s+/g, '');
+        var encoded = /^H4sI/.test(compact) || /^eyJ/.test(compact) || (compact.length >= 2 && /={1,2}$/.test(compact)) || (compact.length >= 16 && /^[A-Za-z0-9+/_=-]+$/.test(compact));
+        if (encoded) return decodeBytes(base64Bytes(compact), 'base64');
+      }
+      return { text: checkedText(input), encoding: 'plain' };
+    }
+
+    async function decodeEnvelope(value) {
+      checkAbort();
+      if (!record(value) || !own(value, 'total')) return value;
+      var total = value.total;
+      if (typeof total === 'string' && /^\d+$/.test(total)) total = Number(total);
+      if (!Number.isSafeInteger(total) || total < 0) return value;
+      var key = own(value, 'data') ? 'data' : 'incidents';
+      var packed = own(value, key) ? value[key] : null;
+      if (typeof packed !== 'string' || !/^\s*H\s*4\s*s\s*I/.test(packed)) return value;
+      if (packed.length > maxEncodedLength) throw sizeError();
+      var decoded = await decodeBytes(base64Bytes(packed.replace(/\s+/g, '')), 'base64');
+      checkAbort();
+      var rows;
+      try { rows = JSON.parse(decoded.text); }
+      catch (e) { throw new Error('The encoded case rows are not valid JSON. Copy the complete response body.'); }
+      if (!Array.isArray(rows) || !rows.every(record)) throw new Error('The encoded case rows must be a JSON array of objects.');
+      return { ...value, [key]: rows };
+    }
+
+    return { decodeInput: decodeInput, decodeEnvelope: decodeEnvelope };
+  }
+
+  return { createDecoder: createDecoder };
+});
+
+(function (root, factory) {
+  'use strict';
+  var commonJS = typeof module === 'object' && module.exports;
+  var api = factory(commonJS ? require('./pivot_decode.js') : root.PivotDecode);
+  if (commonJS) module.exports = api;
+  if (root) root.PivotCore = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this, function (PivotDecode) {
   'use strict';
 
   var own = function (o, k) { return Object.prototype.hasOwnProperty.call(o, k); };
@@ -86,7 +256,7 @@ label>button.psc-button{display:flex;width:100%;margin-top:4px}
   var forbidden = new Set(['__proto__', 'prototype', 'constructor']);
   var placeholders = new Set(['', 'unknown', 'n/a', 'na', 'none', 'null', 'undefined', '-', '(none)', '(null)', '<unknown>', 'not available', 'not set']);
   var token = function (s) { return String(s).toLowerCase().replace(/[^a-z0-9]/g, ''); };
-  var MAX_IMPORT_BYTES = 40000000;
+  var defaultDecoder = PivotDecode.createDecoder();
 
   function normalize(value, ignoreCase) {
     if (value === null || value === undefined || typeof value === 'object') return '';
@@ -119,9 +289,6 @@ label>button.psc-button{display:flex;width:100%;margin-top:4px}
   }
 
   function jsonCandidates(value) {
-    if (record(value) && record(value.log) && Array.isArray(value.log.entries)) {
-      throw new Error('A HAR file contains request details and is not accepted. Copy only the individual response body containing incident rows.');
-    }
     var out = [];
     var visited = 0;
     function walk(v, path, total, depth, key) {
@@ -216,7 +383,7 @@ label>button.psc-button{display:flex;width:100%;margin-top:4px}
     return rows;
   }
 
-  function parseInput(input) {
+  function parseInputWithJSON(input, fromJSON) {
     if (typeof input !== 'string') throw new Error('Paste text or choose a text file.');
     var text = input.replace(/^\uFEFF/, '').trim();
     if (!text) throw new Error('Paste a response body or a CSV/TSV table first.');
@@ -225,102 +392,36 @@ label>button.psc-button{display:flex;width:100%;margin-top:4px}
       var json;
       try { json = JSON.parse(text); }
       catch (e) { throw new Error('Invalid JSON. Copy the full response body. ' + e.message); }
-      return { candidates: jsonCandidates(json), format: 'json' };
+      if (record(json) && record(json.log) && Array.isArray(json.log.entries)) {
+        throw new Error('A HAR file contains request details and is not accepted. Copy only the individual response body containing incident rows.');
+      }
+      return fromJSON(json);
     }
     var delimiter = findDelimiter(text);
     var rows = parseDelimited(text, delimiter);
     return { candidates: [{ path: '$', label: 'Imported table (' + rows.length + ' records)', rows: rows, total: null }], format: delimiter === '\t' ? 'tsv' : 'csv' };
   }
 
-  function sizeError() {
-    var error = new Error('The decoded input exceeds 40 MB. Export a smaller time range.');
-    error.code = 'INPUT_SIZE_LIMIT';
-    return error;
+  function jsonResult(value) {
+    return { candidates: jsonCandidates(value), format: 'json' };
   }
 
-  function decodeUTF8(bytes) {
-    if (bytes.byteLength > MAX_IMPORT_BYTES) throw sizeError();
-    try { return new TextDecoder('utf-8', { fatal: true }).decode(bytes); }
-    catch (e) { throw new Error('The decoded content is not valid UTF-8 text.'); }
+  function parseInput(input) {
+    return parseInputWithJSON(input, jsonResult);
   }
 
-  function checkedText(text) {
-    if (text.length > MAX_IMPORT_BYTES || new TextEncoder().encode(text).byteLength > MAX_IMPORT_BYTES) throw sizeError();
-    return text;
+  function decoderFor(signal) {
+    return signal ? PivotDecode.createDecoder({ signal: signal }) : defaultDecoder;
   }
 
-  function base64Bytes(compact) {
-    if (!/^[A-Za-z0-9+/]*={0,2}$/.test(compact)) throw new Error('Invalid base64 input. Copy the complete encoded text without extra characters.');
-    var data = compact.replace(/=+$/, ''), padding = compact.length - data.length, remainder = data.length % 4;
-    if (remainder === 1 || (padding && (compact.length % 4 !== 0 || padding !== (4 - remainder) % 4))) {
-      throw new Error('Invalid base64 length or padding. Copy the complete encoded text.');
-    }
-    if (Math.floor(data.length * 3 / 4) > MAX_IMPORT_BYTES) throw sizeError();
-    var padded = data + '='.repeat((4 - remainder) % 4), binary;
-    try { binary = atob(padded); }
-    catch (e) { throw new Error('Invalid base64 input. Copy the complete encoded text.'); }
-    if (btoa(binary) !== padded) throw new Error('Invalid base64 padding bits. The encoded text is not canonical.');
-    var bytes = new Uint8Array(binary.length);
-    for (var i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
-    return bytes;
+  function decodeInput(input, { signal } = {}) {
+    return decoderFor(signal).decodeInput(input);
   }
 
-  async function decompressGzip(bytes) {
-    if (typeof DecompressionStream !== 'function') throw new Error('This browser does not support native gzip decompression. Paste uncompressed JSON or CSV instead.');
-    var reader, chunks = [], length = 0;
-    try {
-      reader = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip')).getReader();
-      while (true) {
-        var next = await reader.read();
-        if (next.done) break;
-        length += next.value.byteLength;
-        if (length > MAX_IMPORT_BYTES) {
-          try { await reader.cancel(); } catch (cancelError) { /* The size error is the useful result. */ }
-          throw sizeError();
-        }
-        chunks.push(next.value);
-      }
-    } catch (e) {
-      if (e && e.code === 'INPUT_SIZE_LIMIT') throw e;
-      throw new Error('Gzip decompression failed. The compressed input may be incomplete or corrupt.');
-    } finally {
-      if (reader) reader.releaseLock();
-    }
-    var output = new Uint8Array(length), offset = 0;
-    chunks.forEach(function (chunk) { output.set(chunk, offset); offset += chunk.byteLength; });
-    return output;
-  }
-
-  async function decodeBytes(bytes, encoding) {
-    if (bytes.byteLength > MAX_IMPORT_BYTES) throw sizeError();
-    if (bytes.length >= 2 && bytes[0] === 0x1f && bytes[1] === 0x8b) {
-      return { text: decodeUTF8(await decompressGzip(bytes)), encoding: encoding === 'base64' ? 'gzip+base64' : 'gzip' };
-    }
-    var text = decodeUTF8(bytes);
-    if (encoding === 'base64') return { text: text, encoding: 'base64' };
-    var result = await decodeInput(text);
-    if (result.encoding === 'plain') result.encoding = 'utf8';
-    return result;
-  }
-
-  async function decodeInput(input) {
-    if (typeof input !== 'string') {
-      var bytes;
-      if (input instanceof ArrayBuffer) bytes = new Uint8Array(input);
-      else if (ArrayBuffer.isView(input)) bytes = new Uint8Array(input.buffer, input.byteOffset, input.byteLength);
-      else throw new Error('Import text, a UTF-8 file, or gzip bytes.');
-      return decodeBytes(bytes, 'bytes');
-    }
-    if (input.length > Math.ceil(MAX_IMPORT_BYTES / 3) * 4 * 1.04 + 16) throw sizeError();
-    var trimmed = input.replace(/^\uFEFF/, '').trim();
-    var firstLine = trimmed.split(/[\r\n]/, 1)[0];
-    var obviousText = /^[\[{\"]/.test(trimmed) || /[,;\t]/.test(firstLine) || /^(id|case[ _]?id|incident[ _]?id)\s*[\r\n]/i.test(trimmed);
-    if (!obviousText) {
-      var compact = trimmed.replace(/\s+/g, '');
-      var encoded = /^H4sI/.test(compact) || /^eyJ/.test(compact) || (compact.length >= 2 && /={1,2}$/.test(compact)) || (compact.length >= 16 && /^[A-Za-z0-9+/_=-]+$/.test(compact));
-      if (encoded) return decodeBytes(base64Bytes(compact), 'base64');
-    }
-    return { text: checkedText(input), encoding: 'plain' };
+  async function parseDecodedInput(decoded, { signal } = {}) {
+    return parseInputWithJSON(decoded && decoded.text, async function (value) {
+      return jsonResult(await decoderFor(signal).decodeEnvelope(value));
+    });
   }
 
   function parsedFieldFor(originalField) {
@@ -776,7 +877,7 @@ label>button.psc-button{display:flex;width:100%;margin-top:4px}
     }).join('\r\n');
   }
 
-  return { decodeInput: decodeInput, parseInput: parseInput, selectCandidate: selectCandidate, flattenRows: flattenRows, parsedFieldFor: parsedFieldFor, suggestMapping: suggestMapping, splitEvidenceList: splitEvidenceList, buildCases: buildCases, normalize: normalize, parseTime: parseTime, groupCases: groupCases, escapeCSV: escapeCSV };
+  return { decodeInput: decodeInput, parseInput: parseInput, parseDecodedInput: parseDecodedInput, selectCandidate: selectCandidate, flattenRows: flattenRows, parsedFieldFor: parsedFieldFor, suggestMapping: suggestMapping, splitEvidenceList: splitEvidenceList, buildCases: buildCases, normalize: normalize, parseTime: parseTime, groupCases: groupCases, escapeCSV: escapeCSV };
 });
 
 </script>
@@ -791,8 +892,9 @@ label>button.psc-button{display:flex;width:100%;margin-top:4px}
 
   var own = function (o, k) { return Object.prototype.hasOwnProperty.call(o, k); };
   var MAX_SOURCE = 524288, MAX_SOURCES = 64, MAX_SECTIONS = 500, MAX_REFERENCES = 1000;
+  var MAX_COMMAND_LENGTH = 16384, MAX_COMMAND_MATCHES = 100, MAX_ANCHOR_TAIL = 256;
   var EXTENSIONS = 'dylib|psm1|psd1|docm|xlsm|pptm|exe|dll|xll|sys|ps1|bat|cmd|vbs|vbe|jse|wsf|wsh|hta|msi|msp|scr|com|cpl|ocx|jar|elf|app|deb|rpm|pkg|lnk|js|py|sh|so';
-  var LABELS = 'Tactic|Technique|Host|User|Severity|Grandparent File Path|Grandparent Process Path|Parent File Path|Parent Command Line|Process Path|Process Command Line|File Hash|For additional details, visit CrowdStrike URL';
+  var LABELS = 'Tactic|Technique|Host|User|Severity|Grandparent File Path|Grandparent Process Path|Grandparent (?:Process )?Command Line|Parent File Path|Parent Process Path|Parent (?:Process )?Command Line|Process Path|Process Command Line|File Hash|For additional details, visit CrowdStrike URL';
 
   function invalidFilename(value) {
     if (!value || !value.trim()) return 'Empty filename';
@@ -918,6 +1020,116 @@ label>button.psc-button{display:flex;width:100%;margin-top:4px}
     return sections;
   }
 
+  function visitCommands(row, commandField, core, visit, onLimit) {
+    var sources = [], sourceSeen = new Set();
+    function addSource(item, labelled) {
+      if (sourceSeen.has(item.source)) return;
+      sourceSeen.add(item.source);
+      if (sources.length >= MAX_SOURCES) {
+        if (onLimit) onLimit('', item.source, 'Evidence not scanned: source limit reached');
+        return;
+      }
+      item.labelled = labelled; sources.push(item);
+    }
+    Object.keys(row).filter(function (key) { return /(?:^|\.)threatdescription$/i.test(key); }).forEach(function (key) {
+      var parsed = readField(row, key, core);
+      sourcesFrom(parsed.field, parsed.value).forEach(function (item) { addSource(item, true); });
+    });
+    if (commandField && !/(?:^|\.)tachyon(?:summary|findings)$/i.test(commandField)) {
+      var command = readField(row, commandField, core);
+      sourcesFrom(command.field, command.value).forEach(function (item) { addSource(item, /(?:^|\.)threatdescription$/i.test(commandField)); });
+    }
+    sources.some(function (item) {
+      var text = item.text;
+      if (text.length > MAX_SOURCE) {
+        if (onLimit) onLimit('', item.source, 'Evidence not scanned: source exceeds ' + MAX_SOURCE + ' characters');
+        return false;
+      }
+      var sections = item.labelled ? commandSections(text) : [{ section: 'Command line', start: 0, end: text.length }];
+      if (sections.length > MAX_SECTIONS) {
+        if (onLimit) onLimit('', item.source, 'Evidence not scanned: source exceeds ' + MAX_SECTIONS + ' command sections');
+        return false;
+      }
+      return sections.some(function (section) { return visit(item, section); });
+    });
+  }
+
+  function visitReferencedFiles(text, section, first, visit) {
+    var regex = new RegExp('\\.(?:' + EXTENSIONS + ')', 'gi'), match;
+    var sectionText = text.slice(section.start, section.end);
+    while ((match = regex.exec(sectionText))) {
+      var dot = section.start + match.index, end = section.start + regex.lastIndex;
+      if (!rightBoundary(text, end, section.end)) continue;
+      var span = filenameSpan(text, dot, end, section.start);
+      if (!span || span.start >= first.start && span.end <= first.end) continue;
+      if (visit(span) === false) break;
+    }
+  }
+
+  function leadingArguments(args) {
+    var head = [], remaining = args.trimStart();
+    while (head.length < 12) {
+      var token = /^[^\s;|&<>]+/.exec(remaining);
+      if (!token) break;
+      var value = token[0];
+      var option = /^((?:-{1,2}|\/)[a-z][a-z0-9_-]{0,62})(?:([=:])(.*))?$/i.exec(value);
+      if (option) {
+        head.push(option[1] + (option[2] || ''));
+        if (option[2]) break;
+      } else if (!head.length && /^[a-z][a-z0-9_-]{0,31}$/i.test(value)) head.push(value);
+      else break;
+      remaining = remaining.slice(value.length).trimStart();
+    }
+    return head;
+  }
+
+  function hasSeparateCommand(args) {
+    var quote = '';
+    for (var i = 0; i < args.length; i++) {
+      var ch = args[i], next = args[i + 1];
+      if ((ch === '\\' || ch === '`') && (next === '"' || next === "'")) { i++; continue; }
+      if (quote) { if (ch === quote) quote = ''; }
+      else if (ch === '"' || ch === "'") quote = ch;
+      else if (/[;|&<>\r\n]/.test(ch)) return true;
+    }
+    return quote !== '';
+  }
+
+  function commandMatches(row, mapping, core) {
+    var matches = [], commandField = (mapping || {}).commandline;
+    if (/(?:^|\.|\[")(?:tachyon(?:summary|findings)|(?:grand)?parent[ _-]*(?:process[ _-]*)?(?:command|cmd)[ _-]*line)(?:$|"\])/i.test(commandField || '')) commandField = '';
+    visitCommands(row || {}, commandField, core, function (item, section) {
+      if (section.end - section.start > MAX_COMMAND_LENGTH) return false;
+      var text = item.text.slice(section.start, section.end);
+      var original = text.trim();
+      if (!original || /[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/.test(original)) return false;
+      var start = section.start + text.indexOf(original), end = start + original.length;
+      var first = firstToken(item.text, start, end);
+      var launcher = item.text.slice(first.start, first.end);
+      if (/^["']/.test(launcher)) launcher = launcher.slice(1, -1);
+      launcher = launcher.split(/[\\/]/).pop();
+      if (!launcher || invalidReference(launcher) || !/^[a-z0-9_\u0080-\uffff][a-z0-9_\u0080-\uffff .()+-]{0,127}$/i.test(launcher)) return false;
+      if (/\s/.test(launcher) && !/\.[a-z0-9]{1,12}$/i.test(launcher)) return false;
+      var args = item.text.slice(first.end, end);
+      if (!/^\s+[^\s;|&<>]/.test(args) || /^(?:not (?:available|found|reported)|no command (?:line|available)|unable to .*)$/i.test(original)) return false;
+
+      var last = null;
+      if (!hasSeparateCommand(args)) {
+        visitReferencedFiles(item.text, { start: start, end: end }, first, function (span) { last = span; });
+      }
+      var kind = 'exact', value = original;
+      if (last && end - last.end <= MAX_ANCHOR_TAIL) {
+        var operator = item.text.slice(start, first.start).trim();
+        var head = [operator, launcher].filter(Boolean).concat(leadingArguments(args));
+        value = head.join(' ') + ' … ' + last.value;
+        kind = 'anchors';
+      }
+      matches.push({ value: value, kind: kind, source: item.source, section: section.section, start: start, end: end, text: original });
+      return matches.length >= MAX_COMMAND_MATCHES;
+    });
+    return matches;
+  }
+
   function extract(row, mapping, core) {
     row = row || {}; mapping = mapping || {}; core = core || {};
     var out = { names: [], reported: [], references: [], excluded: [], recovered: false };
@@ -937,49 +1149,23 @@ label>button.psc-button{display:flex;width:100%;margin-top:4px}
     });
     if (out.reported.length && !out.excluded.length) return out;
 
-    var sources = [], sourceSeen = new Set();
-    function addSource(item, labelled) {
-      if (sourceSeen.has(item.source)) return;
-      sourceSeen.add(item.source);
-      if (sources.length >= MAX_SOURCES) { exclude('', item.source, 'Evidence not scanned: source limit reached'); return; }
-      item.labelled = labelled; sources.push(item);
-    }
-    Object.keys(row).filter(function (key) { return /(?:^|\.)threatdescription$/i.test(key); }).forEach(function (key) {
-      var parsed = readField(row, key, core);
-      sourcesFrom(parsed.field, parsed.value).forEach(function (item) { addSource(item, true); });
-    });
-    if (mapping.commandline && !/(?:^|\.)tachyon(?:summary|findings)$/i.test(mapping.commandline)) {
-      var command = readField(row, mapping.commandline, core);
-      sourcesFrom(command.field, command.value).forEach(function (item) { addSource(item, /(?:^|\.)threatdescription$/i.test(mapping.commandline)); });
-    }
-    sources.forEach(function (item) {
-      var text = item.text;
-      if (text.length > MAX_SOURCE) { exclude('', item.source, 'Evidence not scanned: source exceeds ' + MAX_SOURCE + ' characters'); return; }
-      var sections = item.labelled ? commandSections(text) : [{ section: 'Command line', start: 0, end: text.length }];
-      if (sections.length > MAX_SECTIONS) { exclude('', item.source, 'Evidence not scanned: source exceeds ' + MAX_SECTIONS + ' command sections'); return; }
-      sections.forEach(function (section) {
-        var regex = new RegExp('\\.(?:' + EXTENSIONS + ')', 'gi'), match;
-        var first = firstToken(text, section.start, section.end);
-        var sectionText = text.slice(section.start, section.end);
-        while ((match = regex.exec(sectionText))) {
-          var dot = section.start + match.index, end = section.start + regex.lastIndex;
-          if (!rightBoundary(text, end, section.end)) continue;
-          var span = filenameSpan(text, dot, end, section.start);
-          if (!span || reportedSeen.has(span.value) || span.start >= first.start && span.end <= first.end) continue;
-          var key = item.source + '\u0000' + span.start + '\u0000' + span.end;
-          if (refSeen.has(key)) continue;
-          if (out.references.length >= MAX_REFERENCES) { exclude('', item.source, 'Remaining evidence not scanned: reference limit reached'); break; }
-          refSeen.add(key);
-          out.references.push({ value: span.value, source: item.source, section: section.section, start: span.start, end: span.end, kind: 'command-reference', excerpt: text.slice(Math.max(section.start, span.start - 60), Math.min(section.end, span.end + 60)) });
-          addName(span.value);
-        }
+    visitCommands(row, mapping.commandline, core, function (item, section) {
+      var first = firstToken(item.text, section.start, section.end);
+      visitReferencedFiles(item.text, section, first, function (span) {
+        if (reportedSeen.has(span.value)) return;
+        var key = item.source + '\u0000' + span.start + '\u0000' + span.end;
+        if (refSeen.has(key)) return;
+        if (out.references.length >= MAX_REFERENCES) { exclude('', item.source, 'Remaining evidence not scanned: reference limit reached'); return false; }
+        refSeen.add(key);
+        out.references.push({ value: span.value, source: item.source, section: section.section, start: span.start, end: span.end, kind: 'command-reference', excerpt: item.text.slice(Math.max(section.start, span.start - 60), Math.min(section.end, span.end + 60)) });
+        addName(span.value);
       });
-    });
+    }, exclude);
     out.recovered = out.references.length > 0;
     return out;
   }
 
-  return { extract: extract };
+  return { extract: extract, commandMatches: commandMatches };
 });
 
 </script>
@@ -1526,10 +1712,11 @@ label>button.psc-button{display:flex;width:100%;margin-top:4px}
 (function(){
 'use strict';
 const P=window.PivotCore,$=id=>document.getElementById(id),FILE_FIELD='@File names',ENTITY_FIELD='@Entities',HASH_FIELD='@File hashes',FILE_EVIDENCE=Symbol('fileEvidence');
+const COMMAND_FIELD='@Command patterns',COMMAND_EVIDENCE=Symbol('commandEvidence');
 const roles=[['id','Case ID'],['title','Case trigger / title'],['rule','Contributing risk rule'],['entity','Risk object'],['entityType','Risk object type'],['created','Created'],['occurred','Occurred'],['owner','Owner'],['status','Status'],['urgency','Urgency'],['host','Host'],['user','User'],['filename','File names'],['filepath','File paths'],['hash','File hash'],['commandline','Command line'],['destIP','Destination IP']];
 const defaults={displayZone:'UTC',naiveZone:'UTC',dateOrder:'YMD',linkTemplate:'',showOwner:true,showUrgency:true,showBothTimes:false,ignoreCase:false,timeBasis:'occurred',preset:'files',maps:{}};
 const S={rows:[],fields:[],mapping:{},cases:[],filtered:[],profile:'',encoding:'',source:'',total:null,imported:null,build:null,preset:'entity',custom:[],result:null,groups:[],other:[],selection:'',selected:null,search:new Map(),issues:[],groupError:'',pending:null,record:null,loading:false,loadToken:0,prefs:null,fieldStats:new Map(),sharedStats:[],sharedAll:null,parseMetadata:null};
-let toastTimer,searchTimer;
+let toastTimer,searchTimer,importController;
 function refreshDropdowns(){window.PivotSelect.refresh();}
 function node(tag,text,cls){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;}
 function string(v){return v===null||v===undefined?'':Array.isArray(v)?v.map(string).join('\n'):typeof v==='object'?JSON.stringify(v):String(v);}
@@ -1565,6 +1752,7 @@ function decodedValues(row,field){
  const parsed=P.parsedFieldFor?row[P.parsedFieldFor(field)]:null;
  return values(Array.isArray(parsed)&&parsed.every(v=>v===null||typeof v!=='object')?parsed:row[field]);
 }
+function commandKey(match){return match.kind+'\u0000'+match.value;}
 function deriveRows(rows,mapping){return rows.map(raw=>{
  const r=Object.assign(Object.create(null),raw),identities=new Set(),kinds={system:'Host',host:'Host',user:'User'};
  const riskKind=scalar(r[mapping.entityType]);
@@ -1574,17 +1762,24 @@ function deriveRows(rows,mapping){return rows.map(raw=>{
  const evidence=window.PivotEvidence.extract(r,mapping,P);
  r[FILE_FIELD]=evidence.names;r[HASH_FIELD]=decodedValues(r,mapping.hash);
  Object.defineProperty(r,FILE_EVIDENCE,{value:evidence});
+ const commands=window.PivotEvidence.commandMatches(r,mapping,P);
+ r[COMMAND_FIELD]=[...new Set(commands.map(commandKey))];
+ Object.defineProperty(r,COMMAND_EVIDENCE,{value:commands});
  return r;
 });}
 function setLoading(loading){S.loading=loading;$('loadTextBtn').disabled=loading;$('loadTextBtn').textContent=loading?'Loading':'Load';}
 async function importInput(input,source='Pasted response',reservedToken=null){
  const token=reservedToken===null?++S.loadToken:reservedToken;
  if(token!==S.loadToken)return;
+ importController?.abort();
+ importController=new AbortController();
+ const options={signal:importController.signal};
  window.PivotSelect.close();
  S.pending=null;errorIn('importError','');$('candidateWrap').hidden=true;setLoading(true);
  try{
-  const decoded=await P.decodeInput(input);if(token!==S.loadToken)return;
-  const parsed=P.parseInput(decoded.text),idx=P.selectCandidate(parsed);
+  const decoded=await P.decodeInput(input,options);if(token!==S.loadToken)return;
+  const parsed=await P.parseDecodedInput(decoded,options);if(token!==S.loadToken)return;
+  const idx=P.selectCandidate(parsed);
   S.pending={parsed,decoded,source,token};
   if(idx<0){
    $('candidateSelect').replaceChildren();
@@ -1593,7 +1788,7 @@ async function importInput(input,source='Pasted response',reservedToken=null){
   }
   commitCandidate(idx);
  }catch(e){if(token===S.loadToken)errorIn('importError',e.message);}
- finally{if(token===S.loadToken)setLoading(false);}
+ finally{if(token===S.loadToken){importController=null;setLoading(false);}}
 }
 function commitCandidate(index){
  const pending=S.pending;if(!pending||pending.token!==S.loadToken)return;
@@ -1618,17 +1813,18 @@ function commitRows(pending,candidate,flat,profile,mapping){
  for(const id of ['sharedFieldsDialog','settingsDialog','recordDialog','copyDialog'])closeDialog(id);
  rebuildIndex();renderOwnerStatus();buildPresetControls();render();
 }
-function rebuildIndex(){S.search=new Map(S.cases.map(c=>[c.id,Object.entries(c.fields).filter(([k])=>!['rawJSON','rawData'].includes(k)).map(([,v])=>string(v)).join('\n').toLowerCase()]));rebuildFieldStats();}
+function rebuildIndex(){S.search=new Map(S.cases.map(c=>[c.id,Object.entries(c.fields).filter(([k])=>!['rawJSON','rawData',COMMAND_FIELD].includes(k)).map(([,v])=>string(v)).join('\n').toLowerCase()]));rebuildFieldStats();}
 function renderOwnerStatus(){for(const [id,role,label] of [['ownerFilter','owner','All owners'],['statusFilter','status','All statuses']]){const s=$(id),before=s.value,f=S.mapping[role];s.replaceChildren();const first=node('option',label);first.value='';s.append(first);s.disabled=!f;if(f){for(const v of [...new Set(S.cases.map(c=>string(c.fields[f]).trim()))].sort()){const o=node('option',v||'(blank)');o.value=JSON.stringify(v);s.append(o);}}if([...s.options].some(o=>o.value===before))s.value=before;}}
-const presetDefs=[['trigger','Trigger',['title']],['rule','Risk rule',['rule']],['entity','Entity',[]],['files','Files',[]],['host','Host',['host']],['user','User',['user']],['hostUser','Host + user',['host','user']],['hash','Hash',['hash']],['destIP','Destination IP',['destIP']],['custom','Custom',[]]];
-function presetFields(key=S.preset){if(key==='files')return[FILE_FIELD];if(key==='hash')return[HASH_FIELD];if(key==='entity')return[ENTITY_FIELD];if(key==='custom')return S.custom;const def=presetDefs.find(p=>p[0]===key);return def?def[2].map(r=>S.mapping[r]).filter(Boolean):[];}
+const presetDefs=[['trigger','Trigger',['title']],['rule','Risk rule',['rule']],['entity','Entity',[]],['files','Files',[]],['commands','Commands',[]],['host','Host',['host']],['user','User',['user']],['hostUser','Host + user',['host','user']],['hash','Hash',['hash']],['destIP','Destination IP',['destIP']],['custom','Custom',[]]];
+const visiblePresets=['trigger','rule','entity','files','commands'];
+function presetFields(key=S.preset){if(key==='files')return[FILE_FIELD];if(key==='commands')return[COMMAND_FIELD];if(key==='hash')return[HASH_FIELD];if(key==='entity')return[ENTITY_FIELD];if(key==='custom')return S.custom;const def=presetDefs.find(p=>p[0]===key);return def?def[2].map(r=>S.mapping[r]).filter(Boolean):[];}
 function usablePreset(key){const fields=presetFields(key);return fields.length>0&&fields.every(f=>S.cases.some(c=>present(c.fields[f])));}
 function buildPresetControls(){
  $('presetButtons').replaceChildren();$('otherPivot').replaceChildren();const base=node('option','More pivots');base.value='';$('otherPivot').append(base);
- for(const [key,label] of presetDefs){if(['trigger','rule','entity','files'].includes(key)){if(!usablePreset(key))continue;const b=node('button',label);b.dataset.preset=key;b.addEventListener('click',()=>changePreset(key));$('presetButtons').append(b);}else if(key==='custom'||usablePreset(key)){const o=node('option',label);o.value=key;$('otherPivot').append(o);}}
+ for(const [key,label] of presetDefs){if(visiblePresets.includes(key)){if(!usablePreset(key))continue;const b=node('button',label);b.dataset.preset=key;b.addEventListener('click',()=>changePreset(key));$('presetButtons').append(b);}else if(key==='custom'||usablePreset(key)){const o=node('option',label);o.value=key;$('otherPivot').append(o);}}
  if(!usablePreset(S.preset))S.preset=['entity','rule','trigger','files'].find(usablePreset)||'custom';highlightPreset();
 }
-function highlightPreset(){for(const b of $('presetButtons').children)b.classList.toggle('active',b.dataset.preset===S.preset);$('otherPivot').value=['trigger','rule','entity','files'].includes(S.preset)?'':S.preset;refreshDropdowns();}
+function highlightPreset(){for(const b of $('presetButtons').children)b.classList.toggle('active',b.dataset.preset===S.preset);$('otherPivot').value=visiblePresets.includes(S.preset)?'':S.preset;refreshDropdowns();}
 function changePreset(key){if(key==='custom'&&!S.custom.length){openSettings('custom');return;}S.preset=key;S.selection='';takePrefs();highlightPreset();render();}
 function filteredCases(){const query=$('search').value.trim().toLowerCase();return S.cases.filter(c=>{if(query&&!S.search.get(c.id).includes(query))return false;for(const [id,role]of [['ownerFilter','owner'],['statusFilter','status']]){const v=$(id).value;if(v&&string(c.fields[S.mapping[role]]).trim()!==JSON.parse(v))return false;}return true;});}
 function quality(){const q=[];if(S.total!==null&&S.total!==S.cases.length)q.push(S.cases.length+' case IDs loaded; the latest response reports '+S.total+' results.');if(S.total===null)q.push('The input does not provide a total result count.');if(S.build?.missingId)q.push(S.build.missingId+' imported rows lack a usable case ID.');if(S.build?.duplicateIds)q.push(S.build.duplicateIds+' duplicate ID rows collapsed. Last imported row wins.');if(S.build?.conflictingDuplicates)q.push(S.build.conflictingDuplicates+' repeated IDs had changed fields. Last row kept.');if(S.result?.invalidTimes)q.push(S.result.invalidTimes+' cases have missing or unsupported '+$('timeBasis').value+' timestamps.'+(Number($('windowMinutes').value)?' They are excluded from timed groups.':''));if(S.result?.truncated)q.push(S.result.truncated+' cases exceeded the multi-value combination limit.');if(S.groupError)q.push(S.groupError);return q;}
@@ -1652,11 +1848,19 @@ function render(){
  renderGroupList();if(S.selection==='all')selectGroup('all');else if(S.selection==='other'&&S.other.length)selectGroup('other');else if(S.groups.some(g=>g.key===S.selection))selectGroup(S.selection);else selectGroup(S.groups[0]?.key||'all');highlightPreset();
 }
 function groupCount(count){const out=node('div',undefined,'group-count');out.append(node('b',String(count)),node('small',count===1?'case':'cases'));return out;}
+function matchesCommandGroup(match,group){return P.normalize(commandKey(match),$('ignoreCase').checked)===group.values[0];}
+function commandGroupMatch(group){return group.cases[0]?.fields[COMMAND_EVIDENCE]?.find(match=>matchesCommandGroup(match,group));}
+function commandGroupName(match){
+ if(!match)return 'Command match';
+ if(match.kind==='anchors')return match.value;
+ const preview=match.value.replace(/\s+/g,' ');
+ return preview.length>120?preview.slice(0,117)+'...':preview;
+}
 function renderGroupList(){
  const out=$('groupList');out.replaceChildren();const fields=presetFields();
  for(const g of S.groups.slice(0,500)){
   const b=node('button',undefined,'group-btn');b.dataset.key=g.key;b.append(groupCount(g.count));const text=node('div');
-  const names=g.sharedFileNames||fields.map((f,i)=>displayGroupValue(f,g.values[i]));
+  const names=S.preset==='commands'?[commandGroupName(commandGroupMatch(g))]:g.sharedFileNames||fields.map((f,i)=>displayGroupValue(f,g.values[i]));
   for(const name of names){const label=node('div',name,'group-name');label.title=name;text.append(label);}
   const span=groupSpan(g);if(span)text.append(node('div',span,'group-sub'));
   b.append(text);b.addEventListener('click',()=>selectGroup(g.key));out.append(b);
@@ -1672,18 +1876,66 @@ function renderGroupList(){
 }
 function detection(c){const rule=values(c.fields[S.mapping.rule]);return rule.length?{kind:'Risk rule',text:rule.join(' | ')}:{kind:'Trigger',text:scalar(c.fields[S.mapping.title])};}
 function selectedCases(){return S.selected?.cases||[];}
-function selectGroup(key){S.selection=key;let group=S.groups.find(g=>g.key===key);if(!group){const cases=key==='other'?S.other:S.filtered;group={key,values:[],caseIds:cases.map(c=>c.id),cases,count:cases.length,first:null,last:null,unknownTimes:0,pseudo:true};}S.selected=group;$('allBtn').classList.toggle('active',group.pseudo&&key!=='other');for(const b of $('groupList').querySelectorAll('button[data-key]'))b.classList.toggle('active',b.dataset.key===key);const fields=presetFields();$('selectionTitle').textContent=group.pseudo?(key==='other'?'Other cases':'All cases'):group.sharedFileNames?group.sharedFileNames.join(', '):fields.map((f,i)=>displayGroupValue(f,group.values[i])).join(' + ');$('selectionTitle').title=group.pseudo?'':(group.sharedFileNames||group.values).join(' | ');const entityCount=new Set(group.cases.flatMap(c=>values(c.fields[ENTITY_FIELD]))).size;$('selectionMeta').textContent=group.count+' cases'+(group.sharedFileNames?.length>1?' | '+group.sharedFileNames.length+' shared file names':'')+(entityCount?' | '+entityCount+' entity values':'')+(groupSpan(group)?' | '+$('timeBasis').value+' '+groupSpan(group):'');const sharedDetections=[...new Set(group.cases.map(c=>JSON.stringify(detection(c))))];if(sharedDetections.length===1&&!['rule','trigger'].includes(S.preset)){const common=JSON.parse(sharedDetections[0]);if(common.text)$('selectionMeta').textContent+=' | '+common.kind+': '+(common.kind==='Risk rule'?prettyRule(common.text):common.text);}$('copyIdsBtn').disabled=!group.count;$('groupAction').disabled=!group.count;$('caseRows').replaceChildren(renderCaseTable(group.cases,fields,group.pseudo));updateSharedSummary();}
+function selectGroup(key){
+ S.selection=key;
+ let group=S.groups.find(g=>g.key===key);
+ if(!group){
+  const cases=key==='other'?S.other:S.filtered;
+  group={key,values:[],caseIds:cases.map(c=>c.id),cases,count:cases.length,first:null,last:null,unknownTimes:0,pseudo:true};
+ }
+ S.selected=group;
+ $('allBtn').classList.toggle('active',group.pseudo&&key!=='other');
+ for(const b of $('groupList').querySelectorAll('button[data-key]'))b.classList.toggle('active',b.dataset.key===key);
+ const fields=presetFields(), command=S.preset==='commands'&&!group.pseudo?commandGroupMatch(group):null;
+ const title=$('selectionTitle');
+ if(group.pseudo){title.textContent=key==='other'?'Other cases':'All cases';title.title='';}
+ else if(S.preset==='commands'){title.textContent=commandGroupName(command);title.title=title.textContent;}
+ else{
+  title.textContent=group.sharedFileNames?group.sharedFileNames.join(', '):fields.map((f,i)=>displayGroupValue(f,group.values[i])).join(' + ');
+  title.title=(group.sharedFileNames||group.values).join(' | ');
+ }
+ const entityCount=new Set(group.cases.flatMap(c=>values(c.fields[ENTITY_FIELD]))).size;
+ const meta=$('selectionMeta');
+ meta.textContent=group.count+' cases'+(group.sharedFileNames?.length>1?' | '+group.sharedFileNames.length+' shared file names':'')+(entityCount?' | '+entityCount+' entity values':'')+(groupSpan(group)?' | '+$('timeBasis').value+' '+groupSpan(group):'');
+ if(command)meta.textContent+=command.kind==='anchors'?' | Shared command pattern':' | Command text match';
+ const sharedDetections=[...new Set(group.cases.map(c=>JSON.stringify(detection(c))))];
+ if(sharedDetections.length===1&&!['rule','trigger'].includes(S.preset)){
+  const common=JSON.parse(sharedDetections[0]);
+  if(common.text)meta.textContent+=' | '+common.kind+': '+(common.kind==='Risk rule'?prettyRule(common.text):common.text);
+ }
+ $('copyIdsBtn').disabled=!group.count;$('groupAction').disabled=!group.count;
+ $('caseRows').replaceChildren(renderCaseTable(group.cases,fields,group.pseudo));
+ updateSharedSummary();
+}
 function caseURL(id){const template=$('linkTemplate').value.trim();if(!template.includes('{id}'))return null;try{const u=new URL(template.replaceAll('{id}',encodeURIComponent(id)));return['http:','https:'].includes(u.protocol)&&!u.username&&!u.password?u.href:null;}catch{return null;}}
 function caseEntity(c){const risk=scalar(c.fields[S.mapping.entity]);return risk?{name:risk,kind:scalar(c.fields[S.mapping.entityType])}:{name:values(c.fields[ENTITY_FIELD]).join(' | '),kind:''};}
-function renderCaseTable(cases,groupFields,pseudo){if(!cases.length)return node('div','No cases in this view.','empty-mini');const wrap=node('div'),table=node('table',undefined,'case-table'),head=node('thead'),header=node('tr'),body=node('tbody');const has=role=>S.mapping[role]&&cases.some(c=>present(c.fields[S.mapping[role]]));const columns=[{key:'id',label:'Case',cls:'case-id'}];if(cases.some(c=>caseEntity(c).name))columns.push({key:'entityDisplay',label:'Entity',cls:'entity-cell'});
+function renderCaseTable(cases,groupFields,pseudo){if(!cases.length)return node('div','No cases in this view.','empty-mini');const wrap=node('div'),table=node('table',undefined,'case-table'),head=node('thead'),header=node('tr'),body=node('tbody');const has=role=>S.mapping[role]&&cases.some(c=>present(c.fields[S.mapping[role]]));const columns=[{key:'id',label:'Case',cls:'case-id'}];
+ if(S.preset==='commands'){
+  if(has('host'))columns.push({key:'host',label:'Host',cls:'entity-cell'});
+  if(has('user'))columns.push({key:'user',label:'Account',cls:'owner-cell'});
+ }
+ if(columns.length===1&&cases.some(c=>caseEntity(c).name))columns.push({key:'entityDisplay',label:'Entity',cls:'entity-cell'});
  const detections=new Set(cases.map(c=>{const d=detection(c);return d.kind+':'+d.text;}));if(detections.size>1||(pseudo&&cases.some(c=>detection(c).text)))columns.push({key:'detection',label:'Rule / trigger',cls:'rule-cell'});
  const timeKeys=$('showBothTimes').checked?['occurred','created']:[$('timeBasis').value];for(const key of timeKeys)if(S.mapping[key])columns.push({key,label:(key==='created'?'Created':'Occurred')+' ('+($('displayZone').value==='UTC'?'UTC':'local')+')',cls:'time-cell'});
  if($('showOwner').checked&&has('owner'))columns.push({key:'owner',label:'Owner',cls:'owner-cell'});if($('showUrgency').checked&&has('urgency'))columns.push({key:'urgency',label:'Urgency',cls:'urgency-cell'});
  for(const col of columns)header.append(node('th',col.label));head.append(header);table.append(head,body);wrap.append(table);const tf=timeField();const ordered=[...cases].sort((a,b)=>(parseTime(b.fields[tf])??-Infinity)-(parseTime(a.fields[tf])??-Infinity)||a.id.localeCompare(b.id));let shown=0;
- function add(){for(const c of ordered.slice(shown,shown+150)){const tr=node('tr');tr.title='Open case details';for(const col of columns){const td=node('td',undefined,col.cls);const v=c.fields[S.mapping[col.key]];if(col.key==='id'){const u=caseURL(c.id);if(u){const a=node('a',c.id);a.href=u;a.target='_blank';a.rel='noopener noreferrer';a.addEventListener('click',e=>e.stopPropagation());td.append(a);}else td.textContent=c.id;}else if(col.key==='entityDisplay'){const e=caseEntity(c);td.append(node('span',e.name));if(e.kind)td.append(node('span',e.kind,'entity-kind'));}else if(['occurred','created'].includes(col.key)){td.textContent=timeDisplay(v);td.title=string(v);}else if(col.key==='detection'){const d=detection(c);td.append(node('span',d.kind==='Risk rule'?prettyRule(d.text):d.text));td.append(node('span',d.kind,'entity-kind'));td.title=d.text;}else if(col.key==='urgency'){const s=string(v);td.append(node('span',s,'urgency'+(/^(1-|2-)|critical|high/i.test(s)?' high':'')));}else td.textContent=string(v);tr.append(td);}tr.addEventListener('click',()=>openRecord(c));body.append(tr);}shown=Math.min(shown+150,ordered.length);}
+ function add(){for(const c of ordered.slice(shown,shown+150)){const tr=node('tr');tr.title='Open case details';for(const col of columns){const td=node('td',undefined,col.cls);const v=c.fields[S.mapping[col.key]];if(col.key==='id'){const u=caseURL(c.id);if(u){const a=node('a',c.id);a.href=u;a.target='_blank';a.rel='noopener noreferrer';a.addEventListener('click',e=>e.stopPropagation());td.append(a);}else td.textContent=c.id;}else if(col.key==='entityDisplay'){const e=caseEntity(c);td.append(node('span',e.name));if(e.kind)td.append(node('span',e.kind,'entity-kind'));}else if(['host','user'].includes(col.key)){td.textContent=decodedValues(c.fields,S.mapping[col.key]).join(' | ');}else if(['occurred','created'].includes(col.key)){td.textContent=timeDisplay(v);td.title=string(v);}else if(col.key==='detection'){const d=detection(c);td.append(node('span',d.kind==='Risk rule'?prettyRule(d.text):d.text));td.append(node('span',d.kind,'entity-kind'));td.title=d.text;}else if(col.key==='urgency'){const s=string(v);td.append(node('span',s,'urgency'+(/^(1-|2-)|critical|high/i.test(s)?' high':'')));}else td.textContent=string(v);tr.append(td);}tr.addEventListener('click',()=>openRecord(c));body.append(tr);}shown=Math.min(shown+150,ordered.length);}
  add();if(cases.length>150){const b=node('button','Show next 150','small');b.style.margin='12px';b.addEventListener('click',()=>{add();if(shown===ordered.length)b.remove();});wrap.append(b);}return wrap;
 }
-function groupSummary(){const g=S.selected;if(!g)return '';const lines=[];if(g.pseudo)lines.push($('selectionTitle').textContent);else if(g.sharedFileNames)lines.push('Shared file names: '+g.sharedFileNames.join(', '));else presetFields().forEach((f,i)=>lines.push(valueLabel(f)+': '+g.values[i]));lines.push('Cases ('+g.count+'): '+g.caseIds.join(', '));if(groupSpan(g))lines.push(($('timeBasis').value==='created'?'Created':'Occurred')+': '+groupSpan(g)+' ('+($('displayZone').value==='UTC'?'UTC':'local')+')');lines.push('Loaded: '+S.imported.toISOString());return lines.join('\n');}
+function groupSummary(){
+ const g=S.selected;if(!g)return '';
+ const lines=[];
+ if(g.pseudo)lines.push($('selectionTitle').textContent);
+ else if(g.sharedFileNames)lines.push('Shared file names: '+g.sharedFileNames.join(', '));
+ else if(S.preset==='commands'){
+  const match=commandGroupMatch(g);
+  lines.push(match?.kind==='anchors'?'Shared command pattern: '+match.value:'Command text match');
+ }
+ else presetFields().forEach((f,i)=>lines.push(valueLabel(f)+': '+g.values[i]));
+ lines.push('Cases ('+g.count+'): '+g.caseIds.join(', '));
+ if(groupSpan(g))lines.push(($('timeBasis').value==='created'?'Created':'Occurred')+': '+groupSpan(g)+' ('+($('displayZone').value==='UTC'?'UTC':'local')+')');
+ lines.push('Loaded: '+S.imported.toISOString());return lines.join('\n');
+}
 function exportSelected(){const selected=selectedCases(),m=S.mapping;const keys=['id','title','rule','entity','entityType','created','occurred','owner','urgency','filename','filepath'];const rows=[keys.map(k=>roles.find(([r])=>r===k)[1])];for(const c of selected)rows.push(keys.map(k=>k==='id'?c.id:string(c.fields[m[k]])));exportFile('case_pivot_selection.csv',P.escapeCSV(rows));}
 function addRecordPair(label,value,title=''){
  if(!present(value))return;
@@ -1694,7 +1946,7 @@ function renderRawFields(){
  const out=$('rawFields');out.replaceChildren();if(!S.record)return;
  const terms=$('rawFieldSearch').value.trim().toLowerCase().split(/\s+/).filter(Boolean);
  for(const [f,v]of Object.entries(S.record.fields)){
-  if([FILE_FIELD,ENTITY_FIELD,HASH_FIELD].includes(f)||!present(v))continue;
+  if([FILE_FIELD,ENTITY_FIELD,HASH_FIELD,COMMAND_FIELD].includes(f)||!present(v))continue;
   const text=string(v);if(!terms.every(term=>(f+' '+text).toLowerCase().includes(term)))continue;
   const tr=node('tr');tr.append(node('td',f),node('td',text));out.append(tr);
  }
@@ -1714,6 +1966,20 @@ function renderFileSources(c){
   const block=node('div',undefined,'file-source');block.append(node('strong',item.value),node('div',item.source+' | '+item.reason,'shared-source'));out.append(block);
  }
 }
+function renderCommandSources(commands){
+ const pair=node('div',undefined,'pair'),body=node('dd'),details=node('details');
+ pair.append(node('dt','Command sources'),body);
+ body.append(details);
+ details.append(node('summary','Command evidence'));
+ for(const command of commands){
+  const block=node('div',undefined,'file-source');
+  const label=command.kind==='anchors'?command.value:'Command text';
+  const source=command.source+' | '+command.section;
+  block.append(node('strong',label),node('div',source,'shared-source'),node('pre',command.text,'source-excerpt'));
+  details.append(block);
+ }
+ $('recordDetails').append(pair);
+}
 function openRecord(c){
  S.record=c;$('recordTitle').textContent='Case '+c.id;
  const u=caseURL(c.id);$('recordOpenLink').hidden=!u;if(u)$('recordOpenLink').href=u;
@@ -1731,7 +1997,12 @@ function openRecord(c){
  }
  addRecordPair('File paths (reported)',c.fields[S.mapping.filepath]);
  addRecordPair('Hash',c.fields[HASH_FIELD]);
- addRecordPair('Command line',c.fields[S.mapping.commandline]);
+ const commands=c.fields[COMMAND_EVIDENCE];
+ if(S.preset==='commands'&&commands.length){
+  const selected=S.selected;
+  renderCommandSources(!selected||selected.pseudo?commands:commands.filter(match=>matchesCommandGroup(match,selected)));
+ }
+ else addRecordPair('Command line',c.fields[S.mapping.commandline]);
  renderFileSources(c);$('rawDetails').open=false;$('rawFieldSearch').value='';$('rawFields').replaceChildren();showDialog('recordDialog');
 }
 function settingsTab(name){window.PivotSelect.close();for(const k of ['display','mapping','custom','capture'])$('tab-'+k).hidden=k!==name;for(const b of $('settingsDialog').querySelectorAll('[data-tab]'))b.classList.toggle('active',b.dataset.tab===name);if(name==='mapping')mappingUI();if(name==='custom')customUI();if(name==='capture')importDetailsUI();refreshDropdowns();}
@@ -1767,6 +2038,7 @@ function importDetailsUI(){
 function clearCases(){
  window.PivotSelect.close();
  ++S.loadToken;clearTimeout(searchTimer);clearTimeout(toastTimer);
+ importController?.abort();importController=null;
  Object.assign(S,{parseMetadata:null,fieldStats:new Map(),sharedStats:[],sharedAll:null,rows:[],fields:[],mapping:{},cases:[],filtered:[],profile:'',encoding:'',source:'',total:null,imported:null,build:null,result:null,groups:[],other:[],selection:'',selected:null,search:new Map(),issues:[],groupError:'',pending:null,record:null,custom:[],preset:S.prefs.preset});
  // Hide results first, then discard every data-bearing view and pending import.
  for(const id of ['workspace','controls','bottom','coverageBtn','candidateWrap','toast'])$(id).hidden=true;
@@ -1826,6 +2098,7 @@ $('useCandidateBtn').addEventListener('click',()=>commitCandidate(Number($('cand
 $('openBtn').addEventListener('click',()=>{$('fileInput').value='';$('fileInput').click();});
 $('fileInput').addEventListener('change',async e=>{
  const f=e.target.files[0];if(!f)return;window.PivotSelect.close();const token=++S.loadToken;S.pending=null;setLoading(true);errorIn('importError','');$('candidateWrap').hidden=true;
+ importController?.abort();importController=null;
  try{
   if(f.size>50*1024*1024)throw Error('Use a file smaller than 50 MB.');
   const bytes=new Uint8Array(await f.arrayBuffer());if(token!==S.loadToken)return;
@@ -1848,5 +2121,5 @@ window.addEventListener('DOMContentLoaded',initCaptureBookmark);window.addEventL
 })();
 
 </script>
-<script type="application/json" id="captureSource">"/* SOC Case Pivot passive capture. Run as a bookmarklet in the case-search tab. */\n(() => {\n  'use strict';\n  const KEY = '__socCasePivotCaptureV1__';\n  const existing = window[KEY];\n  if (existing && typeof existing.show === 'function') { existing.show(); return; }\n  const MAX = 15 * 1024 * 1024;\n  const originalFetch = window.fetch;\n  const proto = window.XMLHttpRequest && window.XMLHttpRequest.prototype;\n  const originalSend = proto && proto.send;\n  let active = true, sequence = 0, latestSequence = -1, latestText = '';\n  const matchedPaths = new Set(), readers = new Set();\n  const document = window.document;\n  const host = document.createElement('div');\n  host.id = 'soc-case-pivot-capture';\n  host.style.cssText = 'position:fixed;right:18px;bottom:18px;z-index:2147483647;max-width:calc(100vw - 36px);';\n  const root = host.attachShadow ? host.attachShadow({ mode: 'open' }) : host;\n  const panel = document.createElement('div');\n  panel.style.cssText = 'box-sizing:border-box;width:290px;max-width:100%;padding:13px;background:#13212e;color:#edf4f8;border:1px solid #6d879c;border-radius:9px;box-shadow:0 5px 24px #0008;font:13px/1.4 system-ui,sans-serif;';\n  const title = document.createElement('strong'); title.textContent = 'SOC Case Pivot capture';\n  const status = document.createElement('div'); status.textContent = 'Waiting for case search';\n  status.style.cssText = 'margin-top:6px;font-size:15px;';\n  const detail = document.createElement('div');\n  detail.textContent = 'Use XSOAR normally. Full reload stops capture.';\n  detail.style.cssText = 'margin:4px 0 9px;color:#b8c9d6;font-size:11px;';\n  const buttons = document.createElement('div'); buttons.style.cssText = 'display:flex;gap:7px;';\n  const copy = document.createElement('button'); copy.textContent = 'Copy latest cases'; copy.disabled = true;\n  const stop = document.createElement('button'); stop.textContent = 'Stop';\n  for (const button of [copy, stop]) button.style.cssText = 'font:12px system-ui,sans-serif;padding:6px 9px;color:#fff;background:#234963;border:1px solid #738d9f;border-radius:4px;cursor:pointer;';\n  const fallback = document.createElement('textarea');\n  fallback.setAttribute('aria-label', 'Captured cases. Press Ctrl+C to copy.');\n  fallback.readOnly = true; fallback.hidden = true;\n  fallback.style.cssText = 'box-sizing:border-box;width:100%;height:85px;margin-top:8px;font:11px monospace;';\n  buttons.append(copy, stop); panel.append(title, status, detail, buttons, fallback); root.append(panel);\n  (document.body || document.documentElement).append(host);\n\n  function sameOriginPath(url) {\n    try { const parsed = new URL(url); return parsed.origin === window.location.origin ? parsed.pathname : null; }\n    catch (_) { return null; }\n  }\n  function note(message) { if (active) detail.textContent = message; }\n  function cancelReader(reader) { try { const p = reader.cancel(); if (p && p.catch) p.catch(() => {}); } catch (_) {} }\n  async function readLimited(stream) {\n    if (!stream || typeof stream.getReader !== 'function') return null;\n    const reader = stream.getReader(); readers.add(reader);\n    const decoder = new TextDecoder(); let size = 0, result = '';\n    try {\n      while (active) {\n        const chunk = await reader.read();\n        if (chunk.done) return result + decoder.decode();\n        size += chunk.value.byteLength;\n        if (size > MAX) { cancelReader(reader); note('Response exceeds 15 MB. Narrow the case search.'); return null; }\n        result += decoder.decode(chunk.value, { stream: true });\n      }\n      cancelReader(reader); return null;\n    } finally { readers.delete(reader); try { reader.releaseLock(); } catch (_) {} }\n  }\n  async function inflate(value) {\n    if (typeof value !== 'string' || value.length > MAX || !/^H4sI/.test(value.trim()) || typeof DecompressionStream !== 'function') return null;\n    const bytes = Uint8Array.from(atob(value.trim()), c => c.charCodeAt(0));\n    const text = await readLimited(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip')));\n    return text === null ? null : JSON.parse(text);\n  }\n  function isObject(value) { return value !== null && typeof value === 'object' && !Array.isArray(value); }\n  function tooLarge(text) { return text.length > MAX || new Blob([text]).size > MAX; }\n  function present(value) { return (typeof value === 'string' && value.trim() !== '') || (typeof value === 'number' && Number.isFinite(value)); }\n  function isCase(row) {\n    if (!isObject(row) || !present(row.id) || !(present(row.created) || present(row.occurred))) return false;\n    return (typeof row.name === 'string' && row.name.trim() !== '') || isObject(row.CustomFields) || isObject(row.customFields) || isObject(row.customfields);\n  }\n  async function captureText(text, order, path, format) {\n    if (!active || typeof text !== 'string' || tooLarge(text)) return;\n    let payload;\n    try {\n      const trimmed = text.trim();\n      payload = /^H4sI/.test(trimmed) ? await inflate(trimmed) : JSON.parse(trimmed);\n      if (typeof payload === 'string') payload = await inflate(payload);\n      if (!isObject(payload) || typeof payload.total !== 'number' || !Number.isFinite(payload.total) || payload.total \u003c 0) return;\n      const key = Object.prototype.hasOwnProperty.call(payload, 'data') ? 'data' : 'incidents';\n      let rows = payload[key];\n      if (typeof rows === 'string') rows = await inflate(rows);\n      if (!Array.isArray(rows) || rows.length > 50000 || !rows.every(isCase)) return;\n      const hasSearchMetadata = ['searchAfter', 'searchBefore', 'notUpdated'].some(k => Object.prototype.hasOwnProperty.call(payload, k));\n      if (rows.length === 0 && (payload.total !== 0 || (!matchedPaths.has(path) && !hasSearchMetadata))) return;\n      if (!active) return;\n      if (rows.length) matchedPaths.add(path);\n      if (order \u003c latestSequence) return;\n      const receivedAt = new Date();\n      const packed = JSON.stringify({ total: payload.total, data: rows, _casePivotCapture: { receivedAt: receivedAt.toISOString(), format } });\n      if (tooLarge(packed)) { note('Case snapshot exceeds 15 MB. Narrow the case search.'); return; }\n      latestSequence = order; latestText = packed;\n      status.textContent = rows.length + ' / ' + payload.total + ' cases';\n      detail.textContent = 'Captured ' + receivedAt.toLocaleTimeString() + '. Latest response only.';\n      copy.disabled = false; fallback.hidden = true; fallback.value = '';\n    } catch (_) { /* Non-case JSON, unsupported encoding, or malformed data is ignored. */ }\n  }\n  function observedFetch() {\n    const order = ++sequence;\n    const promise = originalFetch.apply(this, arguments);\n    if (active && promise && typeof promise.then === 'function') {\n      promise.then(response => {\n        if (!active || !response || !response.ok) return;\n        const path = sameOriginPath(response.url); if (path === null) return;\n        const type = response.headers && response.headers.get('content-type') || '';\n        if (type && !/json|text\\/plain/i.test(type)) return;\n        const length = Number(response.headers && response.headers.get('content-length'));\n        if (length > MAX) { note('Response exceeds 15 MB. Narrow the case search.'); return; }\n        let cloned; try { cloned = response.clone(); } catch (_) { return; }\n        return readLimited(cloned.body).then(text => captureText(text, order, path, 'fetch-json'));\n      }).catch(() => {});\n    }\n    return promise;\n  }\n  function observedSend() {\n    const xhr = this, order = ++sequence;\n    const listener = function () {\n      if (!active || xhr.status \u003c 200 || xhr.status >= 300) return;\n      const path = sameOriginPath(xhr.responseURL); if (path === null) return;\n      try {\n        let text;\n        if (xhr.responseType === 'json') text = JSON.stringify(xhr.response);\n        else if (!xhr.responseType || xhr.responseType === 'text') text = xhr.responseText;\n        else return;\n        if (typeof text === 'string' && tooLarge(text)) { note('Response exceeds 15 MB. Narrow the case search.'); return; }\n        void captureText(text, order, path, 'xhr-json');\n      } catch (_) {}\n    };\n    try { xhr.addEventListener('load', listener, { once: true }); } catch (_) {}\n    try { return originalSend.apply(this, arguments); }\n    catch (error) { try { xhr.removeEventListener('load', listener); } catch (_) {} throw error; }\n  }\n  const controller = {\n    show() { host.hidden = false; },\n    stop() {\n      if (!active) return; active = false;\n      try { if (window.fetch === observedFetch) window.fetch = originalFetch; } catch (_) {}\n      try { if (proto && proto.send === observedSend) proto.send = originalSend; } catch (_) {}\n      for (const reader of readers) cancelReader(reader);\n      latestText = ''; matchedPaths.clear(); fallback.value = '';\n      if (window[KEY] === controller) delete window[KEY];\n      host.remove();\n    }\n  };\n  copy.addEventListener('click', async () => {\n    if (!active || !latestText) return;\n    const text = latestText;\n    try {\n      if (!window.navigator.clipboard || typeof window.navigator.clipboard.writeText !== 'function') throw new Error('Clipboard unavailable');\n      await window.navigator.clipboard.writeText(text);\n      note('Copied. Paste into Case Pivot, then Load.');\n    } catch (_) {\n      if (!active) return;\n      fallback.value = text; fallback.hidden = false; fallback.focus(); fallback.select();\n      let copied = false; try { copied = document.execCommand('copy'); } catch (_) {}\n      if (copied) { fallback.hidden = true; fallback.value = ''; note('Copied. Paste into Case Pivot, then Load.'); }\n      else note('Clipboard blocked. Press Ctrl+C in the selected text.');\n    }\n  });\n  stop.addEventListener('click', controller.stop);\n  window[KEY] = controller;\n  let hooked = false;\n  try { if (typeof originalFetch === 'function') { window.fetch = observedFetch; hooked = window.fetch === observedFetch; } } catch (_) {}\n  try { if (proto && typeof originalSend === 'function') { proto.send = observedSend; hooked = hooked || proto.send === observedSend; } } catch (_) {}\n  if (!hooked) { status.textContent = 'Capture unavailable'; detail.textContent = 'This page does not allow passive response hooks.'; }\n})();\n"</script>
+<script type="application/json" id="captureSource">"(() => {\nconst module = { exports: {} };\n(function (root, factory) {\n  if (typeof module === 'object' && module.exports) module.exports = factory();\n  else root.PivotDecode = factory();\n})(typeof globalThis !== 'undefined' ? globalThis : this, function () {\n  'use strict';\n\n  var DEFAULT_MAX_BYTES = 40000000;\n  function record(value) { return value !== null && typeof value === 'object' && !Array.isArray(value); }\n  function own(value, key) { return Object.prototype.hasOwnProperty.call(value, key); }\n\n  function createDecoder({ maxBytes = DEFAULT_MAX_BYTES, signal } = {}) {\n    if (!Number.isSafeInteger(maxBytes) || maxBytes \u003c= 0) throw new RangeError('The decoder byte limit must be a positive safe integer.');\n    var maxEncodedLength = Math.ceil(maxBytes / 3) * 4 * 1.04 + 16;\n\n    function checkAbort() {\n      if (signal && signal.aborted) throw signal.reason || new DOMException('The operation was aborted.', 'AbortError');\n    }\n\n    function sizeError() {\n      var limit = maxBytes === DEFAULT_MAX_BYTES ? '40 MB' : maxBytes + ' bytes';\n      var error = new Error('The decoded input exceeds ' + limit + '. Export a smaller time range.');\n      error.code = 'INPUT_SIZE_LIMIT';\n      return error;\n    }\n\n    function decodeUTF8(bytes) {\n      if (bytes.byteLength > maxBytes) throw sizeError();\n      try { return new TextDecoder('utf-8', { fatal: true }).decode(bytes); }\n      catch (e) { throw new Error('The decoded content is not valid UTF-8 text.'); }\n    }\n\n    function checkedText(text) {\n      if (text.length > maxBytes || new TextEncoder().encode(text).byteLength > maxBytes) throw sizeError();\n      return text;\n    }\n\n    function base64Bytes(compact) {\n      if (!/^[A-Za-z0-9+/]*={0,2}$/.test(compact)) throw new Error('Invalid base64 input. Copy the complete encoded text without extra characters.');\n      var data = compact.replace(/=+$/, ''), padding = compact.length - data.length, remainder = data.length % 4;\n      if (remainder === 1 || (padding && (compact.length % 4 !== 0 || padding !== (4 - remainder) % 4))) {\n        throw new Error('Invalid base64 length or padding. Copy the complete encoded text.');\n      }\n      if (Math.floor(data.length * 3 / 4) > maxBytes) throw sizeError();\n      var padded = data + '='.repeat((4 - remainder) % 4), binary;\n      try { binary = atob(padded); }\n      catch (e) { throw new Error('Invalid base64 input. Copy the complete encoded text.'); }\n      if (btoa(binary) !== padded) throw new Error('Invalid base64 padding bits. The encoded text is not canonical.');\n      var bytes = new Uint8Array(binary.length);\n      for (var i = 0; i \u003c binary.length; i++) bytes[i] = binary.charCodeAt(i);\n      return bytes;\n    }\n\n    async function decompressGzip(bytes) {\n      if (typeof DecompressionStream !== 'function') throw new Error('This browser does not support native gzip decompression. Paste uncompressed JSON or CSV instead.');\n      var reader, chunks = [], length = 0;\n      async function cancel() {\n        try { await reader.cancel(); } catch (e) { /* The abort or size error is the useful result. */ }\n      }\n      try {\n        reader = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip')).getReader();\n        if (signal) signal.addEventListener('abort', cancel, { once: true });\n        checkAbort();\n        while (true) {\n          var next = await reader.read();\n          checkAbort();\n          if (next.done) break;\n          length += next.value.byteLength;\n          if (length > maxBytes) {\n            await cancel();\n            throw sizeError();\n          }\n          chunks.push(next.value);\n        }\n      } catch (e) {\n        checkAbort();\n        if (e && e.code === 'INPUT_SIZE_LIMIT') throw e;\n        throw new Error('Gzip decompression failed. The compressed input may be incomplete or corrupt.');\n      } finally {\n        if (signal) signal.removeEventListener('abort', cancel);\n        if (reader) reader.releaseLock();\n      }\n      var output = new Uint8Array(length), offset = 0;\n      chunks.forEach(function (chunk) { output.set(chunk, offset); offset += chunk.byteLength; });\n      return output;\n    }\n\n    async function decodeBytes(bytes, encoding) {\n      if (bytes.byteLength > maxBytes) throw sizeError();\n      if (bytes.length >= 2 && bytes[0] === 0x1f && bytes[1] === 0x8b) {\n        var uncompressed = await decompressGzip(bytes);\n        checkAbort();\n        return { text: decodeUTF8(uncompressed), encoding: encoding === 'base64' ? 'gzip+base64' : 'gzip' };\n      }\n      var text = decodeUTF8(bytes);\n      if (encoding === 'base64') return { text: text, encoding: 'base64' };\n      var result = await decodeInput(text);\n      if (result.encoding === 'plain') result.encoding = 'utf8';\n      return result;\n    }\n\n    async function decodeInput(input) {\n      checkAbort();\n      if (typeof input !== 'string') {\n        var bytes;\n        if (input instanceof ArrayBuffer) bytes = new Uint8Array(input);\n        else if (ArrayBuffer.isView(input)) bytes = new Uint8Array(input.buffer, input.byteOffset, input.byteLength);\n        else throw new Error('Import text, a UTF-8 file, or gzip bytes.');\n        return decodeBytes(bytes, 'bytes');\n      }\n      if (input.length > maxEncodedLength) throw sizeError();\n      var trimmed = input.replace(/^\\uFEFF/, '').trim();\n      var firstLine = trimmed.split(/[\\r\\n]/, 1)[0];\n      var obviousText = /^[\\[{\\\"]/.test(trimmed) || /[,;\\t]/.test(firstLine) || /^(id|case[ _]?id|incident[ _]?id)\\s*[\\r\\n]/i.test(trimmed);\n      if (!obviousText) {\n        var compact = trimmed.replace(/\\s+/g, '');\n        var encoded = /^H4sI/.test(compact) || /^eyJ/.test(compact) || (compact.length >= 2 && /={1,2}$/.test(compact)) || (compact.length >= 16 && /^[A-Za-z0-9+/_=-]+$/.test(compact));\n        if (encoded) return decodeBytes(base64Bytes(compact), 'base64');\n      }\n      return { text: checkedText(input), encoding: 'plain' };\n    }\n\n    async function decodeEnvelope(value) {\n      checkAbort();\n      if (!record(value) || !own(value, 'total')) return value;\n      var total = value.total;\n      if (typeof total === 'string' && /^\\d+$/.test(total)) total = Number(total);\n      if (!Number.isSafeInteger(total) || total \u003c 0) return value;\n      var key = own(value, 'data') ? 'data' : 'incidents';\n      var packed = own(value, key) ? value[key] : null;\n      if (typeof packed !== 'string' || !/^\\s*H\\s*4\\s*s\\s*I/.test(packed)) return value;\n      if (packed.length > maxEncodedLength) throw sizeError();\n      var decoded = await decodeBytes(base64Bytes(packed.replace(/\\s+/g, '')), 'base64');\n      checkAbort();\n      var rows;\n      try { rows = JSON.parse(decoded.text); }\n      catch (e) { throw new Error('The encoded case rows are not valid JSON. Copy the complete response body.'); }\n      if (!Array.isArray(rows) || !rows.every(record)) throw new Error('The encoded case rows must be a JSON array of objects.');\n      return { ...value, [key]: rows };\n    }\n\n    return { decodeInput: decodeInput, decodeEnvelope: decodeEnvelope };\n  }\n\n  return { createDecoder: createDecoder };\n});\n\nconst { createDecoder } = module.exports;\n/* SOC Case Pivot passive capture. Run as a bookmarklet in the case-search tab. */\n(() => {\n  'use strict';\n  const KEY = '__socCasePivotCaptureV1__';\n  const existing = window[KEY];\n  if (existing && typeof existing.show === 'function') { existing.show(); return; }\n  const MAX = 15 * 1024 * 1024;\n  const originalFetch = window.fetch;\n  const proto = window.XMLHttpRequest && window.XMLHttpRequest.prototype;\n  const originalSend = proto && proto.send;\n  const abort = new AbortController();\n  const decoder = createDecoder({ maxBytes: MAX, signal: abort.signal });\n  let active = true, sequence = 0, latestSequence = -1, latestText = '', pinnedPath = null;\n  const readers = new Set();\n  const document = window.document;\n  const host = document.createElement('div');\n  host.id = 'soc-case-pivot-capture';\n  host.style.cssText = 'position:fixed;right:18px;bottom:18px;z-index:2147483647;max-width:calc(100vw - 36px);';\n  const root = host.attachShadow ? host.attachShadow({ mode: 'open' }) : host;\n  const panel = document.createElement('div');\n  panel.style.cssText = 'box-sizing:border-box;width:320px;max-width:100%;padding:13px;background:#1e1e2e;color:#cdd6f4;border:1px solid #45475a;box-shadow:0 5px 24px #11111b99;font:13px/1.4 \"JetBrains Mono\",\"Cascadia Code\",Consolas,monospace;';\n  const title = document.createElement('strong'); title.textContent = 'SOC Case Pivot capture';\n  const status = document.createElement('div'); status.textContent = 'Waiting for case search';\n  status.style.cssText = 'margin-top:6px;color:#89b4fa;font-size:15px;';\n  const detail = document.createElement('div');\n  detail.textContent = 'Use XSOAR normally. Full reload stops capture.';\n  detail.style.cssText = 'margin:4px 0 9px;color:#a6adc8;font-size:11px;';\n  const buttons = document.createElement('div'); buttons.style.cssText = 'display:flex;gap:7px;';\n  const copy = document.createElement('button'); copy.textContent = 'Copy latest cases'; copy.disabled = true;\n  const stop = document.createElement('button'); stop.textContent = 'Stop';\n  for (const button of [copy, stop]) button.style.cssText = 'font:inherit;padding:6px 9px;color:#89b4fa;background:#313244;border:1px solid #45475a;border-radius:0;cursor:pointer;';\n  const fallback = document.createElement('textarea');\n  fallback.setAttribute('aria-label', 'Captured cases. Press Ctrl+C to copy.');\n  fallback.readOnly = true; fallback.hidden = true;\n  fallback.style.cssText = 'box-sizing:border-box;width:100%;height:85px;margin-top:8px;font:inherit;color:#cdd6f4;background:#181825;border:1px solid #45475a;border-radius:0;';\n  buttons.append(copy, stop); panel.append(title, status, detail, buttons, fallback); root.append(panel);\n  (document.body || document.documentElement).append(host);\n\n  function sameOriginPath(url) {\n    try { const parsed = new URL(url); return parsed.origin === window.location.origin ? parsed.pathname : null; }\n    catch (_) { return null; }\n  }\n  function canCapture(path) { return active && path !== null && (pinnedPath === null || path === pinnedPath); }\n  function isBinaryType(type) { return /^\\s*application\\/octet-stream(?:\\s*;|\\s*$)/i.test(type); }\n  function note(message) { if (active) detail.textContent = message; }\n  function cancelReader(reader) { try { const p = reader.cancel(); if (p && p.catch) p.catch(() => {}); } catch (_) {} }\n  async function readLimited(stream, path, order) {\n    if (!stream || typeof stream.getReader !== 'function') return null;\n    const reader = stream.getReader(); readers.add(reader);\n    const chunks = [];\n    let size = 0;\n    try {\n      while (active) {\n        const chunk = await reader.read();\n        if (!canCapture(path) || order \u003c latestSequence) {\n          if (active) cancelReader(reader);\n          return null;\n        }\n        if (chunk.done) {\n          const bytes = new Uint8Array(size);\n          let offset = 0;\n          for (const value of chunks) {\n            bytes.set(value, offset);\n            offset += value.byteLength;\n          }\n          return bytes;\n        }\n        size += chunk.value.byteLength;\n        if (size > MAX) { cancelReader(reader); note('Response exceeds 15 MB. Narrow the case search.'); return null; }\n        chunks.push(chunk.value);\n      }\n      return null;\n    } finally { readers.delete(reader); try { reader.releaseLock(); } catch (_) {} }\n  }\n  function isObject(value) { return value !== null && typeof value === 'object' && !Array.isArray(value); }\n  function tooLarge(text) { return text.length > MAX || new Blob([text]).size > MAX; }\n  function present(value) { return (typeof value === 'string' && value.trim() !== '') || (typeof value === 'number' && Number.isFinite(value)); }\n  function isCase(row) {\n    if (!isObject(row) || !present(row.id) || !(present(row.created) || present(row.occurred))) return false;\n    return (typeof row.name === 'string' && row.name.trim() !== '') || isObject(row.CustomFields) || isObject(row.customFields) || isObject(row.customfields);\n  }\n  async function captureInput(input, order, path, format) {\n    if (input === null || !canCapture(path) || order \u003c latestSequence) return;\n    try {\n      const { text } = await decoder.decodeInput(input);\n      let payload = JSON.parse(text);\n      if (typeof payload === 'string') payload = JSON.parse((await decoder.decodeInput(payload)).text);\n      payload = await decoder.decodeEnvelope(payload);\n      if (!isObject(payload) || typeof payload.total !== 'number' || !Number.isFinite(payload.total) || payload.total \u003c 0) return;\n      const key = Object.prototype.hasOwnProperty.call(payload, 'data') ? 'data' : 'incidents';\n      const rows = payload[key];\n      if (!Array.isArray(rows) || rows.length > 50000 || !rows.every(isCase)) return;\n      const hasSearchMetadata = ['searchAfter', 'searchBefore', 'notUpdated'].some(k => Object.prototype.hasOwnProperty.call(payload, k));\n      if (rows.length === 0 && (payload.total !== 0 || (pinnedPath !== path && !hasSearchMetadata))) return;\n      if (!canCapture(path) || order \u003c latestSequence) return;\n      const receivedAt = new Date();\n      const packed = JSON.stringify({ total: payload.total, data: rows, _casePivotCapture: { receivedAt: receivedAt.toISOString(), format } });\n      if (tooLarge(packed)) { note('Case snapshot exceeds 15 MB. Narrow the case search.'); return; }\n      pinnedPath = path; latestSequence = order; latestText = packed;\n      status.textContent = rows.length + ' / ' + payload.total + ' cases';\n      detail.textContent = 'Captured ' + receivedAt.toLocaleTimeString() + '. Latest response only.';\n      copy.disabled = false; fallback.hidden = true; fallback.value = '';\n    } catch (error) {\n      if (!canCapture(path) || order \u003c latestSequence) return;\n      if (error?.code === 'INPUT_SIZE_LIMIT') {\n        note('Response exceeds 15 MB. Narrow the case search.');\n      } else if (pinnedPath === path) {\n        note('Latest response unreadable. Showing the previous capture.');\n      }\n    }\n  }\n  function observedFetch() {\n    const order = ++sequence;\n    const promise = originalFetch.apply(this, arguments);\n    if (active && promise && typeof promise.then === 'function') {\n      promise.then(response => {\n        if (!active || !response || !response.ok || order \u003c latestSequence) return;\n        const path = sameOriginPath(response.url); if (!canCapture(path)) return;\n        const type = response.headers && response.headers.get('content-type') || '';\n        if (type && !/json|text\\/plain/i.test(type) && !isBinaryType(type)) return;\n        const length = Number(response.headers && response.headers.get('content-length'));\n        if (length > MAX) { note('Response exceeds 15 MB. Narrow the case search.'); return; }\n        let cloned; try { cloned = response.clone(); } catch (_) { return; }\n        return readLimited(cloned.body, path, order).then(input => captureInput(input, order, path, 'fetch-json'));\n      }).catch(() => {});\n    }\n    return promise;\n  }\n  function observedSend() {\n    const xhr = this, order = ++sequence;\n    const listener = function () {\n      if (!active || xhr.status \u003c 200 || xhr.status >= 300 || order \u003c latestSequence) return;\n      const path = sameOriginPath(xhr.responseURL); if (!canCapture(path)) return;\n      try {\n        let input;\n        if (xhr.responseType === 'json') input = JSON.stringify(xhr.response);\n        else if (!xhr.responseType || xhr.responseType === 'text') input = xhr.responseText;\n        else if (xhr.responseType === 'arraybuffer' && isBinaryType(xhr.getResponseHeader('Content-Type'))) input = xhr.response;\n        else return;\n        if (typeof input === 'string' ? tooLarge(input) : input && input.byteLength > MAX) { note('Response exceeds 15 MB. Narrow the case search.'); return; }\n        void captureInput(input, order, path, 'xhr-json');\n      } catch (_) {}\n    };\n    try { xhr.addEventListener('load', listener, { once: true }); } catch (_) {}\n    try { return originalSend.apply(this, arguments); }\n    catch (error) { try { xhr.removeEventListener('load', listener); } catch (_) {} throw error; }\n  }\n  const controller = {\n    show() { host.hidden = false; },\n    stop() {\n      if (!active) return; active = false;\n      try { if (window.fetch === observedFetch) window.fetch = originalFetch; } catch (_) {}\n      try { if (proto && proto.send === observedSend) proto.send = originalSend; } catch (_) {}\n      abort.abort();\n      for (const reader of readers) cancelReader(reader);\n      latestText = ''; pinnedPath = null; fallback.value = '';\n      if (window[KEY] === controller) delete window[KEY];\n      host.remove();\n    }\n  };\n  copy.addEventListener('click', async () => {\n    if (!active || !latestText) return;\n    const text = latestText;\n    try {\n      if (!window.navigator.clipboard || typeof window.navigator.clipboard.writeText !== 'function') throw new Error('Clipboard unavailable');\n      await window.navigator.clipboard.writeText(text);\n      note('Copied. Paste into Case Pivot, then Load.');\n    } catch (_) {\n      if (!active) return;\n      fallback.value = text; fallback.hidden = false; fallback.focus(); fallback.select();\n      let copied = false; try { copied = document.execCommand('copy'); } catch (_) {}\n      if (copied) { fallback.hidden = true; fallback.value = ''; note('Copied. Paste into Case Pivot, then Load.'); }\n      else note('Clipboard blocked. Press Ctrl+C in the selected text.');\n    }\n  });\n  stop.addEventListener('click', controller.stop);\n  window[KEY] = controller;\n  let hooked = false;\n  try { if (typeof originalFetch === 'function') { window.fetch = observedFetch; hooked = window.fetch === observedFetch; } } catch (_) {}\n  try { if (proto && typeof originalSend === 'function') { proto.send = observedSend; hooked = hooked || proto.send === observedSend; } } catch (_) {}\n  if (!hooked) { status.textContent = 'Capture unavailable'; detail.textContent = 'This page does not allow passive response hooks.'; }\n})();\n\n})();"</script>
 </body></html>

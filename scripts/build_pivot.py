@@ -7,9 +7,10 @@ version = (root / 'VERSION').read_text(encoding='utf-8').strip()
 assert version, 'VERSION is empty'
 
 html = (root / 'templates' / 'case_pivot.template.html').read_text(encoding='utf-8')
+decoder = (root / 'js' / 'pivot_decode.js').read_text(encoding='utf-8')
 
 sources = {
-    '/* __PIVOT_ENGINE__ */': (root / 'js' / 'pivot_engine.js').read_text(encoding='utf-8'),
+    '/* __PIVOT_ENGINE__ */': decoder + '\n' + (root / 'js' / 'pivot_engine.js').read_text(encoding='utf-8'),
     '/* __PIVOT_EVIDENCE__ */': (root / 'js' / 'pivot_evidence.js').read_text(encoding='utf-8'),
     '/* __PIVOT_SELECT__ */': (
         (root / 'js' / 'pivot_field_stats.js').read_text(encoding='utf-8')
@@ -24,12 +25,18 @@ for marker, source in sources.items():
     assert '</script' not in source.lower(), 'Unescaped closing script tag in source'
     html = html.replace(marker, source)
 
-capture = (
-    (root / 'js' / 'pivot_capture.js')
-    .read_text(encoding='utf-8')
-    .replace('Copied. Switch to the pivot and choose Paste.', 'Copied. Paste into Case Pivot, then Load.')
-)
-html = html.replace('"__CAPTURE_SOURCE_JSON__"', json.dumps(capture).replace('<', '\\u003c'))
+capture_source = (root / 'js' / 'pivot_capture.js').read_text(encoding='utf-8')
+capture = '\n'.join((
+    '(() => {',
+    'const module = { exports: {} };',
+    decoder,
+    'const { createDecoder } = module.exports;',
+    capture_source,
+    '})();',
+))
+capture_marker = '"__CAPTURE_SOURCE_JSON__"'
+assert html.count(capture_marker) == 1, capture_marker
+html = html.replace(capture_marker, json.dumps(capture).replace('<', '\\u003c'))
 
 assert '__PIVOT_' not in html
 
