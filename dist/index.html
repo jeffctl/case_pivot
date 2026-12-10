@@ -1,0 +1,1852 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>SOC Case Pivot</title>
+<style>
+:root{color-scheme:dark;--bg:#11161b;--panel:#181f26;--raised:#222c35;--line:#33414d;--text:#eaf0f4;--muted:#a6b3bf;--accent:#87d7c4;--accentbg:#203b35;--amber:#f3c17c;--red:#f5a49d;--shadow:#0005}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}button,input,select,textarea{font:inherit;color:inherit}button,a.button{background:var(--raised);border:1px solid var(--line);border-radius:6px;padding:8px 12px;cursor:pointer;white-space:nowrap;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:7px}button:hover,a.button:hover{border-color:var(--accent)}button:disabled{opacity:.4;cursor:default}button.primary{background:var(--accent);color:#102a22;border-color:var(--accent)}button.icon{width:35px;height:35px;padding:7px;font-size:18px}button.small{font-size:12px;padding:5px 9px}button.quiet{background:transparent}input,select,textarea{background:#10171d;border:1px solid var(--line);border-radius:5px;padding:8px 10px;min-width:0}input[type=checkbox]{accent-color:var(--accent);width:auto}textarea{width:100%;resize:vertical;min-height:150px;font:12px/1.5 ui-monospace,Consolas,monospace}label{font-size:12px;color:var(--muted)}label>input,label>select{display:block;width:100%;margin-top:4px}a{color:var(--accent)}h1,h2,h3,p{margin:0}h1{font-size:23px;letter-spacing:-.5px;font-weight:650}h2{font-size:18px}h3{font-size:14px;margin-bottom:10px}small,.muted{color:var(--muted)}.app{max-width:1920px;margin:auto;padding:18px 22px 12px;height:100vh;display:flex;flex-direction:column;min-height:500px}.top{display:flex;gap:16px;align-items:center;justify-content:space-between;margin-bottom:16px}.brand,.actions,.line{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.top .actions{flex-wrap:nowrap}.count-badge{font-size:12px;color:var(--muted);padding:4px 8px;border:1px solid var(--line);border-radius:4px;background:transparent;cursor:pointer}.count-badge.partial{color:var(--amber);border-color:#796244}.controls{display:flex;align-items:center;gap:12px;margin-bottom:15px;flex-wrap:wrap}.segments{display:flex;background:#141c22;border:1px solid var(--line);border-radius:6px;padding:3px;gap:3px}.segments button{border-color:transparent;background:transparent;padding:6px 13px;font-size:13px}.segments button.active{background:var(--accentbg);color:#b8efe2;border-color:#3b665c}.controls input[type=search]{flex:1;min-width:180px}.inline-label{display:flex;gap:6px;align-items:center;white-space:nowrap}.inline-label select{margin:0;width:auto;font-size:12px;padding:7px 8px}.workspace{display:grid;grid-template-columns:minmax(280px,27%) minmax(0,1fr);gap:16px;flex:1;min-height:0}.left,.right{border:1px solid var(--line);border-radius:8px;background:var(--panel);min-height:0;min-width:0;overflow:hidden;display:flex;flex-direction:column}.pane-top{padding:11px 14px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px}.pane-top>span{font-size:12px;color:var(--muted)}.group-list{overflow:auto;flex:1;padding:5px}.group-btn{width:100%;border:1px solid transparent;background:transparent;border-radius:5px;display:grid;grid-template-columns:52px minmax(0,1fr);gap:10px;text-align:left;padding:11px 10px;white-space:normal;font-weight:400;align-items:start}.group-btn:hover{background:#1d2931;border-color:#41515d}.group-btn.active{background:#20352f;border-color:#4b7669}.group-btn b{font-size:19px;font-variant-numeric:tabular-nums;color:var(--accent);line-height:1.2}.group-name{font-size:12px;line-height:1.5;word-break:normal;overflow-wrap:normal;overflow-x:auto}.group-sub{font-size:10px;color:var(--muted);margin-top:4px;font-variant-numeric:tabular-nums}.right .pane-top{padding:13px 16px;min-height:70px;align-items:flex-start}.selection{min-width:0;flex:1}.selection h2{font-size:16px;font-weight:600;white-space:normal;word-break:normal;overflow-wrap:normal;overflow-x:auto;line-height:1.5}.selection p{font-size:11px;color:var(--muted);margin-top:4px}.selection-actions{display:flex;gap:7px;align-items:center;flex-wrap:nowrap}.selection-actions select{font-size:12px;max-width:128px}.case-scroll{overflow:auto;flex:1;min-height:0}.case-table{border-collapse:separate;border-spacing:0;width:100%;text-align:left;font-size:12px;table-layout:auto}.case-table th{font-size:11px;white-space:nowrap;color:var(--muted);font-weight:500;background:#202b33;position:sticky;top:0;z-index:1;border-bottom:1px solid var(--line)}.case-table th,.case-table td{padding:10px 12px;vertical-align:top}.case-table td{border-bottom:1px solid #2d3943;white-space:nowrap;word-break:normal;overflow-wrap:normal}.case-table tbody tr{cursor:pointer}.case-table tbody tr:hover{background:#222e37}.case-table td.rule-cell{white-space:normal;min-width:245px;max-width:330px;line-height:1.6}.case-table td.entity-cell{min-width:170px}.case-table td.case-id{font-family:ui-monospace,Consolas,monospace;min-width:87px}.case-table td.time-cell{font-variant-numeric:tabular-nums;min-width:155px}.case-table td.owner-cell{min-width:85px}.case-table td.urgency-cell{min-width:90px}.entity-kind{font-size:10px;display:block;color:var(--muted);margin-top:2px}.urgency{display:inline-block;font-size:11px;padding:2px 5px;border:1px solid var(--line);border-radius:3px}.urgency.high{color:var(--amber);border-color:#775d3a}.bottom{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:11px;color:var(--muted);padding:9px 2px 0}.bottom button{font-size:11px;padding:0;background:transparent;border:0;color:var(--amber)}.empty{display:flex;align-items:center;justify-content:center;flex:1;flex-direction:column;gap:15px;color:var(--muted);padding:35px;text-align:center}.empty h2{font-size:20px;color:var(--text);font-weight:500}.empty p{font-size:13px;max-width:500px}.empty code{font:12px ui-monospace,Consolas,monospace}.empty .actions{justify-content:center}.empty-mini{padding:35px 20px;color:var(--muted);font-size:13px;text-align:center}.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);max-width:90vw;padding:10px 17px;background:#243d35;border:1px solid var(--accent);border-radius:6px;font-size:13px;z-index:20;box-shadow:0 6px 25px var(--shadow)}.toast.error{background:#34231f;border-color:var(--red);color:#ffd4c9}dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:9px;padding:0;width:min(850px,95vw);max-height:90vh;box-shadow:0 12px 60px #0009}dialog::backdrop{background:#0009}.dialog-top{padding:16px 20px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);gap:12px}.dialog-body{padding:20px;overflow:auto;max-height:calc(90vh - 120px)}.dialog-foot{padding:12px 20px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:9px}.dialog-body p{font-size:13px;color:var(--muted);margin:10px 0;line-height:1.6}.dialog-body ol,.dialog-body ul{padding-left:20px;font-size:13px;color:var(--muted)}.dialog-body li{margin:7px 0}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.grid.three{grid-template-columns:repeat(3,1fr)}.grid.single{grid-template-columns:1fr}.section{padding:17px 0;border-bottom:1px solid var(--line)}.section:first-child{padding-top:0}.section:last-child{border-bottom:0;padding-bottom:0}.check{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text)}.check input{margin:0}.field-coverage{font-size:10px;color:var(--muted);display:block;margin-top:3px}.tabs{display:flex;gap:7px;margin-bottom:20px;flex-wrap:wrap}.tabs button{font-size:12px}.tabs button.active{border-color:var(--accent);color:var(--accent)}.pair{display:grid;grid-template-columns:135px minmax(0,1fr);gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:12px}.pair dt{color:var(--muted);margin:0}.pair dd{margin:0;white-space:pre-wrap;word-break:normal;overflow-wrap:normal;overflow-x:auto;line-height:1.6}.pair dd.nowrap{white-space:nowrap}.detail-fields{margin:0}.record-tools{display:flex;gap:8px;margin-bottom:12px}.raw-table{border-collapse:collapse;width:100%;font-size:12px}.raw-table td{vertical-align:top;border-bottom:1px solid var(--line);padding:8px}.raw-table td:first-child{width:210px;color:var(--muted)}.raw-table td:last-child{white-space:pre-wrap;word-break:normal;overflow-wrap:normal;overflow-x:auto}.record-raw{max-width:100%;overflow:auto}.message{font-size:13px;padding:10px 12px;border-left:3px solid var(--amber);background:#302a20;margin:12px 0}.message.error{border-color:var(--red);background:#332424}.message:empty{display:none}.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}[hidden]{display:none!important}:focus-visible{outline:2px solid var(--accent);outline-offset:2px}svg{display:block}details summary{cursor:pointer;font-size:13px;color:var(--muted);padding:7px 0}.spacer{height:14px}
+@media(min-width:1700px){.workspace{grid-template-columns:440px minmax(0,1fr)}}
+@media(max-width:1050px){.app{padding:13px}.top{gap:9px}.brand{gap:6px}h1{font-size:20px}.top .actions{gap:5px}.controls{gap:8px}.segments button{padding:6px 8px}.workspace{grid-template-columns:280px minmax(0,1fr)}.selection-actions{flex-wrap:wrap;justify-content:flex-end}}
+@media(max-width:720px){.app{height:auto;min-height:100vh}.top{flex-wrap:wrap}.top .actions{flex-wrap:wrap}.workspace{grid-template-columns:1fr;grid-template-rows:240px minmax(370px,1fr)}.case-scroll{max-height:60vh}.controls input[type=search]{order:3;flex-basis:100%}.grid,.grid.three{grid-template-columns:1fr}.pair{grid-template-columns:95px minmax(0,1fr)}}
+.import-panel{margin-bottom:14px;flex-shrink:0}.import-line{display:flex;align-items:center;gap:12px}.import-line textarea{height:64px;min-height:64px;max-height:180px;flex:1}.import-line .actions{flex-wrap:nowrap}.import-panel .message{margin-bottom:0}.import-panel #candidateWrap{margin-top:10px}#allBtn.active{border-color:var(--accent);color:var(--accent)}@media(max-width:700px){.import-line{align-items:stretch;flex-direction:column}.import-line .actions{justify-content:flex-end}.top{margin-bottom:12px}}
+.group-count b{display:block}.group-count small{display:block;font-size:10px;line-height:1.4;font-weight:400}.group-accounting{padding:8px 14px;border-bottom:1px solid var(--line);font-size:11px;color:var(--muted);display:flex;gap:4px 12px;flex-wrap:wrap}.group-other{border-top:1px solid var(--line);border-radius:0;margin-top:5px}.group-name+.group-name{margin-top:3px}
+.field-value-preview{display:block;margin-top:3px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#sharedFieldsDialog{width:min(1100px,95vw)}.shared-tools{display:flex;gap:16px;align-items:center}.shared-tools input[type=search]{flex:1;min-width:0}.shared-tools .check{white-space:nowrap}.shared-status{font-size:11px!important;margin:10px 0!important}.shared-table-wrap{overflow:auto}.shared-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:12px}.shared-table th{text-align:left;color:var(--muted);font-weight:500;padding:8px 10px;border-bottom:1px solid var(--line)}.shared-table th:first-child{width:32%}.shared-table th:last-child{width:80px}.shared-table td{padding:9px 10px;vertical-align:top;border-bottom:1px solid var(--line)}.shared-table td.shared-value{white-space:pre-wrap;word-break:normal;overflow-wrap:normal;overflow-x:auto}.shared-table td.shared-count{white-space:nowrap;font-variant-numeric:tabular-nums}.shared-source{font-size:10px;color:var(--muted);margin-top:4px;overflow:auto;white-space:nowrap}.shared-table button{max-width:100%;white-space:normal;text-align:left}
+.psc-native{display:none!important}
+button.psc-button{display:inline-flex;align-items:center;justify-content:space-between;gap:12px;min-width:0;max-width:100%;background:#10171d;border:1px solid var(--line,#33414d);border-radius:5px;padding:8px 10px;font:inherit;font-weight:400;color:var(--text,#eaf0f4);text-align:left;vertical-align:middle;white-space:nowrap}
+button.psc-button:hover,button.psc-button[aria-expanded=true]{border-color:var(--accent,#87d7c4)}
+button.psc-button:disabled{opacity:.4;cursor:default}
+.psc-button-text{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.psc-caret{display:block;flex:0 0 auto;width:7px;height:7px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg);margin:0 2px 4px 0;opacity:.75}
+label>button.psc-button{display:flex;width:100%;margin-top:4px}
+.inline-label>button.psc-button{width:auto;margin:0;font-size:12px;padding:7px 8px}
+.controls>button.psc-button{max-width:260px;font-size:12px}
+.selection-actions>button.psc-button{font-size:12px;max-width:150px}
+.psc-popup{position:fixed;z-index:2147483647;display:flex;flex-direction:column;min-width:0;padding:0;background:var(--panel,#181f26);color:var(--text,#eaf0f4);border:1px solid var(--accent,#87d7c4);border-radius:7px;box-shadow:0 10px 35px #0009;font:13px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden;isolation:isolate}
+.psc-popup[hidden]{display:none!important}
+.psc-search-wrap{flex:0 0 auto;padding:8px;border-bottom:1px solid var(--line,#33414d)}
+.psc-search-wrap>input.psc-search{display:block;width:100%;max-width:100%;min-width:0;height:35px;padding:7px 9px;margin:0;background:#10171d;border:1px solid var(--line,#33414d);border-radius:4px;font:inherit;color:inherit;box-sizing:border-box}
+.psc-search:focus{outline:1px solid var(--accent,#87d7c4);outline-offset:0;border-color:var(--accent,#87d7c4)}
+.psc-list{flex:1 1 auto;min-height:30px;overflow:auto;overscroll-behavior:contain;padding:4px 0;scroll-padding:4px}
+.psc-option{display:block;width:max-content;min-width:100%;box-sizing:border-box;padding:8px 12px;white-space:nowrap;word-break:normal;overflow-wrap:normal;cursor:pointer}
+.psc-option-main{display:flex;align-items:baseline;justify-content:space-between;gap:16px;min-width:0}
+.psc-option-name{display:block;flex:1 0 auto;white-space:nowrap;word-break:normal;overflow-wrap:normal}
+.psc-option-count{display:block;flex:0 0 auto;white-space:nowrap;font-size:10px;font-weight:400;font-variant-numeric:tabular-nums;color:var(--muted,#a6b3bf)}
+.psc-option-preview{display:block;max-width:var(--psc-content-width,600px);margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;font-weight:400;color:var(--muted,#a6b3bf)}
+.psc-option:hover,.psc-option.psc-active{background:var(--accentbg,#203b35);color:#c4f3e8}
+.psc-option[aria-selected=true]{font-weight:600}
+.psc-option[aria-disabled=true]{color:var(--muted,#a6b3bf);opacity:.45;cursor:default}
+.psc-option[aria-disabled=true]:hover{background:transparent;color:var(--muted,#a6b3bf)}
+.psc-group{display:block;min-width:100%;width:max-content;box-sizing:border-box;padding:8px 12px 4px;font-size:11px;font-weight:600;color:var(--muted,#a6b3bf);white-space:nowrap}
+.psc-empty{padding:16px 12px;color:var(--muted,#a6b3bf)}
+.psc-status{flex:0 0 auto;min-height:26px;padding:5px 10px;border-top:1px solid var(--line,#33414d);font-size:10px;color:var(--muted,#a6b3bf);white-space:nowrap}
+
+.file-source{padding:9px 0;border-bottom:1px solid var(--line);font-size:12px}.file-source strong{font-weight:550}.source-excerpt{margin:6px 0 0;padding:8px;background:#10171d;white-space:pre-wrap;word-break:normal;overflow-wrap:normal;overflow-x:auto;font:11px/1.5 ui-monospace,Consolas,monospace}#rawFieldSearch{width:100%;margin:8px 0}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="top"><div class="brand"><h1>Case Pivot</h1><button id="coverageBtn" class="count-badge" hidden aria-label="Show import coverage"></button></div><div class="actions"><button id="settingsBtn" class="icon" aria-label="Settings" title="Settings"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m9 3-.8 2.2-2.3 1L3.8 6l-1.5 3 1.6 1.7v2.6L2.3 15l1.5 3 2.1-.2 2.3 1L9 21h4l.8-2.2 2.3-1 2.1.2 1.5-3-1.6-1.7v-2.6L19.7 9l-1.5-3-2.1.2-2.3-1L13 3Z"/><circle cx="11" cy="12" r="3"/></svg></button><button id="helpBtn" class="icon" aria-label="Help" title="Help">?</button></div></header>
+<section class="import-panel" aria-label="Load cases">
+<div class="import-line"><label class="sr-only" for="pasteInput">Paste case response</label><textarea id="pasteInput" rows="2" placeholder="Paste response" spellcheck="false" autocomplete="off"></textarea><div class="actions"><button id="loadTextBtn" class="primary" type="button">Load</button><button id="openBtn" type="button">Open file</button><button id="clearBtn" type="button">Clear</button></div></div>
+<div id="importError" class="message error" role="alert"></div><div id="candidateWrap" class="line" hidden><label for="candidateSelect">Case records</label><select id="candidateSelect"></select><button id="useCandidateBtn" class="small primary">Load selected</button></div>
+</section>
+<div id="controls" class="controls" hidden><div id="presetButtons" class="segments"></div><label class="sr-only" for="otherPivot">More pivots</label><select id="otherPivot"><option value="">More pivots</option></select><label for="search" class="sr-only">Search cases</label><input id="search" type="search" placeholder="Search cases" autocomplete="off"><label class="inline-label">Time<select id="timeBasis"><option value="occurred">Occurred</option><option value="created">Created</option></select></label><label class="inline-label">Within<select id="windowMinutes"><option value="0">All</option><option value="5">5 min</option><option value="15">15 min</option><option value="30">30 min</option><option value="60">1 hour</option><option value="120">2 hours</option></select></label></div>
+<main id="workspace" class="workspace" hidden><aside class="left"><div class="pane-top"><span id="groupsHeading">Groups</span><button id="allBtn" class="small quiet">All cases</button></div><div id="groupAccounting" class="group-accounting" aria-live="polite"></div><div id="groupList" class="group-list"></div></aside><section class="right"><div class="pane-top"><div class="selection"><h2 id="selectionTitle">Select a group</h2><p id="selectionMeta"></p></div><div class="selection-actions"><button id="sharedFieldsBtn" class="small" disabled>Shared fields</button><button id="copyIdsBtn" class="small primary">Copy IDs</button><label class="sr-only" for="groupAction">Group actions</label><select id="groupAction"><option value="">Actions</option><option value="summary">Copy summary</option><option value="csv">Export cases</option></select></div></div><div id="caseRows" class="case-scroll"></div></section></main>
+<footer id="bottom" class="bottom" hidden><span id="snapshotStatus"></span><div class="line"><span id="filterStatus"></span></div></footer>
+</div>
+<input id="fileInput" type="file" accept=".json,.csv,.tsv,.txt,.gz,.gzip" hidden>
+<dialog id="settingsDialog"><div class="dialog-top"><h2>Settings</h2><button class="icon" data-close="settingsDialog" aria-label="Close settings">x</button></div><div class="dialog-body"><div class="tabs"><button data-tab="display" class="active">Display</button><button data-tab="mapping">Fields</button><button data-tab="custom">Custom pivot</button><button data-tab="capture">Import details</button></div>
+<div id="tab-display"><div class="section"><div class="grid"><label>Display time zone<select id="displayZone"><option value="UTC">UTC</option><option value="local">Computer local time</option></select></label><label>Times without an offset<select id="naiveZone"><option value="UTC">Treat as UTC</option><option value="local">Treat as computer local time</option></select></label><label>Numeric date order<select id="dateOrder"><option value="YMD">Year / Month / Day</option><option value="MDY">Month / Day / Year</option><option value="DMY">Day / Month / Year</option></select></label><label>Case URL template<input id="linkTemplate" type="text" placeholder="Replace a case ID with {id}" autocomplete="off" spellcheck="false"></label></div></div><div class="section"><h3>Table</h3><div class="grid"><label class="check"><input id="showOwner" type="checkbox" checked> Owner</label><label class="check"><input id="showUrgency" type="checkbox" checked> Urgency</label><label class="check"><input id="showBothTimes" type="checkbox"> Both Created and Occurred</label><label class="check"><input id="ignoreCase" type="checkbox"> Ignore case when grouping</label></div></div><div class="section"><div class="grid"><label>Owner filter<select id="ownerFilter"><option value="">All owners</option></select></label><label>Status filter<select id="statusFilter"><option value="">All statuses</option></select></label></div></div><div class="section"><button id="resetSettingsBtn" class="small">Reset preferences</button></div></div>
+<div id="tab-mapping" hidden><div id="mappingFields" class="grid"></div><div class="spacer"></div><div class="line"><button id="applyMappingBtn" class="primary">Apply fields</button><button id="copySchemaBtn" class="small">Copy field names</button></div><div id="mappingError" class="message error"></div></div>
+<div id="tab-custom" hidden><div class="grid single"><label>Group field 1<select id="custom1"></select><span id="customHint1" class="field-coverage"></span></label><label>Group field 2<select id="custom2"></select><span id="customHint2" class="field-coverage"></span></label><label>Group field 3<select id="custom3"></select><span id="customHint3" class="field-coverage"></span></label></div><div class="spacer"></div><button id="applyCustomBtn" class="primary">Use custom pivot</button></div>
+<div id="tab-capture" hidden><div id="importDetails"></div><div id="qualityDetails"></div></div>
+</div></dialog>
+<dialog id="helpDialog"><div class="dialog-top"><h2>Help</h2><button class="icon" data-close="helpDialog" aria-label="Close help">x</button></div><div class="dialog-body">
+<div class="section"><p>Paste response, then <strong>Load</strong>. Each load replaces the list.</p><p><strong>Created:</strong> case generated. <strong>Occurred:</strong> event happened.</p></div>
+<div class="section"><p><strong>Files:</strong> exact reported names plus literal command references recovered when the reported names are incomplete. A reference does not establish execution. File sources keeps the original values and extraction context.</p><p><strong>Embedded JSON:</strong> complete objects and arrays are decoded into @JSON fields. @Label fields retain label names. Malformed text is preserved.</p></div>
+<div class="section"><h3>Capture shortcut</h3><p>Drag <a id="captureBookmark" class="button" href="#">Capture XSOAR cases</a> to your bookmarks bar. <button id="copyBookmarkBtn" class="small">Copy bookmark address</button></p><ol><li>Click the bookmark in XSOAR.</li><li>Run your queue search, then click <strong>Copy</strong>.</li><li>Paste here, then <strong>Load</strong>.</li></ol><p>Captures searches run after the bookmark starts.</p></div>
+</div></dialog>
+<dialog id="sharedFieldsDialog"><div class="dialog-top"><h2>Shared fields</h2><button class="icon" data-close="sharedFieldsDialog" aria-label="Close shared fields">x</button></div><div class="dialog-body"><div class="shared-tools"><label class="sr-only" for="sharedFieldSearch">Find a field or value</label><input id="sharedFieldSearch" type="search" placeholder="Find a field or value" autocomplete="off"><label class="check"><input id="sharedAllFields" type="checkbox"> All fields</label></div><p id="sharedFieldStatus" class="shared-status"></p><div class="shared-table-wrap"><table class="shared-table"><thead><tr><th>Field</th><th>Shared value</th><th>Cases</th></tr></thead><tbody id="sharedFieldRows"></tbody></table></div></div></dialog>
+<dialog id="recordDialog"><div class="dialog-top"><h2 id="recordTitle">Case</h2><button class="icon" data-close="recordDialog" aria-label="Close case details">x</button></div><div class="dialog-body"><div class="record-tools"><button id="recordCopyBtn" class="small">Copy ID</button><a id="recordOpenLink" class="button" target="_blank" rel="noopener noreferrer" hidden>Open case</a></div><dl id="recordDetails" class="detail-fields"></dl><details id="recordFileSources" hidden><summary>File sources</summary><div id="recordFileSourceRows"></div></details><details id="rawDetails"><summary>All populated fields</summary><label class="sr-only" for="rawFieldSearch">Find a field or value</label><input id="rawFieldSearch" type="search" placeholder="Find a field or value" autocomplete="off"><div class="record-raw"><table id="rawFields" class="raw-table"></table></div></details></div></dialog>
+<dialog id="copyDialog"><div class="dialog-top"><h2>Copy text</h2><button class="icon" data-close="copyDialog" aria-label="Close copy">x</button></div><div class="dialog-body"><textarea id="copyText" readonly spellcheck="false"></textarea></div></dialog>
+<div id="toast" class="toast" role="status" hidden></div>
+<script>
+(function (root, factory) {
+  'use strict';
+  var api = factory();
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  if (root) root.PivotCore = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  'use strict';
+
+  var own = function (o, k) { return Object.prototype.hasOwnProperty.call(o, k); };
+  var record = function (v) { return v !== null && typeof v === 'object' && !Array.isArray(v); };
+  var forbidden = new Set(['__proto__', 'prototype', 'constructor']);
+  var placeholders = new Set(['', 'unknown', 'n/a', 'na', 'none', 'null', 'undefined', '-', '(none)', '(null)', '<unknown>', 'not available', 'not set']);
+  var token = function (s) { return String(s).toLowerCase().replace(/[^a-z0-9]/g, ''); };
+  var MAX_IMPORT_BYTES = 40000000;
+
+  function normalize(value, ignoreCase) {
+    if (value === null || value === undefined || typeof value === 'object') return '';
+    if (typeof value === 'number' && !Number.isFinite(value)) return '';
+    var s = String(value).trim();
+    if (placeholders.has(s.toLowerCase())) return '';
+    return ignoreCase ? s.toLowerCase() : s;
+  }
+
+  function reportedTotal(o, fallback) {
+    if (!record(o)) return fallback === undefined ? null : fallback;
+    var names = ['total', 'totalCount', 'total_count', 'totalResults', 'total_results', 'totalIncidents'];
+    for (var i = 0; i < names.length; i++) {
+      if (!own(o, names[i])) continue;
+      var v = o[names[i]];
+      if (record(v) && own(v, 'value')) v = v.value;
+      if (typeof v === 'string' && /^\d+$/.test(v)) v = Number(v);
+      if (typeof v === 'number' && Number.isSafeInteger(v) && v >= 0) return v;
+    }
+    return fallback === undefined ? null : fallback;
+  }
+
+  function pathPart(k) {
+    return /^[A-Za-z_$][A-Za-z0-9_$ ]*$/.test(k) ? k : '[' + JSON.stringify(k) + ']';
+  }
+
+  function joinPath(prefix, key) {
+    var part = pathPart(key);
+    return prefix ? prefix + (part[0] === '[' ? '' : '.') + part : part;
+  }
+
+  function jsonCandidates(value) {
+    if (record(value) && record(value.log) && Array.isArray(value.log.entries)) {
+      throw new Error('A HAR file contains request details and is not accepted. Copy only the individual response body containing incident rows.');
+    }
+    var out = [];
+    var visited = 0;
+    function walk(v, path, total, depth, key) {
+      if (++visited > 10000 || depth > 14 || out.length >= 100) return;
+      if (Array.isArray(v)) {
+        if ((v.length && v.every(record)) || (!v.length && (path === '$' || /^(data|incidents|results|items|records)$/i.test(key || '')))) {
+          out.push({ path: path, label: path + ' (' + v.length + ' records)', rows: v, total: total });
+        }
+        return;
+      }
+      if (!record(v)) return;
+      var keys = Object.keys(v).filter(function (k) { return !forbidden.has(k); });
+      var names = keys.map(token);
+      var explicitID = names.includes('incidentid') || names.includes('caseid');
+      var ordinaryID = names.includes('id');
+      var strongSignal = names.some(function (n) { return ['created', 'occurred', 'customfields', 'incidentstatus', 'incidenttype'].includes(n); });
+      if ((explicitID || (ordinaryID && strongSignal)) && !keys.some(function (k) { return /^(data|incidents|results|records|items)$/i.test(k) && Array.isArray(v[k]) && v[k].some(record); })) {
+        out.push({ path: path, label: path + ' (single record)', rows: [v], total: 1 });
+        return;
+      }
+      var nextTotal = reportedTotal(v, total);
+      keys.forEach(function (k) { walk(v[k], joinPath(path, k), nextTotal, depth + 1, k); });
+    }
+    walk(value, '$', null, 0, '');
+    if (!out.length) throw new Error('No record array found. Copy a response containing individual incident records, or import a CSV with a header row.');
+    return out;
+  }
+
+  function findDelimiter(text) {
+    var counts = { ',': 0, '\t': 0, ';': 0 };
+    var quoted = false;
+    for (var i = 0; i < text.length; i++) {
+      var c = text[i];
+      if (c === '"') {
+        if (quoted && text[i + 1] === '"') i++;
+        else quoted = !quoted;
+      } else if (!quoted) {
+        if (c === '\r' || c === '\n') break;
+        if (own(counts, c)) counts[c]++;
+      }
+    }
+    if (counts['\t'] > 0 && counts['\t'] >= counts[','] && counts['\t'] >= counts[';']) return '\t';
+    if (counts[','] > 0) return ',';
+    if (counts[';'] > 0) return ';';
+    return ',';
+  }
+
+  function parseDelimited(text, delimiter) {
+    var table = [], row = [], cell = '', quoted = false, afterQuote = false;
+    function finishCell() { row.push(cell); cell = ''; afterQuote = false; }
+    function finishRow() { finishCell(); table.push(row); row = []; }
+    for (var i = 0; i < text.length; i++) {
+      var c = text[i];
+      if (quoted) {
+        if (c === '"') {
+          if (text[i + 1] === '"') { cell += '"'; i++; }
+          else { quoted = false; afterQuote = true; }
+        } else cell += c;
+        continue;
+      }
+      if (c === delimiter) { finishCell(); continue; }
+      if (c === '\r' || c === '\n') {
+        if (c === '\r' && text[i + 1] === '\n') i++;
+        finishRow();
+        continue;
+      }
+      if (afterQuote) {
+        if (c === ' ') continue;
+        throw new Error('Unexpected text after a quoted CSV field near record ' + (table.length + 1) + '.');
+      }
+      if (c === '"') {
+        if (cell.length) throw new Error('Unexpected quote in CSV record ' + (table.length + 1) + '.');
+        quoted = true;
+      } else cell += c;
+    }
+    if (quoted) throw new Error('The CSV contains an unclosed quoted field.');
+    if (cell.length || row.length || afterQuote) finishRow();
+    while (table.length && table[table.length - 1].every(function (v) { return v === ''; })) table.pop();
+    if (!table.length) throw new Error('The imported table is empty.');
+    if (table.length === 1 && table[0].length === 1) throw new Error('Input must be JSON or a CSV/TSV table with a header row.');
+    var headers = table.shift().map(function (h) { return h.trim(); });
+    if (headers.some(function (h) { return !h; })) throw new Error('Every imported column needs a header.');
+    if (new Set(headers).size !== headers.length) throw new Error('The table contains duplicate column names. Give each column a unique header.');
+    var rows = [];
+    table.forEach(function (values, idx) {
+      if (values.every(function (v) { return v === ''; })) return;
+      if (values.length > headers.length) throw new Error('CSV record ' + (idx + 2) + ' has more values than the header. Check the delimiter and quoting.');
+      var object = Object.create(null);
+      headers.forEach(function (h, j) { object[h] = j < values.length ? values[j] : ''; });
+      rows.push(object);
+    });
+    return rows;
+  }
+
+  function parseInput(input) {
+    if (typeof input !== 'string') throw new Error('Paste text or choose a text file.');
+    var text = input.replace(/^\uFEFF/, '').trim();
+    if (!text) throw new Error('Paste a response body or a CSV/TSV table first.');
+    if (text.length > 50000000) throw new Error('This import exceeds 50 MB of text. Export a smaller time range.');
+    if (text[0] === '{' || text[0] === '[') {
+      var json;
+      try { json = JSON.parse(text); }
+      catch (e) { throw new Error('Invalid JSON. Copy the full response body. ' + e.message); }
+      return { candidates: jsonCandidates(json), format: 'json' };
+    }
+    var delimiter = findDelimiter(text);
+    var rows = parseDelimited(text, delimiter);
+    return { candidates: [{ path: '$', label: 'Imported table (' + rows.length + ' records)', rows: rows, total: null }], format: delimiter === '\t' ? 'tsv' : 'csv' };
+  }
+
+  function sizeError() {
+    var error = new Error('The decoded input exceeds 40 MB. Export a smaller time range.');
+    error.code = 'INPUT_SIZE_LIMIT';
+    return error;
+  }
+
+  function decodeUTF8(bytes) {
+    if (bytes.byteLength > MAX_IMPORT_BYTES) throw sizeError();
+    try { return new TextDecoder('utf-8', { fatal: true }).decode(bytes); }
+    catch (e) { throw new Error('The decoded content is not valid UTF-8 text.'); }
+  }
+
+  function checkedText(text) {
+    if (text.length > MAX_IMPORT_BYTES || new TextEncoder().encode(text).byteLength > MAX_IMPORT_BYTES) throw sizeError();
+    return text;
+  }
+
+  function base64Bytes(compact) {
+    if (!/^[A-Za-z0-9+/]*={0,2}$/.test(compact)) throw new Error('Invalid base64 input. Copy the complete encoded text without extra characters.');
+    var data = compact.replace(/=+$/, ''), padding = compact.length - data.length, remainder = data.length % 4;
+    if (remainder === 1 || (padding && (compact.length % 4 !== 0 || padding !== (4 - remainder) % 4))) {
+      throw new Error('Invalid base64 length or padding. Copy the complete encoded text.');
+    }
+    if (Math.floor(data.length * 3 / 4) > MAX_IMPORT_BYTES) throw sizeError();
+    var padded = data + '='.repeat((4 - remainder) % 4), binary;
+    try { binary = atob(padded); }
+    catch (e) { throw new Error('Invalid base64 input. Copy the complete encoded text.'); }
+    if (btoa(binary) !== padded) throw new Error('Invalid base64 padding bits. The encoded text is not canonical.');
+    var bytes = new Uint8Array(binary.length);
+    for (var i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+    return bytes;
+  }
+
+  async function decompressGzip(bytes) {
+    if (typeof DecompressionStream !== 'function') throw new Error('This browser does not support native gzip decompression. Paste uncompressed JSON or CSV instead.');
+    var reader, chunks = [], length = 0;
+    try {
+      reader = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip')).getReader();
+      while (true) {
+        var next = await reader.read();
+        if (next.done) break;
+        length += next.value.byteLength;
+        if (length > MAX_IMPORT_BYTES) {
+          try { await reader.cancel(); } catch (cancelError) { /* The size error is the useful result. */ }
+          throw sizeError();
+        }
+        chunks.push(next.value);
+      }
+    } catch (e) {
+      if (e && e.code === 'INPUT_SIZE_LIMIT') throw e;
+      throw new Error('Gzip decompression failed. The compressed input may be incomplete or corrupt.');
+    } finally {
+      if (reader) reader.releaseLock();
+    }
+    var output = new Uint8Array(length), offset = 0;
+    chunks.forEach(function (chunk) { output.set(chunk, offset); offset += chunk.byteLength; });
+    return output;
+  }
+
+  async function decodeBytes(bytes, encoding) {
+    if (bytes.byteLength > MAX_IMPORT_BYTES) throw sizeError();
+    if (bytes.length >= 2 && bytes[0] === 0x1f && bytes[1] === 0x8b) {
+      return { text: decodeUTF8(await decompressGzip(bytes)), encoding: encoding === 'base64' ? 'gzip+base64' : 'gzip' };
+    }
+    var text = decodeUTF8(bytes);
+    if (encoding === 'base64') return { text: text, encoding: 'base64' };
+    var result = await decodeInput(text);
+    if (result.encoding === 'plain') result.encoding = 'utf8';
+    return result;
+  }
+
+  async function decodeInput(input) {
+    if (typeof input !== 'string') {
+      var bytes;
+      if (input instanceof ArrayBuffer) bytes = new Uint8Array(input);
+      else if (ArrayBuffer.isView(input)) bytes = new Uint8Array(input.buffer, input.byteOffset, input.byteLength);
+      else throw new Error('Import text, a UTF-8 file, or gzip bytes.');
+      return decodeBytes(bytes, 'bytes');
+    }
+    if (input.length > Math.ceil(MAX_IMPORT_BYTES / 3) * 4 * 1.04 + 16) throw sizeError();
+    var trimmed = input.replace(/^\uFEFF/, '').trim();
+    var firstLine = trimmed.split(/[\r\n]/, 1)[0];
+    var obviousText = /^[\[{\"]/.test(trimmed) || /[,;\t]/.test(firstLine) || /^(id|case[ _]?id|incident[ _]?id)\s*[\r\n]/i.test(trimmed);
+    if (!obviousText) {
+      var compact = trimmed.replace(/\s+/g, '');
+      var encoded = /^H4sI/.test(compact) || /^eyJ/.test(compact) || (compact.length >= 2 && /={1,2}$/.test(compact)) || (compact.length >= 16 && /^[A-Za-z0-9+/_=-]+$/.test(compact));
+      if (encoded) return decodeBytes(base64Bytes(compact), 'base64');
+    }
+    return { text: checkedText(input), encoding: 'plain' };
+  }
+
+  function parsedFieldFor(originalField) {
+    return '@JSON[' + JSON.stringify(String(originalField)) + ']';
+  }
+
+  function flattenRows(inputRows) {
+    var fields = new Set(), parsedFields = new Set(), labelNames = new Set();
+    var sources = Object.create(null), jobs = [], cache = new Map();
+    var limits = { maxStringBytes: 2000000, maxParsedBytes: 20000000, maxDecodeLayers: 3, maxDepth: 24, maxNodesPerValue: 50000, maxDerivedNodes: 500000, maxFields: 5000 };
+    var budget = { bytes: 0, nodes: 0 };
+    var metadata = { decodedValues: 0, nestedDecodedValues: 0, labelNames: 0, projectedLabels: 0, parsedFields: [], sources: sources, invalidJSONValues: 0, skippedJSONValues: 0, limits: limits };
+
+    function stage(value, prefix, context) {
+      var output = Object.create(null), queued = [], nodes = 0;
+      function put(path, item, collect) {
+        if (!path) return;
+        if (collect && own(output, path)) output[path] = [].concat(output[path], item);
+        else output[path] = item;
+      }
+      function enqueue(item, path, collect, fromArray, sourceKey) {
+        if (typeof item !== 'string' || !/^\s*[\[{"]/.test(item)) return;
+        queued.push({ value: item, path: path, collect: collect || !!context.collect, fromArray: fromArray, sourceKey: sourceKey, usedLayers: context.usedLayers || 0, countMetrics: context.countMetrics !== false, originalField: context.originalField || path, labelType: context.labelType });
+      }
+      function visit(item, path, depth, collect, sourceKey) {
+        if (++nodes > limits.maxNodesPerValue || depth > limits.maxDepth) throw new Error('A record is too deeply nested or too large to flatten safely.');
+        if (Array.isArray(item)) {
+          if (item.every(function (v) { return v === null || typeof v !== 'object'; })) {
+            nodes += item.length;
+            if (nodes > limits.maxNodesPerValue) throw new Error('A value contains too many array members to flatten safely.');
+            put(path, item.slice(), collect);
+            item.forEach(function (v) { enqueue(v, path, collect, true, sourceKey); });
+          } else item.forEach(function (v) { visit(v, path + '[]', depth + 1, true, sourceKey); });
+          return;
+        }
+        if (record(item)) {
+          Object.keys(item).forEach(function (key) {
+            if (!forbidden.has(key)) visit(item[key], joinPath(path, key), depth + 1, collect, key);
+          });
+          return;
+        }
+        put(path, item, collect);
+        enqueue(item, path, collect, false, sourceKey);
+      }
+      visit(value, prefix, 0, false, '');
+      return { output: output, jobs: queued, nodes: nodes };
+    }
+
+    var rows = inputRows.map(function (source, rowIndex) {
+      if (!record(source)) throw new Error('Each record must be an object.');
+      var result = stage(source, '', { countMetrics: true });
+      Object.keys(result.output).forEach(function (field) {
+        fields.add(field);
+        if (fields.size > limits.maxFields) throw new Error('The input has more than 5,000 distinct fields. Import a narrower incident response or table.');
+      });
+      result.jobs.forEach(function (job) { job.rowIndex = rowIndex; jobs.push(job); });
+      return result.output;
+    });
+
+    function commit(value, prefix, rowIndex, context) {
+      var result;
+      try { result = stage(value, prefix, context); }
+      catch (e) { return false; }
+      var additions = Object.keys(result.output).filter(function (field) { return !fields.has(field); }).length;
+      if (fields.size + additions > limits.maxFields || budget.nodes + result.nodes > limits.maxDerivedNodes) return false;
+      budget.nodes += result.nodes;
+      Object.keys(result.output).forEach(function (field) {
+        fields.add(field);
+        if (context.collect && own(rows[rowIndex], field)) rows[rowIndex][field] = [].concat(rows[rowIndex][field], result.output[field]);
+        else rows[rowIndex][field] = result.output[field];
+        if (context.kind === 'json') parsedFields.add(field);
+        sources[field] = { kind: context.kind, sourceField: context.sourceField, originalField: context.originalField || context.sourceField, layers: context.usedLayers || 0 };
+        if (context.labelType !== undefined) sources[field].labelType = context.labelType;
+        if (context.legacy) sources[field].legacy = true;
+      });
+      result.jobs.forEach(function (job) { job.rowIndex = rowIndex; jobs.push(job); });
+      return true;
+    }
+
+    inputRows.forEach(function (source, rowIndex) {
+      if (!Array.isArray(source.labels)) return;
+      var byType = new Map();
+      source.labels.forEach(function (label) {
+        if (!record(label) || typeof label.type !== 'string' || !label.type.trim() || !own(label, 'value')) return;
+        if (!byType.has(label.type)) byType.set(label.type, []);
+        byType.get(label.type).push(label.value);
+        labelNames.add(label.type); metadata.projectedLabels++;
+      });
+      byType.forEach(function (values, type) {
+        var prefix = '@Label[' + JSON.stringify(type) + ']';
+        if (!commit(values.length === 1 ? values[0] : values, prefix, rowIndex, { kind: 'label', sourceField: 'labels[].value', originalField: 'labels[].value', labelType: type, countMetrics: false })) metadata.skippedJSONValues++;
+      });
+    });
+
+    function decode(value, remaining) {
+      var cacheKey = remaining + ':' + value;
+      if (cache.has(cacheKey)) return cache.get(cacheKey);
+      var originalStructured = /^\s*[\[{]/.test(value);
+      if (remaining <= 0) return { status: 'limited' };
+      var current = value, layers = 0, answer;
+      while (typeof current === 'string' && layers < remaining) {
+        if (current.length > limits.maxStringBytes) { answer = { status: 'limited' }; break; }
+        var bytes = new TextEncoder().encode(current).byteLength;
+        if (bytes > limits.maxStringBytes || budget.bytes + bytes > limits.maxParsedBytes) { answer = { status: 'limited' }; break; }
+        budget.bytes += bytes;
+        try { current = JSON.parse(current); }
+        catch (e) { answer = { status: originalStructured || /^\s*[\[{]/.test(current) ? 'invalid' : 'plain' }; break; }
+        layers++;
+        if (Array.isArray(current) || record(current)) { answer = { status: 'ok', value: current, layers: layers }; break; }
+        if (typeof current !== 'string' || !/^\s*[\[{"]/.test(current)) { answer = { status: 'plain' }; break; }
+      }
+      if (!answer) answer = { status: 'limited' };
+      cache.set(cacheKey, answer);
+      return answer;
+    }
+
+    for (var i = 0; i < jobs.length; i++) {
+      var job = jobs[i];
+      var decoded = decode(job.value, limits.maxDecodeLayers - job.usedLayers);
+      if (decoded.status !== 'ok') {
+        if (job.countMetrics && decoded.status === 'invalid') metadata.invalidJSONValues++;
+        if (job.countMetrics && decoded.status === 'limited') metadata.skippedJSONValues++;
+        continue;
+      }
+      var prefix = parsedFieldFor(job.path);
+      if (job.fromArray && record(decoded.value)) prefix += '[]';
+      var context = { kind: 'json', sourceField: job.path, originalField: job.originalField, labelType: job.labelType, usedLayers: job.usedLayers + decoded.layers, countMetrics: job.countMetrics, collect: job.collect || job.fromArray };
+      if (commit(decoded.value, prefix, job.rowIndex, context)) {
+        if (job.countMetrics && job.usedLayers === 0) metadata.decodedValues++;
+        else if (job.countMetrics) metadata.nestedDecodedValues++;
+      } else if (job.countMetrics) metadata.skippedJSONValues++;
+      if (/^(rawjson|rawdata)$/i.test(job.sourceKey || '') && (record(decoded.value) || (Array.isArray(decoded.value) && decoded.value.some(record)))) {
+        commit(decoded.value, job.path, job.rowIndex, { kind: 'json', sourceField: job.path, originalField: job.originalField, usedLayers: context.usedLayers, countMetrics: false, collect: context.collect, legacy: true });
+      }
+    }
+    metadata.labelNames = labelNames.size;
+    metadata.parsedFields = Array.from(parsedFields);
+    return { rows: rows, fields: Array.from(fields), metadata: metadata, parsedFields: metadata.parsedFields, decodedCount: metadata.decodedValues };
+  }
+
+  function suggestMapping(fields, rows) {
+    var aliases = {
+      id: ['id', 'incidentid', 'caseid'],
+      created: ['created', 'createdtime', 'creationtime', 'datecreated'],
+      occurred: ['occurred', 'occurredtime', 'eventtime', 'timestamp'],
+      rule: ['splunkoriginalsource', 'detectionrulename', 'detectionrule', 'correlationsearchname', 'searchname', 'signature', 'rule', 'rulename'],
+      entity: ['riskobject', 'entity', 'entityname', 'affectedentity'],
+      entityType: ['riskobjecttype', 'entitytype'],
+      owner: ['owner', 'assignedto', 'assignee', 'caseowner'],
+      status: ['status', 'casestatus', 'incidentstatus'],
+      urgency: ['urgency', 'notableurgency', 'priorityrating', 'priority', 'severity'],
+      title: ['name', 'incidentname', 'casename', 'title'],
+      host: ['targethostname', 'sourcehostname', 'hostname', 'host', 'endpointname', 'computername', 'devicename', 'desthostname', 'destinationhostname', 'hosts'],
+      user: ['targetuser', 'targetusername', 'sourceuser', 'sourceusername', 'username', 'user', 'accountname', 'userid', 'email', 'useremail'],
+      destIP: ['destinationip', 'destip', 'dstip', 'remoteip', 'targetip', 'targetipaddress'],
+      filename: ['filename', 'processname', 'imagefilename', 'imagename'],
+      filepath: ['filepath', 'processpath', 'imagepath'],
+      hash: ['filesha256', 'sha256', 'filehash', 'processsha256', 'processhash', 'filesha1', 'sha1', 'filemd5', 'md5', 'hash'],
+      commandline: ['commandline', 'processcommandline', 'cmdline']
+    };
+    var result = {};
+    var hasRows = Array.isArray(rows) && rows.length > 0;
+    function leaf(f) {
+      var parts = String(f).split('.');
+      return token(parts[parts.length - 1].replace(/\[\]/g, ''));
+    }
+    function usable(value, role) {
+      if (Array.isArray(value)) return value.some(function (v) { return usable(v, role); });
+      var s = normalize(value);
+      if (!s) return false;
+      if (role === 'host' && (typeof value === 'boolean' || /^[+-]?\d+(?:\.\d+)?$/.test(s))) return false;
+      if (['filename', 'filepath', 'hash', 'commandline'].includes(role) && /^\(["']-+["']\)$/.test(s)) return false;
+      return true;
+    }
+    Object.keys(aliases).forEach(function (role) {
+      var best = '', score = Infinity;
+      fields.forEach(function (f) {
+        var full = token(f);
+        var idx = aliases[role].indexOf(full);
+        var top = !/[.\[\]]/.test(f);
+        if (role === 'id' && !top) return;
+        if (idx < 0 && role !== 'id') idx = aliases[role].indexOf(leaf(f));
+        if (idx < 0) return;
+        var coverage = hasRows ? rows.filter(function (r) { return usable(r[f], role); }).length : 0;
+        if (hasRows && !coverage && role !== 'owner') return;
+        var pathCost = top ? 0 : /^customfields\./i.test(f) ? 1 : 3;
+        var candidateScore;
+        if (hasRows && (role === 'host' || role === 'user')) {
+          candidateScore = (1 - coverage / rows.length) * 100 + idx + pathCost;
+        } else candidateScore = idx * 10 + pathCost - (hasRows ? coverage / rows.length : 0);
+        if (role === 'urgency' && /^customfields\.urgency$/i.test(f)) candidateScore -= 20;
+        if (candidateScore < score) { score = candidateScore; best = f; }
+      });
+      result[role] = best;
+    });
+    result.time = result.occurred;
+    result.artifact = result.hash || result.filename || result.filepath || '';
+    return result;
+  }
+
+  function selectCandidate(parsed) {
+    if (!parsed || !Array.isArray(parsed.candidates)) return -1;
+    var ranked = [];
+    parsed.candidates.forEach(function (candidate, index) {
+      if (!candidate || !Array.isArray(candidate.rows) || !candidate.rows.length) return;
+      var flat, mapping;
+      try { flat = flattenRows(candidate.rows); mapping = suggestMapping(flat.fields, flat.rows); }
+      catch (e) { return; }
+      if (!mapping.id) return;
+      var identified = flat.rows.filter(function (row) { return normalize(row[mapping.id]) !== ''; }).length;
+      if (identified / flat.rows.length < 0.8) return;
+      var names = new Set(flat.fields.filter(function (f) { return !/[.\[\]]/.test(f); }).map(token));
+      var explicitID = /^(caseid|incidentid)$/.test(token(mapping.id));
+      var customFields = flat.fields.some(function (f) { return /^customfields\./i.test(f); });
+      var namedCases = /(?:^|\.)(incidents|cases)(?:$|\[)/i.test(candidate.path || '');
+      var hasTimes = !!mapping.created && !!mapping.occurred;
+      var caseAttributes = [mapping.rule, mapping.entity, mapping.status, mapping.owner, mapping.created, mapping.occurred].filter(Boolean).length;
+      var chartFields = ['count', 'total', 'value', 'bucket', 'key'].some(function (name) { return names.has(name); });
+      var strongSchema = (customFields && (!!mapping.created || !!mapping.occurred)) || (hasTimes && !!mapping.title);
+      var plainTable = (parsed.format === 'csv' || parsed.format === 'tsv') && !!mapping.rule && !chartFields;
+      if (!strongSchema && !(explicitID && caseAttributes >= 1 && !chartFields) && !(namedCases && caseAttributes >= 2 && !chartFields) && !plainTable) return;
+      var score = (strongSchema ? 100 : 0) + (customFields ? 30 : 0) + (hasTimes ? 20 : 0) + (explicitID ? 10 : 0) + (namedCases ? 10 : 0) + caseAttributes;
+      ranked.push({ index: index, score: score });
+    });
+    ranked.sort(function (a, b) { return b.score - a.score; });
+    if (!ranked.length || (ranked.length > 1 && ranked[0].score - ranked[1].score < 15)) return -1;
+    return ranked[0].index;
+  }
+
+  function splitEvidenceList(value) {
+    var output = [], seen = new Set();
+    function add(v) {
+      if (Array.isArray(v)) { v.forEach(add); return; }
+      var s = normalize(v);
+      if (!s) return;
+      var lines = s.split(/\r?\n/).map(function (line) { return line.trim(); }).filter(Boolean);
+      var isList = lines.length >= 2 && lines.every(function (line) { return line[0] === '-' && line.slice(1).trim().length > 0; });
+      var values = isList ? lines.map(function (line) { return line.slice(1).trim(); }) : [s];
+      values.forEach(function (item) { if (normalize(item) && !seen.has(item)) { seen.add(item); output.push(item); } });
+    }
+    add(value);
+    return output;
+  }
+
+  function stableRow(row) {
+    return JSON.stringify(Object.keys(row).sort().map(function (k) { return [k, row[k]]; }));
+  }
+
+  function buildCases(flatRows, mapping) {
+    if (!mapping || !mapping.id) throw new Error('Choose the Case ID field before grouping.');
+    var map = new Map(), missingId = 0, duplicateIds = 0, conflictingDuplicates = 0;
+    flatRows.forEach(function (row) {
+      var rawID = row[mapping.id];
+      var id = (typeof rawID === 'string' || typeof rawID === 'number') ? normalize(rawID, false) : '';
+      if (!id) { missingId++; return; }
+      if (map.has(id)) {
+        duplicateIds++;
+        if (stableRow(map.get(id).fields) !== stableRow(row)) conflictingDuplicates++;
+      }
+      map.set(id, { id: id, fields: row });
+    });
+    return { cases: Array.from(map.values()), missingId: missingId, duplicateIds: duplicateIds, conflictingDuplicates: conflictingDuplicates };
+  }
+
+  function parseTime(value, options) {
+    options = options || {};
+    if (value instanceof Date) return Number.isFinite(value.getTime()) ? value.getTime() : null;
+    if (typeof value === 'number') return Number.isFinite(value) && Math.abs(value) >= 100000000000 && Math.abs(value) <= 8640000000000000 ? value : null;
+    if (typeof value !== 'string') return null;
+    var text = value.trim().replace(/\s+(UTC|GMT)$/i, 'Z');
+    if (!text) return null;
+    var weekday = null;
+    var rfc = /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun),\s+(\d{1,2})\s+(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s+(\d{4})\s+(.+)$/i.exec(text);
+    if (rfc) {
+      weekday = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'].indexOf(rfc[1].toLowerCase());
+      var rfcMonth = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'].indexOf(rfc[3].toLowerCase()) + 1;
+      text = rfc[4] + '-' + rfcMonth + '-' + rfc[2] + ' ' + rfc[5];
+    }
+    var dateMatch = /^(\d{4})([-/])(\d{1,2})\2(\d{1,2})([\s\S]*)$/.exec(text);
+    var y, mo, d, rest;
+    if (dateMatch) {
+      y = +dateMatch[1]; mo = +dateMatch[3]; d = +dateMatch[4]; rest = dateMatch[5];
+    } else {
+      var order = options.dateOrder || 'YMD';
+      if (order !== 'MDY' && order !== 'DMY') return null;
+      dateMatch = /^(\d{1,2})([-/])(\d{1,2})\2(\d{4})([\s\S]*)$/.exec(text);
+      if (!dateMatch) return null;
+      y = +dateMatch[4]; mo = +(order === 'MDY' ? dateMatch[1] : dateMatch[3]); d = +(order === 'MDY' ? dateMatch[3] : dateMatch[1]); rest = dateMatch[5];
+    }
+    var time = /^(?:[Tt\s]+(\d{1,2}):(\d{2})(?::(\d{2})(?:\.(\d{1,9}))?)?\s*(AM|PM)?)?\s*(Z|[+-]\d{2}:?\d{2})?$/i.exec(rest);
+    if (!time) return null;
+    var h = +(time[1] || 0), mi = +(time[2] || 0), se = +(time[3] || 0), ms = +((time[4] || '').slice(0, 3).padEnd(3, '0'));
+    if (time[5]) {
+      if (h < 1 || h > 12) return null;
+      h = h % 12 + (time[5].toUpperCase() === 'PM' ? 12 : 0);
+    }
+    if (y < 1 || mo < 1 || mo > 12 || d < 1 || d > 31 || h > 23 || mi > 59 || se > 59) return null;
+    var wall = new Date(0);
+    wall.setUTCFullYear(y, mo - 1, d); wall.setUTCHours(h, mi, se, ms);
+    if (wall.getUTCFullYear() !== y || wall.getUTCMonth() !== mo - 1 || wall.getUTCDate() !== d) return null;
+    if (weekday !== null && wall.getUTCDay() !== weekday) return null;
+    var zone = time[6];
+    if (zone) {
+      if (zone.toUpperCase() === 'Z') return wall.getTime();
+      var zoneMatch = /^([+-])(\d{2}):?(\d{2})$/.exec(zone);
+      var zh = +zoneMatch[2], zm = +zoneMatch[3];
+      if (zh > 23 || zm > 59) return null;
+      return wall.getTime() - (zoneMatch[1] === '+' ? 1 : -1) * (zh * 60 + zm) * 60000;
+    }
+    var chosenZone = options.timeZone || 'UTC';
+    if (chosenZone === 'UTC') return wall.getTime();
+    if (chosenZone !== 'local') return null;
+    var local = new Date(0);
+    local.setFullYear(y, mo - 1, d); local.setHours(h, mi, se, ms);
+    if (local.getFullYear() !== y || local.getMonth() !== mo - 1 || local.getDate() !== d || local.getHours() !== h || local.getMinutes() !== mi || local.getSeconds() !== se) return null;
+    return local.getTime();
+  }
+
+  function valuesFor(value, ignoreCase) {
+    var seen = new Set();
+    function add(v) {
+      if (Array.isArray(v)) v.forEach(add);
+      else {
+        var s = normalize(v, ignoreCase);
+        if (s !== '') seen.add(s);
+      }
+    }
+    add(value);
+    return Array.from(seen);
+  }
+
+  function arrayAncestors(field, sourceDepth) {
+    var path = String(field), ancestors = [], quoted = false;
+    sourceDepth = sourceDepth || 0;
+    if (sourceDepth < 8) {
+      var derived = /^@JSON\[("(?:[^"\\]|\\.)*")\]/.exec(path);
+      if (derived) {
+        try { ancestors = arrayAncestors(JSON.parse(derived[1]), sourceDepth + 1); } catch (e) { /* A literal non-matching field is scanned below. */ }
+      }
+    }
+    for (var i = 0; i < path.length; i++) {
+      var c = path[i];
+      if (quoted) {
+        if (c === '\\') i++;
+        else if (c === '"') quoted = false;
+      } else if (c === '"') quoted = true;
+      else if (c === '[' && path[i + 1] === ']') {
+        ancestors.push(path.slice(0, i + 2));
+        i++;
+      }
+    }
+    return Array.from(new Set(ancestors));
+  }
+
+  function rejectUnpairedArrayFields(fields) {
+    var selectedAncestors = new Map();
+    fields.forEach(function (field) {
+      arrayAncestors(field).forEach(function (ancestor) {
+        if (selectedAncestors.has(ancestor)) {
+          throw new Error('Cannot combine "' + selectedAncestors.get(ancestor) + '" and "' + field + '" because both come from array "' + ancestor + '". Flattening does not preserve which values belong to the same array element. Select a single leaf from this array or export scalar columns.');
+        }
+        selectedAncestors.set(ancestor, field);
+      });
+    });
+  }
+
+  function groupCases(inputCases, inputFields, options) {
+    options = options || {};
+    var fields = Array.from(new Set(inputFields.filter(Boolean)));
+    if (!fields.length) throw new Error('Choose at least one grouping field.');
+    rejectUnpairedArrayFields(fields);
+    var windowMinutes = Number(options.windowMinutes || 0);
+    if (!Number.isFinite(windowMinutes) || windowMinutes < 0) throw new Error('The time window must be zero or a positive number of minutes.');
+    if (windowMinutes && !options.timeField) throw new Error('Choose a timestamp field before applying a time window.');
+    var input = Array.from(new Map(inputCases.map(function (c) { return [c.id, c]; })).values());
+    var buckets = new Map(), unmatched = [], invalidTimes = 0, truncated = 0;
+    input.forEach(function (c) {
+      var timestamp = options.timeField ? parseTime(c.fields[options.timeField], options) : null;
+      if (options.timeField && timestamp === null) invalidTimes++;
+      var values = fields.map(function (f) { return valuesFor(c.fields[f], !!options.ignoreCase); });
+      if (values.some(function (v) { return !v.length; }) || (windowMinutes && timestamp === null)) { unmatched.push(c); return; }
+      var product = values.reduce(function (n, v) { return n * v.length; }, 1);
+      if (product > 100) truncated++;
+      var combinations = [[]];
+      values.forEach(function (list) {
+        var next = [];
+        outer: for (var i = 0; i < combinations.length; i++) {
+          for (var j = 0; j < list.length; j++) {
+            next.push(combinations[i].concat([list[j]]));
+            if (next.length >= 100) break outer;
+          }
+        }
+        combinations = next;
+      });
+      combinations.forEach(function (combo) {
+        var key = JSON.stringify(fields.map(function (f, i) { return [f, combo[i]]; }));
+        if (!buckets.has(key)) buckets.set(key, { key: key, values: combo, members: new Map() });
+        buckets.get(key).members.set(c.id, { value: c, time: timestamp });
+      });
+    });
+    var groups = [];
+    function finish(bucket, members, suffix) {
+      var validTimes = members.map(function (m) { return m.time; }).filter(function (v) { return v !== null; });
+      groups.push({
+        key: bucket.key + (suffix || ''), values: bucket.values.slice(),
+        caseIds: members.map(function (m) { return m.value.id; }), cases: members.map(function (m) { return m.value; }),
+        count: members.length,
+        first: validTimes.length ? validTimes.reduce(function (a, b) { return Math.min(a, b); }, Infinity) : null,
+        last: validTimes.length ? validTimes.reduce(function (a, b) { return Math.max(a, b); }, -Infinity) : null,
+        unknownTimes: members.length - validTimes.length
+      });
+    }
+    buckets.forEach(function (bucket) {
+      var members = Array.from(bucket.members.values()).sort(function (a, b) {
+        if (a.time === null && b.time !== null) return 1;
+        if (b.time === null && a.time !== null) return -1;
+        var difference = (a.time || 0) - (b.time || 0);
+        return difference || (a.value.id < b.value.id ? -1 : a.value.id > b.value.id ? 1 : 0);
+      });
+      if (!windowMinutes) { finish(bucket, members, ''); return; }
+      var batch = [], anchor = null;
+      members.forEach(function (m) {
+        if (anchor === null || m.time - anchor > windowMinutes * 60000) {
+          if (batch.length) finish(bucket, batch, '::window:' + anchor);
+          batch = []; anchor = m.time;
+        }
+        batch.push(m);
+      });
+      if (batch.length) finish(bucket, batch, '::window:' + anchor);
+    });
+    groups.sort(function (a, b) {
+      if (a.count !== b.count) return b.count - a.count;
+      var aa = JSON.stringify(a.values), bb = JSON.stringify(b.values);
+      return aa < bb ? -1 : aa > bb ? 1 : (a.first || 0) - (b.first || 0);
+    });
+    return { groups: groups, unmatched: unmatched, invalidTimes: invalidTimes, truncated: truncated };
+  }
+
+  function escapeCSV(inputRows) {
+    var rows = inputRows;
+    if (rows.length && !Array.isArray(rows[0]) && record(rows[0])) {
+      var columns = Array.from(new Set(rows.reduce(function (a, r) { return a.concat(Object.keys(r)); }, [])));
+      rows = [columns].concat(rows.map(function (r) { return columns.map(function (k) { return r[k]; }); }));
+    }
+    function cell(v) {
+      var s = v === null || v === undefined ? '' : typeof v === 'object' ? JSON.stringify(v) : String(v);
+      if (typeof v !== 'number' && (/^[\u0000-\u0020\uFEFF]*[=+\-@]/.test(s) || /^[\t\r\n]/.test(s))) s = "'" + s;
+      return '"' + s.replace(/"/g, '""') + '"';
+    }
+    return '\uFEFF' + rows.map(function (row) {
+      if (!Array.isArray(row)) throw new Error('CSV rows must be arrays or records.');
+      return row.map(cell).join(',');
+    }).join('\r\n');
+  }
+
+  return { decodeInput: decodeInput, parseInput: parseInput, selectCandidate: selectCandidate, flattenRows: flattenRows, parsedFieldFor: parsedFieldFor, suggestMapping: suggestMapping, splitEvidenceList: splitEvidenceList, buildCases: buildCases, normalize: normalize, parseTime: parseTime, groupCases: groupCases, escapeCSV: escapeCSV };
+});
+
+</script>
+<script>
+(function (root, factory) {
+  'use strict';
+  var api = factory();
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  if (root) root.PivotEvidence = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  'use strict';
+
+  var own = function (o, k) { return Object.prototype.hasOwnProperty.call(o, k); };
+  var MAX_SOURCE = 524288, MAX_SOURCES = 64, MAX_SECTIONS = 500, MAX_REFERENCES = 1000;
+  var EXTENSIONS = 'dylib|psm1|psd1|docm|xlsm|pptm|exe|dll|xll|sys|ps1|bat|cmd|vbs|vbe|jse|wsf|wsh|hta|msi|msp|scr|com|cpl|ocx|jar|elf|app|deb|rpm|pkg|lnk|js|py|sh|so';
+  var LABELS = 'Tactic|Technique|Host|User|Severity|Grandparent File Path|Grandparent Process Path|Parent File Path|Parent Command Line|Process Path|Process Command Line|File Hash|For additional details, visit CrowdStrike URL';
+
+  function invalidFilename(value) {
+    if (!value || !value.trim()) return 'Empty filename';
+    if (value.length > 512) return 'Filename exceeds 512 characters';
+    if (/unable to (?:be )?pars|please investigate|no (?:file ?name|file path) (?:available|found)|not (?:available|parsed)/i.test(value)) return 'Diagnostic text, not a filename';
+    if (/^\(["']-+["']\)/.test(value) || /^\s*[\[{]/.test(value)) return 'Malformed list value';
+    if (/[\x00-\x1f\x7f]/.test(value)) return 'Control characters or multiple lines';
+    if (/[\\/]/.test(value)) return 'Path value, not a filename';
+    if (/^["']|["']$/.test(value)) return 'Unresolved quote around filename';
+    if (/\b(?:catch|finally|function|try)\s*[{(]/i.test(value) || /\.[a-z0-9]{1,8}["']?\s*[;|&]\s*\S/i.test(value)) return 'Command tail in filename';
+    if (/\.[a-z0-9]{1,8}\s+-{1,2}[a-z]/i.test(value)) return 'Command arguments in filename';
+    if (/^(?:null|undefined|unknown|n\/a|none|-|\(none\)|\(null\))$/i.test(value)) return 'Placeholder, not a filename';
+    if (!/\.[a-z0-9]{1,12}$/i.test(value) && !/^[A-Za-z0-9_\u0080-\uffff .@()+-]+$/.test(value)) return 'Unsupported filename syntax';
+    return '';
+  }
+
+  function invalidReference(value) {
+    return invalidFilename(value) || (/["'{};|&<>`$:=?*]/.test(value) ? 'Ambiguous command token' : '');
+  }
+
+  function readField(row, field, core) {
+    if (!field) return { field: '', value: undefined };
+    if (core && typeof core.parsedFieldFor === 'function') {
+      var alias = core.parsedFieldFor(field);
+      if (typeof alias === 'string' && own(row, alias) && Array.isArray(row[alias]) && row[alias].every(function (v) { return v === null || typeof v !== 'object'; })) {
+        return { field: alias, value: row[alias] };
+      }
+    }
+    return { field: field, value: row[field] };
+  }
+
+  function fallbackList(value) {
+    if (Array.isArray(value)) return value.reduce(function (a, v) { return a.concat(fallbackList(v)); }, []);
+    if (value === null || value === undefined || typeof value === 'object') return [];
+    var s = String(value).trim();
+    if (!s) return [];
+    var lines = s.split(/\r?\n/).map(function (v) { return v.trim(); }).filter(Boolean);
+    return lines.length > 1 && lines.every(function (v) { return v[0] === '-' && v.length > 1; }) ? lines.map(function (v) { return v.slice(1).trim(); }) : [s];
+  }
+
+  function sourcesFrom(field, value) {
+    if (typeof value === 'string') return [{ source: field, text: value }];
+    if (Array.isArray(value)) return value.map(function (v, i) { return { source: field + '[' + i + ']', text: v }; }).filter(function (v) { return typeof v.text === 'string'; });
+    return [];
+  }
+
+  function firstToken(text, start, end) {
+    var i = start;
+    while (i < end && /\s/.test(text[i])) i++;
+    if ((text[i] === '&' || text[i] === '.') && /\s/.test(text[i + 1] || '')) {
+      i++;
+      while (i < end && /\s/.test(text[i])) i++;
+    }
+    var tokenStart = i, quote = text[i];
+    if (quote === '"' || quote === "'") {
+      i++;
+      while (i < end) {
+        if (text[i] === quote && text[i - 1] !== '\\' && text[i - 1] !== '`') return { start: tokenStart, end: i + 1 };
+        i++;
+      }
+      return { start: tokenStart, end: end };
+    }
+    if (/^-?(?:[A-Za-z]:[\\/]|\\\\|\\Device\\|\/)/i.test(text.slice(i, i + 12))) {
+      var pathEnd = new RegExp('\\.(?:' + EXTENSIONS + ')', 'gi'), candidate;
+      var prefix = text.slice(i, Math.min(end, i + 4096));
+      while ((candidate = pathEnd.exec(prefix))) {
+        if (rightBoundary(prefix, pathEnd.lastIndex, prefix.length)) return { start: tokenStart, end: i + pathEnd.lastIndex };
+      }
+    }
+    while (i < end && !/[\s;|&<>]/.test(text[i])) i++;
+    return { start: tokenStart, end: i };
+  }
+
+  function rightBoundary(text, end, limit) {
+    if (end >= limit) return true;
+    var next = text[end];
+    if (/[\s"'(){}\[\],;|&<>]/.test(next)) return true;
+    if (next === '\\' || next === '`') {
+      var j = end;
+      while (j < limit && text[j] === next && j - end < 4) j++;
+      return text[j] === '"' || text[j] === "'";
+    }
+    return false;
+  }
+
+  function balancedParens(value) {
+    var depth = 0;
+    for (var i = 0; i < value.length; i++) {
+      if (value[i] === '(') depth++;
+      if (value[i] === ')' && --depth < 0) return false;
+    }
+    return depth === 0;
+  }
+
+  function filenameSpan(text, dot, end, limitStart) {
+    var i = dot - 1, floor = Math.max(limitStart, dot - 512);
+    while (i >= floor && !/[\\/"'\r\n;|&<>:=,{}\[\]]/.test(text[i])) i--;
+    if (i < floor && floor > limitStart) return null;
+    var strong = i >= limitStart && /[\\/"']/.test(text[i]);
+    if (strong && /["']/.test(text[i]) && i > limitStart && /[A-Za-z0-9_]/.test(text[i - 1])) return null;
+    if (strong && text[i] === '/' && (i === limitStart || /\s/.test(text[i - 1])) && /\s/.test(text.slice(i + 1, dot))) strong = false;
+    var start = i + 1;
+    if (!strong) {
+      start = dot;
+      while (start > floor && /[A-Za-z0-9_@.+~#%!-]/.test(text[start - 1])) start--;
+      if (start === floor && floor > limitStart) return null;
+      if (start > limitStart && /[A-Za-z0-9_$?*]/.test(text[start - 1])) return null;
+    }
+    var name = text.slice(start, end);
+    if (!name || start >= dot || name !== name.trim() || invalidReference(name) || !balancedParens(name)) return null;
+    if (!/[A-Za-z0-9_\u0080-\uffff]/.test(text.slice(start, dot))) return null;
+    return { value: name, start: start, end: end };
+  }
+
+  function commandSections(text) {
+    var regex = new RegExp('(?:^|\\n)[ \\t]*(' + LABELS + '):[ \\t]*', 'gi');
+    var labels = [], match;
+    while ((match = regex.exec(text))) labels.push({ label: match[1], valueStart: regex.lastIndex, labelStart: match.index });
+    var sections = [];
+    labels.forEach(function (entry, index) {
+      if (entry.label.toLowerCase() === 'process command line') sections.push({ section: 'Process Command Line', start: entry.valueStart, end: index + 1 < labels.length ? labels[index + 1].labelStart : text.length });
+    });
+    return sections;
+  }
+
+  function extract(row, mapping, core) {
+    row = row || {}; mapping = mapping || {}; core = core || {};
+    var out = { names: [], reported: [], references: [], excluded: [], recovered: false };
+    var nameSeen = new Set(), reportedSeen = new Set(), excludedSeen = new Set(), refSeen = new Set();
+    function addName(value) { if (!nameSeen.has(value)) { nameSeen.add(value); out.names.push(value); } }
+    function exclude(value, source, reason) {
+      var key = source + '\u0000' + value + '\u0000' + reason;
+      if (!excludedSeen.has(key)) { excludedSeen.add(key); out.excluded.push({ value: value, source: source, reason: reason }); }
+    }
+    var field = readField(row, mapping.filename, core);
+    var reported = typeof core.splitEvidenceList === 'function' ? core.splitEvidenceList(field.value) : fallbackList(field.value);
+    reported.forEach(function (value) {
+      value = String(value);
+      var reason = invalidFilename(value);
+      if (reason) exclude(value, field.field, reason);
+      else if (!nameSeen.has(value)) { out.reported.push({ value: value, source: field.field, kind: 'reported' }); reportedSeen.add(value); addName(value); }
+    });
+    if (out.reported.length && !out.excluded.length) return out;
+
+    var sources = [], sourceSeen = new Set();
+    function addSource(item, labelled) {
+      if (sourceSeen.has(item.source)) return;
+      sourceSeen.add(item.source);
+      if (sources.length >= MAX_SOURCES) { exclude('', item.source, 'Evidence not scanned: source limit reached'); return; }
+      item.labelled = labelled; sources.push(item);
+    }
+    Object.keys(row).filter(function (key) { return /(?:^|\.)threatdescription$/i.test(key); }).forEach(function (key) {
+      var parsed = readField(row, key, core);
+      sourcesFrom(parsed.field, parsed.value).forEach(function (item) { addSource(item, true); });
+    });
+    if (mapping.commandline && !/(?:^|\.)tachyon(?:summary|findings)$/i.test(mapping.commandline)) {
+      var command = readField(row, mapping.commandline, core);
+      sourcesFrom(command.field, command.value).forEach(function (item) { addSource(item, /(?:^|\.)threatdescription$/i.test(mapping.commandline)); });
+    }
+    sources.forEach(function (item) {
+      var text = item.text;
+      if (text.length > MAX_SOURCE) { exclude('', item.source, 'Evidence not scanned: source exceeds ' + MAX_SOURCE + ' characters'); return; }
+      var sections = item.labelled ? commandSections(text) : [{ section: 'Command line', start: 0, end: text.length }];
+      if (sections.length > MAX_SECTIONS) { exclude('', item.source, 'Evidence not scanned: source exceeds ' + MAX_SECTIONS + ' command sections'); return; }
+      sections.forEach(function (section) {
+        var regex = new RegExp('\\.(?:' + EXTENSIONS + ')', 'gi'), match;
+        var first = firstToken(text, section.start, section.end);
+        var sectionText = text.slice(section.start, section.end);
+        while ((match = regex.exec(sectionText))) {
+          var dot = section.start + match.index, end = section.start + regex.lastIndex;
+          if (!rightBoundary(text, end, section.end)) continue;
+          var span = filenameSpan(text, dot, end, section.start);
+          if (!span || reportedSeen.has(span.value) || span.start >= first.start && span.end <= first.end) continue;
+          var key = item.source + '\u0000' + span.start + '\u0000' + span.end;
+          if (refSeen.has(key)) continue;
+          if (out.references.length >= MAX_REFERENCES) { exclude('', item.source, 'Remaining evidence not scanned: reference limit reached'); break; }
+          refSeen.add(key);
+          out.references.push({ value: span.value, source: item.source, section: section.section, start: span.start, end: span.end, kind: 'command-reference', excerpt: text.slice(Math.max(section.start, span.start - 60), Math.min(section.end, span.end + 60)) });
+          addName(span.value);
+        }
+      });
+    });
+    out.recovered = out.references.length > 0;
+    return out;
+  }
+
+  return { extract: extract };
+});
+
+</script>
+<script>
+(function (root, factory) {
+  'use strict';
+  var api = factory();
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  if (root) root.PivotFieldStats = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  'use strict';
+
+  var placeholders = new Set(['', 'unknown', 'n/a', 'na', 'none', 'null', 'undefined', '-', '(none)', '(null)', '<unknown>', 'not available', 'not set']);
+
+  function defaultNormalize(value, ignoreCase) {
+    if (value === null || value === undefined || typeof value === 'object') return '';
+    if (typeof value === 'number' && !Number.isFinite(value)) return '';
+    var text = String(value).trim();
+    if (placeholders.has(text.toLowerCase())) return '';
+    return ignoreCase ? text.toLowerCase() : text;
+  }
+
+  function summarize(inputCases, inputFields, options) {
+    options = options || {};
+    var normalize = typeof options.normalize === 'function' ? options.normalize : defaultNormalize;
+    var ignoreCase = !!options.ignoreCase;
+    var uniqueCases = new Map();
+    (inputCases || []).forEach(function (item) {
+      if (!item || (typeof item.id !== 'string' && typeof item.id !== 'number')) return;
+      if (typeof item.id === 'number' && !Number.isFinite(item.id)) return;
+      var id = String(item.id).trim();
+      if (!id) return;
+      uniqueCases.set(id, { id: id, fields: item.fields || {} });
+    });
+    var cases = Array.from(uniqueCases.values());
+    var fields = Array.from(new Set((inputFields || []).filter(function (field) { return typeof field === 'string'; })));
+    return fields.map(function (field) {
+      var buckets = new Map(), populated = 0;
+      cases.forEach(function (item) {
+        var seenValues = new Set(), seenArrays = new Set();
+        var stack = [item.fields[field]];
+        while (stack.length) {
+          var value = stack.pop();
+          if (Array.isArray(value)) {
+            if (seenArrays.has(value)) continue;
+            seenArrays.add(value);
+            for (var i = value.length - 1; i >= 0; i--) stack.push(value[i]);
+            continue;
+          }
+          if (value === null || value === undefined || typeof value === 'object' || !['string', 'number', 'boolean'].includes(typeof value)) continue;
+          if (typeof value === 'number' && !Number.isFinite(value)) continue;
+          var normalized = normalize(value, ignoreCase);
+          if (normalized === '' || normalized === null || normalized === undefined) continue;
+          var key = String(normalized);
+          if (seenValues.has(key)) continue;
+          seenValues.add(key);
+          if (!buckets.has(key)) buckets.set(key, { value: String(value), caseIds: [] });
+          buckets.get(key).caseIds.push(item.id);
+        }
+        if (seenValues.size) populated++;
+      });
+      var values = Array.from(buckets.values()).map(function (bucket) {
+        return { value: bucket.value, count: bucket.caseIds.length, caseIds: bucket.caseIds };
+      });
+      values.sort(function (a, b) { return b.count - a.count || (a.value < b.value ? -1 : a.value > b.value ? 1 : 0); });
+      return { field: field, populated: populated, total: cases.length, distinct: values.length, values: values };
+    });
+  }
+
+  return { summarize: summarize };
+});
+
+(function (global) {
+  'use strict';
+
+  var doc = global.document;
+  if (!doc) return;
+  var entries = new Map();
+  var active = null;
+  var popup = null, search = null, list = null, status = null;
+  var serial = 0;
+
+  function disabled(element) {
+    if (element.disabled) return true;
+    try { return element.matches(':disabled'); } catch (e) { return false; }
+  }
+
+  function optionDisabled(option) {
+    return option.disabled || (option.parentElement && option.parentElement.tagName === 'OPTGROUP' && option.parentElement.disabled);
+  }
+
+  function optionHidden(option) {
+    return option.hidden || (option.parentElement && option.parentElement.tagName === 'OPTGROUP' && option.parentElement.hidden);
+  }
+
+  function labelText(element) {
+    if (!element) return '';
+    var parts = [];
+    function visit(node) {
+      if (node.nodeType === 3) { parts.push(node.nodeValue || ''); return; }
+      if (node.nodeType !== 1) return;
+      var tag = String(node.tagName || '').toUpperCase();
+      if (['SELECT', 'INPUT', 'TEXTAREA', 'BUTTON', 'SVG'].includes(tag) || node.classList.contains('field-coverage') || node.getAttribute('aria-hidden') === 'true') return;
+      Array.from(node.childNodes).forEach(visit);
+    }
+    visit(element);
+    return parts.join('').replace(/\s+/g, ' ').trim();
+  }
+
+  function selectLabel(select) {
+    var explicit = select.getAttribute('aria-label');
+    if (explicit) return explicit;
+    var by = select.getAttribute('aria-labelledby');
+    if (by) {
+      var named = by.split(/\s+/).map(function (id) { return labelText(doc.getElementById(id)); }).filter(Boolean).join(' ');
+      if (named) return named;
+    }
+    var labels = Array.from(select.labels || []);
+    var text = labels.map(labelText).filter(Boolean).join(' ');
+    return text || select.title || select.name || select.id || 'Options';
+  }
+
+  function optionsFor(select) {
+    return Array.from(select.options).map(function (option, index) {
+      return {
+        option: option,
+        index: index,
+        text: option.label || option.textContent || '(empty)',
+        coverage: option.dataset && option.dataset.coverage !== undefined ? String(option.dataset.coverage) : null,
+        preview: option.dataset && option.dataset.preview !== undefined ? String(option.dataset.preview) : '',
+        disabled: !!optionDisabled(option),
+        hidden: !!optionHidden(option),
+        group: option.parentElement && option.parentElement.tagName === 'OPTGROUP' ? option.parentElement.label : ''
+      };
+    }).filter(function (item) { return !item.hidden; });
+  }
+
+  function syncEntry(entry) {
+    var select = entry.select, button = entry.button;
+    if (!select.isConnected || !button.isConnected) return;
+    var option = select.options[select.selectedIndex];
+    var selected = option ? (option.label || option.textContent || '(empty)') : 'No selection';
+    entry.text.textContent = selected;
+    entry.label = selectLabel(select);
+    button.title = selected;
+    button.disabled = disabled(select) || select.options.length === 0;
+    button.hidden = select.hidden;
+    button.setAttribute('aria-label', entry.label + ': ' + selected);
+    button.setAttribute('aria-required', select.required ? 'true' : 'false');
+    button.setAttribute('aria-invalid', select.getAttribute('aria-invalid') || 'false');
+    var description = select.getAttribute('aria-describedby');
+    if (description) button.setAttribute('aria-describedby', description);
+    else button.removeAttribute('aria-describedby');
+    if (active && active.entry === entry && button.disabled) closePopup(false);
+  }
+
+  function isVisible(element) {
+    if (!element || !element.isConnected || element.hidden) return false;
+    if (typeof element.getClientRects === 'function' && !element.getClientRects().length) return false;
+    if (typeof global.getComputedStyle === 'function') {
+      var style = global.getComputedStyle(element);
+      if (style.visibility === 'hidden' || style.display === 'none') return false;
+    }
+    return true;
+  }
+
+  function anchorVisible(button) {
+    if (!isVisible(button)) return false;
+    var rect = button.getBoundingClientRect();
+    var viewportWidth = doc.documentElement.clientWidth || global.innerWidth;
+    var viewportHeight = global.innerHeight || doc.documentElement.clientHeight;
+    if (rect.bottom <= 0 || rect.top >= viewportHeight || rect.right <= 0 || rect.left >= viewportWidth) return false;
+    for (var parent = button.parentElement; parent && parent !== doc.body; parent = parent.parentElement) {
+      if (typeof global.getComputedStyle !== 'function') break;
+      var style = global.getComputedStyle(parent);
+      var clipsX = /(auto|scroll|hidden|clip)/.test(style.overflowX || style.overflow || '');
+      var clipsY = /(auto|scroll|hidden|clip)/.test(style.overflowY || style.overflow || '');
+      if (clipsX || clipsY) {
+        var bounds = parent.getBoundingClientRect();
+        if ((clipsX && (rect.right <= bounds.left || rect.left >= bounds.right)) || (clipsY && (rect.bottom <= bounds.top || rect.top >= bounds.bottom))) return false;
+      }
+    }
+    return true;
+  }
+
+  function ensurePopup() {
+    if (popup) return;
+    popup = doc.createElement('div');
+    popup.id = 'pivot-select-popup';
+    popup.className = 'psc-popup';
+    popup.hidden = true;
+    var searchWrap = doc.createElement('div');
+    searchWrap.className = 'psc-search-wrap';
+    search = doc.createElement('input');
+    search.id = 'pivot-select-search';
+    search.className = 'psc-search';
+    search.type = 'search';
+    search.autocomplete = 'off';
+    search.spellcheck = false;
+    search.placeholder = 'Type to filter options';
+    search.setAttribute('role', 'combobox');
+    search.setAttribute('aria-autocomplete', 'list');
+    search.setAttribute('aria-expanded', 'true');
+    search.setAttribute('aria-controls', 'pivot-select-list');
+    list = doc.createElement('div');
+    list.id = 'pivot-select-list';
+    list.className = 'psc-list';
+    list.setAttribute('role', 'listbox');
+    status = doc.createElement('div');
+    status.id = 'pivot-select-status';
+    status.className = 'psc-status';
+    status.setAttribute('role', 'status');
+    status.setAttribute('aria-live', 'polite');
+    status.setAttribute('aria-atomic', 'true');
+    searchWrap.appendChild(search);
+    popup.appendChild(searchWrap);
+    popup.appendChild(list);
+    popup.appendChild(status);
+    search.addEventListener('input', function () { renderOptions(false); });
+    popup.addEventListener('keydown', handlePopupKey, true);
+    list.addEventListener('pointerdown', function (event) {
+      if (event.target.closest('[data-psc-index]')) event.preventDefault();
+    });
+    list.addEventListener('click', function (event) {
+      var option = event.target.closest('[data-psc-index]');
+      if (option && active) chooseOption(Number(option.getAttribute('data-psc-index')));
+    });
+  }
+
+  function positionPopup() {
+    if (!active) return;
+    var entry = active.entry;
+    if (!anchorVisible(entry.button) || (active.dialog && !active.dialog.open)) { closePopup(false); return; }
+    var rect = entry.button.getBoundingClientRect();
+    var viewportWidth = doc.documentElement.clientWidth || global.innerWidth;
+    var viewportHeight = global.innerHeight || doc.documentElement.clientHeight;
+    var margin = 8, gap = 5;
+    var longest = active.items.reduce(function (length, item) { return Math.max(length, item.text.length + (item.coverage ? item.coverage.length + 3 : 0)); }, 0);
+    var preferred = Math.max(rect.width, Math.min(640, longest * 7.3 + 42), 240);
+    var width = Math.max(0, Math.min(preferred, viewportWidth - margin * 2));
+    var below = viewportHeight - rect.bottom - gap - margin;
+    var above = rect.top - gap - margin;
+    var upward = below < 220 && above > below;
+    var room = Math.max(0, upward ? above : below);
+    if (room < 100) {
+      upward = above > below;
+      room = Math.max(0, upward ? above : below);
+    }
+    var height = Math.min(360, room);
+    popup.style.width = width + 'px';
+    popup.style.setProperty('--psc-content-width', Math.max(0, width - 26) + 'px');
+    popup.style.maxHeight = height + 'px';
+    list.style.maxHeight = Math.max(30, height - 84) + 'px';
+    popup.style.left = Math.max(margin, Math.min(rect.left, viewportWidth - width - margin)) + 'px';
+    popup.style.top = '0px';
+    var actualHeight = Math.min(height, popup.getBoundingClientRect().height || height);
+    var top = upward ? rect.top - gap - actualHeight : rect.bottom + gap;
+    popup.style.top = Math.max(margin, Math.min(top, viewportHeight - actualHeight - margin)) + 'px';
+  }
+
+  function setActive(index, scroll) {
+    if (!active) return;
+    active.optionIndex = index;
+    Array.from(list.querySelectorAll('[data-psc-index]')).forEach(function (node) {
+      var selected = Number(node.getAttribute('data-psc-index')) === index;
+      node.classList.toggle('psc-active', selected);
+      if (selected) {
+        search.setAttribute('aria-activedescendant', node.id);
+        if (scroll && typeof node.scrollIntoView === 'function') node.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      }
+    });
+    if (index < 0) search.removeAttribute('aria-activedescendant');
+  }
+
+  function renderOptions(preferSelected) {
+    if (!active) return;
+    var select = active.entry.select;
+    if (!select.isConnected || disabled(select)) { closePopup(false); return; }
+    active.items = optionsFor(select);
+    var terms = search.value.toLocaleLowerCase().trim().split(/\s+/).filter(Boolean);
+    active.filtered = active.items.filter(function (item) {
+      var haystack = (item.text + ' ' + item.preview).toLocaleLowerCase();
+      return terms.every(function (term) { return haystack.includes(term); });
+    });
+    list.textContent = '';
+    var priorGroup = '';
+    active.filtered.forEach(function (item) {
+      if (item.group && item.group !== priorGroup) {
+        var heading = doc.createElement('div');
+        heading.className = 'psc-group';
+        heading.setAttribute('role', 'presentation');
+        heading.textContent = item.group;
+        list.appendChild(heading);
+      }
+      priorGroup = item.group;
+      var option = doc.createElement('div');
+      option.id = 'pivot-select-option-' + item.index;
+      option.className = 'psc-option';
+      option.setAttribute('role', 'option');
+      option.setAttribute('data-psc-index', String(item.index));
+      option.setAttribute('aria-selected', select.selectedIndex === item.index ? 'true' : 'false');
+      option.setAttribute('aria-disabled', item.disabled ? 'true' : 'false');
+      var main = doc.createElement('div');
+      main.className = 'psc-option-main';
+      var name = doc.createElement('span');
+      name.className = 'psc-option-name';
+      name.textContent = item.text;
+      main.appendChild(name);
+      if (item.coverage !== null) {
+        var count = doc.createElement('span');
+        count.className = 'psc-option-count';
+        count.textContent = item.coverage;
+        main.appendChild(count);
+      }
+      option.appendChild(main);
+      if (item.preview) {
+        var preview = doc.createElement('div');
+        preview.className = 'psc-option-preview';
+        preview.textContent = item.preview;
+        preview.title = item.preview;
+        option.appendChild(preview);
+      }
+      option.title = item.text;
+      list.appendChild(option);
+    });
+    if (!active.filtered.length) {
+      var empty = doc.createElement('div');
+      empty.className = 'psc-empty';
+      empty.textContent = 'No matching options';
+      list.appendChild(empty);
+    }
+    var enabled = active.filtered.filter(function (item) { return !item.disabled; });
+    var chosen = preferSelected && enabled.find(function (item) { return item.index === select.selectedIndex; });
+    setActive(chosen ? chosen.index : enabled.length ? enabled[0].index : -1, false);
+    status.textContent = active.filtered.length + (active.filtered.length === 1 ? ' match' : ' matches');
+    positionPopup();
+    if (active) setActive(active.optionIndex, true);
+  }
+
+  function openPopup(entry, query, fromEnd) {
+    syncEntry(entry);
+    if (entry.button.disabled || !isVisible(entry.button)) return;
+    closePopup(false);
+    ensurePopup();
+    var dialog = entry.select.closest('dialog[open]');
+    (dialog || doc.body).appendChild(popup);
+    active = { entry: entry, dialog: dialog, items: [], filtered: [], optionIndex: -1 };
+    entry.button.setAttribute('aria-expanded', 'true');
+    entry.button.setAttribute('aria-controls', popup.id);
+    search.value = query || '';
+    search.setAttribute('aria-label', 'Search ' + entry.label);
+    list.setAttribute('aria-label', entry.label);
+    popup.hidden = false;
+    renderOptions(!query);
+    if (!active) return;
+    if (fromEnd && entry.select.selectedIndex < 0) {
+      var enabled = active.filtered.filter(function (item) { return !item.disabled; });
+      if (enabled.length) setActive(enabled[enabled.length - 1].index, true);
+    }
+    search.focus({ preventScroll: true });
+  }
+
+  function closePopup(restoreFocus) {
+    if (!active) return;
+    var entry = active.entry;
+    active = null;
+    entry.button.setAttribute('aria-expanded', 'false');
+    entry.button.removeAttribute('aria-controls');
+    if (popup) {
+      popup.hidden = true;
+      list.textContent = '';
+      status.textContent = '';
+      search.value = '';
+      search.removeAttribute('aria-activedescendant');
+    }
+    if (restoreFocus && isVisible(entry.button) && !entry.button.disabled) entry.button.focus({ preventScroll: true });
+  }
+
+  function chooseOption(index) {
+    if (!active) return;
+    var entry = active.entry, select = entry.select;
+    var item = active.filtered.find(function (option) { return option.index === index; });
+    if (!item || item.disabled || disabled(select)) return;
+    if (select.options[index] !== item.option || optionDisabled(item.option) || optionHidden(item.option)) {
+      renderOptions(true);
+      return;
+    }
+    select.selectedIndex = index;
+    closePopup(true);
+    select.dispatchEvent(new Event('change', { bubbles: true }));
+    syncEntry(entry);
+    Promise.resolve().then(function () { syncEntry(entry); });
+  }
+
+  function moveActive(direction) {
+    if (!active) return;
+    var enabled = active.filtered.filter(function (item) { return !item.disabled; });
+    if (!enabled.length) { setActive(-1, false); return; }
+    var index = enabled.findIndex(function (item) { return item.index === active.optionIndex; });
+    index = index < 0 ? (direction > 0 ? 0 : enabled.length - 1) : Math.max(0, Math.min(enabled.length - 1, index + direction));
+    setActive(enabled[index].index, true);
+  }
+
+  function tabAway(event) {
+    var entry = active.entry, scope = active.dialog || doc, modal = !!active.dialog;
+    var tabbable = Array.from(scope.querySelectorAll('a[href],button,input,select,textarea,[tabindex]')).filter(function (node) {
+      return !popup.contains(node) && !disabled(node) && node.tabIndex >= 0 && !node.closest('[inert]') && isVisible(node);
+    });
+    tabbable = tabbable.map(function (node, index) { return { node: node, index: index, order: node.tabIndex > 0 ? node.tabIndex : Infinity }; })
+      .sort(function (a, b) { return a.order - b.order || a.index - b.index; }).map(function (item) { return item.node; });
+    var index = tabbable.indexOf(entry.button), nextIndex = index + (event.shiftKey ? -1 : 1);
+    if (modal && tabbable.length) nextIndex = (nextIndex + tabbable.length) % tabbable.length;
+    var next = index >= 0 ? tabbable[nextIndex] : null;
+    closePopup(false);
+    if (next) { event.preventDefault(); next.focus(); }
+    else if (isVisible(entry.button)) entry.button.focus({ preventScroll: true });
+  }
+
+  function handlePopupKey(event) {
+    if (!active || event.isComposing) return;
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault(); event.stopPropagation(); moveActive(event.key === 'ArrowDown' ? 1 : -1);
+    } else if (event.key === 'Enter') {
+      event.preventDefault(); event.stopPropagation();
+      if (active.optionIndex >= 0) chooseOption(active.optionIndex);
+    } else if (event.key === 'Escape') {
+      event.preventDefault(); event.stopPropagation(); closePopup(true);
+    } else if (event.key === 'Tab') {
+      event.stopPropagation(); tabAway(event);
+    }
+  }
+
+  function adapt(select) {
+    if (entries.has(select)) return entries.get(select);
+    if (select.multiple || select.size > 1) return null;
+    var button = doc.createElement('button');
+    button.type = 'button';
+    button.className = 'psc-button';
+    button.id = 'pivot-select-trigger-' + (++serial);
+    button.setAttribute('data-pivot-select-for', select.id || '');
+    button.setAttribute('aria-haspopup', 'listbox');
+    button.setAttribute('aria-expanded', 'false');
+    var text = doc.createElement('span');
+    text.className = 'psc-button-text';
+    var caret = doc.createElement('span');
+    caret.className = 'psc-caret';
+    caret.setAttribute('aria-hidden', 'true');
+    button.appendChild(text); button.appendChild(caret);
+    var entry = { select: select, button: button, text: text, label: '', labels: [], originalTabIndex: select.getAttribute('tabindex'), originalAriaHidden: select.getAttribute('aria-hidden') };
+    select.classList.add('psc-native');
+    select.setAttribute('aria-hidden', 'true');
+    select.tabIndex = -1;
+    select.insertAdjacentElement('afterend', button);
+    entries.set(select, entry);
+    button.addEventListener('click', function () {
+      if (active && active.entry === entry) closePopup(true);
+      else openPopup(entry, '', false);
+    });
+    button.addEventListener('keydown', function (event) {
+      if (event.isComposing || event.ctrlKey || event.metaKey || event.altKey) return;
+      if (['ArrowDown', 'ArrowUp', 'Enter', ' '].includes(event.key)) {
+        event.preventDefault(); openPopup(entry, '', event.key === 'ArrowUp');
+      } else if (event.key.length === 1) {
+        event.preventDefault(); openPopup(entry, event.key, false);
+      }
+    });
+    entry.onChange = function () {
+      syncEntry(entry);
+      if (active && active.entry === entry) renderOptions(true);
+      Promise.resolve().then(function () { syncEntry(entry); });
+    };
+    select.addEventListener('change', entry.onChange);
+    Array.from(select.labels || []).forEach(function (label) {
+      var handler = function (event) {
+        if (event.target.closest('button,input,select,textarea,a')) return;
+        event.preventDefault();
+        if (!button.disabled) button.focus();
+      };
+      label.addEventListener('click', handler);
+      entry.labels.push({ label: label, handler: handler });
+    });
+    syncEntry(entry);
+    return entry;
+  }
+
+  function removeEntry(entry) {
+    if (active && active.entry === entry) closePopup(false);
+    entry.select.removeEventListener('change', entry.onChange);
+    entry.labels.forEach(function (pair) { pair.label.removeEventListener('click', pair.handler); });
+    entry.button.remove();
+    entry.select.classList.remove('psc-native');
+    if (entry.originalTabIndex === null) entry.select.removeAttribute('tabindex');
+    else entry.select.setAttribute('tabindex', entry.originalTabIndex);
+    if (entry.originalAriaHidden === null) entry.select.removeAttribute('aria-hidden');
+    else entry.select.setAttribute('aria-hidden', entry.originalAriaHidden);
+    entries.delete(entry.select);
+  }
+
+  function refresh(root) {
+    root = root || doc;
+    entries.forEach(function (entry) {
+      if (!entry.select.isConnected || !entry.button.isConnected || entry.select.multiple || entry.select.size > 1) removeEntry(entry);
+    });
+    var selects = [];
+    if (root.tagName === 'SELECT') selects.push(root);
+    if (typeof root.querySelectorAll === 'function') selects = selects.concat(Array.from(root.querySelectorAll('select')));
+    selects.forEach(function (select) { var entry = adapt(select); if (entry) syncEntry(entry); });
+    if (active) {
+      if (!anchorVisible(active.entry.button) || (active.dialog && !active.dialog.open)) closePopup(false);
+      else renderOptions(true);
+    }
+  }
+
+  doc.addEventListener('pointerdown', function (event) {
+    if (active && !popup.contains(event.target) && !active.entry.button.contains(event.target)) closePopup(false);
+  }, true);
+  doc.addEventListener('focusin', function (event) {
+    if (active && !popup.contains(event.target) && !active.entry.button.contains(event.target)) closePopup(false);
+  });
+  doc.addEventListener('cancel', function (event) {
+    if (active && active.dialog === event.target) {
+      event.preventDefault(); event.stopPropagation(); closePopup(true);
+    }
+  }, true);
+  doc.addEventListener('close', function (event) {
+    if (active && active.dialog === event.target) closePopup(false);
+  }, true);
+  doc.addEventListener('scroll', function (event) {
+    if (active && !popup.contains(event.target)) positionPopup();
+  }, true);
+  global.addEventListener('resize', positionPopup);
+  if (global.visualViewport) {
+    global.visualViewport.addEventListener('resize', positionPopup);
+    global.visualViewport.addEventListener('scroll', positionPopup);
+  }
+
+  global.PivotSelect = { refresh: refresh, close: function () { closePopup(false); } };
+  if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', function () { refresh(); }, { once: true });
+  else refresh();
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+(function(){
+'use strict';
+const P=window.PivotCore,$=id=>document.getElementById(id),FILE_FIELD='@File names',ENTITY_FIELD='@Entities',HASH_FIELD='@File hashes',FILE_EVIDENCE=Symbol('fileEvidence');
+const roles=[['id','Case ID'],['title','Case trigger / title'],['rule','Contributing risk rule'],['entity','Risk object'],['entityType','Risk object type'],['created','Created'],['occurred','Occurred'],['owner','Owner'],['status','Status'],['urgency','Urgency'],['host','Host'],['user','User'],['filename','File names'],['filepath','File paths'],['hash','File hash'],['commandline','Command line'],['destIP','Destination IP']];
+const defaults={displayZone:'UTC',naiveZone:'UTC',dateOrder:'YMD',linkTemplate:'',showOwner:true,showUrgency:true,showBothTimes:false,ignoreCase:false,timeBasis:'occurred',preset:'files',maps:{}};
+const S={rows:[],fields:[],mapping:{},cases:[],filtered:[],profile:'',encoding:'',source:'',total:null,imported:null,build:null,preset:'entity',custom:[],result:null,groups:[],other:[],selection:'',selected:null,search:new Map(),issues:[],groupError:'',pending:null,record:null,loading:false,loadToken:0,prefs:null,fieldStats:new Map(),sharedStats:[],sharedAll:null,parseMetadata:null};
+let toastTimer,searchTimer;
+function refreshDropdowns(){window.PivotSelect.refresh();}
+function node(tag,text,cls){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;}
+function string(v){return v===null||v===undefined?'':Array.isArray(v)?v.map(string).join('\n'):typeof v==='object'?JSON.stringify(v):String(v);}
+function clean(v){return P.normalize(v,false);}
+function values(v){return (Array.isArray(v)?v.flat(Infinity):[v]).map(clean).filter(x=>x!=='');}
+function present(v){return values(v).length>0;}
+function scalar(v){return values(v)[0]||'';}
+function valueLabel(field){if(field===FILE_FIELD)return 'File';if(field===HASH_FIELD)return 'Hash';if(field===ENTITY_FIELD)return 'Entity';const role=roles.find(([r])=>S.mapping[r]===field);return role?role[1]:field.replace(/^CustomFields\./,'');}
+function showDialog(id){if(!$(id).open)$(id).showModal();refreshDropdowns();}
+function closeDialog(id){window.PivotSelect.close();if($(id).open)$(id).close();}
+function flash(text,error=false){$('toast').textContent=text;$('toast').classList.toggle('error',error);$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>{$('toast').hidden=true;},error?7000:3000);}
+function errorIn(id,text){$(id).textContent=text;}
+function setOptions(select,fields,selected,empty='None'){select.replaceChildren();const blank=node('option',empty);blank.value='';select.append(blank);for(const f of fields){const o=node('option',f);o.value=f;select.append(o);}select.value=fields.includes(selected)?selected:'';}
+function loadPrefs(){let saved={};try{saved=JSON.parse(localStorage.getItem('casePivot.preferences.v2')||'{}')||{};}catch{}const p={...defaults,maps:{}};for(const k of ['displayZone','naiveZone'])if(['UTC','local'].includes(saved[k]))p[k]=saved[k];if(['YMD','MDY','DMY'].includes(saved.dateOrder))p.dateOrder=saved.dateOrder;for(const k of ['showOwner','showUrgency','showBothTimes','ignoreCase'])if(typeof saved[k]==='boolean')p[k]=saved[k];if(typeof saved.linkTemplate==='string')p.linkTemplate=saved.linkTemplate;if(['occurred','created'].includes(saved.timeBasis))p.timeBasis=saved.timeBasis;if(typeof saved.preset==='string')p.preset=saved.preset;if(saved.maps&&typeof saved.maps==='object'&&!Array.isArray(saved.maps))for(const [profile,m]of Object.entries(saved.maps)){if(!['json-custom','json-flat','csv-flat','tsv-flat'].includes(profile)||!m||typeof m!=='object')continue;p.maps[profile]=Object.fromEntries(roles.filter(([r])=>typeof m[r]==='string').map(([r])=>[r,m[r]]));}return p;}
+function savePrefs(){try{localStorage.setItem('casePivot.preferences.v2',JSON.stringify(S.prefs));}catch{}}
+function syncPrefsControls(){for(const k of ['displayZone','naiveZone','dateOrder','linkTemplate','timeBasis'])$(k).value=S.prefs[k];for(const k of ['showOwner','showUrgency','showBothTimes','ignoreCase'])$(k).checked=S.prefs[k];refreshDropdowns();}
+function takePrefs(){for(const k of ['displayZone','naiveZone','dateOrder','linkTemplate','timeBasis'])S.prefs[k]=$(k).value;for(const k of ['showOwner','showUrgency','showBothTimes','ignoreCase'])S.prefs[k]=$(k).checked;S.prefs.preset=S.preset;savePrefs();}
+async function copy(text){const token=S.loadToken;try{if(!navigator.clipboard)throw Error();await navigator.clipboard.writeText(text);if(token!==S.loadToken)return;flash('Copied');}catch{if(token!==S.loadToken)return;const t=node('textarea');t.value=text;t.style.position='fixed';t.style.left='-10000px';document.body.append(t);t.select();let ok=false;try{ok=document.execCommand('copy');}catch{}t.remove();if(ok)flash('Copied');else{$('copyText').value=text;showDialog('copyDialog');$('copyText').focus();$('copyText').select();}}}
+function exportFile(name,content){const u=URL.createObjectURL(new Blob([content],{type:'text/csv;charset=utf-8'}));const a=node('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000);}
+function timeOptions(){return{timeZone:$('naiveZone').value,dateOrder:$('dateOrder').value};}
+function timeField(){return S.mapping[$('timeBasis').value]||'';}
+function parseTime(v){return P.parseTime(v,timeOptions());}
+function fmt(ms,full=false){if(ms===null||!Number.isFinite(ms))return '';const d=new Date(ms);if($('displayZone').value==='UTC')return d.toISOString().replace('T',' ').slice(full?0:5,19)+(full?' UTC':'');const pad=v=>String(v).padStart(2,'0');return(full?d.getFullYear()+'-':'')+pad(d.getMonth()+1)+'-'+pad(d.getDate())+' '+pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds())+(full?' local':'');}
+function timeDisplay(v,full=false){return fmt(parseTime(v),full)||string(v)||'';}
+function groupSpan(g){if(g.first===null)return '';return fmt(g.first)+(g.last!==g.first?' to '+fmt(g.last):'');}
+function prettyRule(v){return String(v).replace(/^(?:Threat|Access|Endpoint|Network|Identity)\s*-\s*/i,'').replace(/\s*-\s*Rule$/i,'').replace(/_/g,' ');}
+function displayGroupValue(field,v){return field===S.mapping.rule?prettyRule(v):String(v);}
+function profileFor(parsed,fields){return parsed.format+'-'+(fields.some(f=>f.startsWith('CustomFields.'))?'custom':'flat');}
+function chooseMapping(fields,rows,profile){const guess=P.suggestMapping(fields,rows),saved=S.prefs.maps[profile]||{};return Object.fromEntries(roles.map(([r])=>[r,typeof saved[r]==='string'&&(!saved[r]||fields.includes(saved[r]))?saved[r]:guess[r]||'']));}
+function fieldsWithData(rows=S.rows,fields=S.fields){return fields.filter(f=>rows.some(r=>present(r[f])));}
+function decodedValues(row,field){
+ if(!field)return [];
+ const parsed=P.parsedFieldFor?row[P.parsedFieldFor(field)]:null;
+ return values(Array.isArray(parsed)&&parsed.every(v=>v===null||typeof v!=='object')?parsed:row[field]);
+}
+function deriveRows(rows,mapping){return rows.map(raw=>{
+ const r=Object.assign(Object.create(null),raw),identities=new Set(),kinds={system:'Host',host:'Host',user:'User'};
+ const riskKind=scalar(r[mapping.entityType]);
+ for(const v of decodedValues(r,mapping.entity))identities.add((kinds[riskKind.toLowerCase()]||riskKind||'Entity')+': '+v);
+ for(const [role,kind] of [['host','Host'],['user','User']])for(const v of decodedValues(r,mapping[role]))identities.add(kind+': '+v);
+ r[ENTITY_FIELD]=Array.from(identities);
+ const evidence=window.PivotEvidence.extract(r,mapping,P);
+ r[FILE_FIELD]=evidence.names;r[HASH_FIELD]=decodedValues(r,mapping.hash);
+ Object.defineProperty(r,FILE_EVIDENCE,{value:evidence});
+ return r;
+});}
+function setLoading(loading){S.loading=loading;$('loadTextBtn').disabled=loading;$('loadTextBtn').textContent=loading?'Loading':'Load';}
+async function importInput(input,source='Pasted response',reservedToken=null){
+ const token=reservedToken===null?++S.loadToken:reservedToken;
+ if(token!==S.loadToken)return;
+ window.PivotSelect.close();
+ S.pending=null;errorIn('importError','');$('candidateWrap').hidden=true;setLoading(true);
+ try{
+  const decoded=await P.decodeInput(input);if(token!==S.loadToken)return;
+  const parsed=P.parseInput(decoded.text),idx=P.selectCandidate(parsed);
+  S.pending={parsed,decoded,source,token};
+  if(idx<0){
+   $('candidateSelect').replaceChildren();
+   parsed.candidates.forEach((c,i)=>{const o=node('option',c.label);o.value=String(i);$('candidateSelect').append(o);});
+   $('candidateWrap').hidden=false;errorIn('importError','Choose the case records.');return;
+  }
+  commitCandidate(idx);
+ }catch(e){if(token===S.loadToken)errorIn('importError',e.message);}
+ finally{if(token===S.loadToken)setLoading(false);}
+}
+function commitCandidate(index){
+ const pending=S.pending;if(!pending||pending.token!==S.loadToken)return;
+ try{
+  const candidate=pending.parsed.candidates[index];
+  if(!candidate)throw Error('Choose the case records.');
+  const flat=P.flattenRows(candidate.rows),profile=profileFor(pending.parsed,flat.fields);
+  const mapping=chooseMapping(flat.fields,flat.rows,profile);
+  if(!mapping.id&&flat.rows.length){S.pending={...pending,flat,profile,mapping,candidate,index};openSettings('mapping');errorIn('mappingError','Choose Case ID, then Apply fields.');return;}
+  commitRows(pending,candidate,flat,profile,mapping);
+ }catch(e){errorIn('importError',e.message);}
+}
+function commitRows(pending,candidate,flat,profile,mapping){
+ if(pending.token!==S.loadToken)return;
+ const rows=flat.rows,fields=flat.fields;
+ const built=rows.length?P.buildCases(deriveRows(rows,mapping),mapping):{cases:[],missingId:0,duplicateIds:0,conflictingDuplicates:0};
+ if(rows.length&&!built.cases.length)throw Error('No usable case IDs. Check Settings > Fields.');
+ $('search').value='';$('ownerFilter').value='';$('statusFilter').value='';S.selection='';
+ Object.assign(S,{parseMetadata:flat.metadata||null,rows,fields,mapping,profile,cases:built.cases,build:built,total:Number.isFinite(candidate.total)?candidate.total:null,encoding:pending.decoded.encoding,imported:new Date(),source:pending.source,pending:null,record:null});
+ savePrefs();$('pasteInput').value='';$('fileInput').value='';$('candidateWrap').hidden=true;$('candidateSelect').replaceChildren();errorIn('importError','');
+ $('recordDetails').replaceChildren();$('rawFields').replaceChildren();$('recordFileSourceRows').replaceChildren();$('recordFileSources').hidden=true;$('recordFileSources').open=false;$('rawFieldSearch').value='';$('copyText').value='';
+ for(const id of ['sharedFieldsDialog','settingsDialog','recordDialog','copyDialog'])closeDialog(id);
+ rebuildIndex();renderOwnerStatus();buildPresetControls();render();
+}
+function rebuildIndex(){S.search=new Map(S.cases.map(c=>[c.id,Object.entries(c.fields).filter(([k])=>!['rawJSON','rawData'].includes(k)).map(([,v])=>string(v)).join('\n').toLowerCase()]));rebuildFieldStats();}
+function renderOwnerStatus(){for(const [id,role,label] of [['ownerFilter','owner','All owners'],['statusFilter','status','All statuses']]){const s=$(id),before=s.value,f=S.mapping[role];s.replaceChildren();const first=node('option',label);first.value='';s.append(first);s.disabled=!f;if(f){for(const v of [...new Set(S.cases.map(c=>string(c.fields[f]).trim()))].sort()){const o=node('option',v||'(blank)');o.value=JSON.stringify(v);s.append(o);}}if([...s.options].some(o=>o.value===before))s.value=before;}}
+const presetDefs=[['trigger','Trigger',['title']],['rule','Risk rule',['rule']],['entity','Entity',[]],['files','Files',[]],['host','Host',['host']],['user','User',['user']],['hostUser','Host + user',['host','user']],['hash','Hash',['hash']],['destIP','Destination IP',['destIP']],['custom','Custom',[]]];
+function presetFields(key=S.preset){if(key==='files')return[FILE_FIELD];if(key==='hash')return[HASH_FIELD];if(key==='entity')return[ENTITY_FIELD];if(key==='custom')return S.custom;const def=presetDefs.find(p=>p[0]===key);return def?def[2].map(r=>S.mapping[r]).filter(Boolean):[];}
+function usablePreset(key){const fields=presetFields(key);return fields.length>0&&fields.every(f=>S.cases.some(c=>present(c.fields[f])));}
+function buildPresetControls(){
+ $('presetButtons').replaceChildren();$('otherPivot').replaceChildren();const base=node('option','More pivots');base.value='';$('otherPivot').append(base);
+ for(const [key,label] of presetDefs){if(['trigger','rule','entity','files'].includes(key)){if(!usablePreset(key))continue;const b=node('button',label);b.dataset.preset=key;b.addEventListener('click',()=>changePreset(key));$('presetButtons').append(b);}else if(key==='custom'||usablePreset(key)){const o=node('option',label);o.value=key;$('otherPivot').append(o);}}
+ if(!usablePreset(S.preset))S.preset=['entity','rule','trigger','files'].find(usablePreset)||'custom';highlightPreset();
+}
+function highlightPreset(){for(const b of $('presetButtons').children)b.classList.toggle('active',b.dataset.preset===S.preset);$('otherPivot').value=['trigger','rule','entity','files'].includes(S.preset)?'':S.preset;refreshDropdowns();}
+function changePreset(key){if(key==='custom'&&!S.custom.length){openSettings('custom');return;}S.preset=key;S.selection='';takePrefs();highlightPreset();render();}
+function filteredCases(){const query=$('search').value.trim().toLowerCase();return S.cases.filter(c=>{if(query&&!S.search.get(c.id).includes(query))return false;for(const [id,role]of [['ownerFilter','owner'],['statusFilter','status']]){const v=$(id).value;if(v&&string(c.fields[S.mapping[role]]).trim()!==JSON.parse(v))return false;}return true;});}
+function quality(){const q=[];if(S.total!==null&&S.total!==S.cases.length)q.push(S.cases.length+' case IDs loaded; the latest response reports '+S.total+' results.');if(S.total===null)q.push('The input does not provide a total result count.');if(S.build?.missingId)q.push(S.build.missingId+' imported rows lack a usable case ID.');if(S.build?.duplicateIds)q.push(S.build.duplicateIds+' duplicate ID rows collapsed. Last imported row wins.');if(S.build?.conflictingDuplicates)q.push(S.build.conflictingDuplicates+' repeated IDs had changed fields. Last row kept.');if(S.result?.invalidTimes)q.push(S.result.invalidTimes+' cases have missing or unsupported '+$('timeBasis').value+' timestamps.'+(Number($('windowMinutes').value)?' They are excluded from timed groups.':''));if(S.result?.truncated)q.push(S.result.truncated+' cases exceeded the multi-value combination limit.');if(S.groupError)q.push(S.groupError);return q;}
+function render(){
+ const loaded=!!S.imported;for(const id of ['workspace','controls','bottom','coverageBtn'])$(id).hidden=!loaded;if(!loaded)return;
+ S.filtered=filteredCases();const fields=presetFields();S.groupError='';
+ try{if(!fields.length){S.result={groups:[],unmatched:S.filtered,invalidTimes:0,truncated:0};}else S.result=P.groupCases(S.filtered,fields,{ignoreCase:$('ignoreCase').checked,timeField:timeField(),windowMinutes:Number($('windowMinutes').value),...timeOptions()});}catch(e){S.groupError=e.message;S.result={groups:[],unmatched:S.filtered,invalidTimes:0,truncated:0};}
+ S.groups=S.result.groups.filter(g=>g.count>1);if(S.preset==='files'){const sets=new Map();for(const g of S.groups){const key=JSON.stringify([...g.caseIds].sort());if(!sets.has(key))sets.set(key,{...g,key:'files:'+key,sharedFileNames:[g.values[0]]});else sets.get(key).sharedFileNames.push(g.values[0]);}S.groups=Array.from(sets.values());for(const g of S.groups){g.sharedFileNames.sort((a,b)=>Number(/\.exe$/i.test(b))-Number(/\.exe$/i.test(a))||b.length-a.length||a.localeCompare(b));g.values=[g.sharedFileNames[0]];}}
+ $('coverageBtn').textContent=S.cases.length+' loaded'+(S.total!==null?' | '+S.total+' reported':'');$('coverageBtn').classList.toggle('partial',S.total!==null&&S.total!==S.cases.length);$('coverageBtn').title=S.cases.length+' unique cases loaded from '+S.rows.length+' imported rows.'+(S.total!==null?' The copied response reports '+S.total+' total results.':' No total was supplied.');
+ const memberships=new Map();
+ for(const g of S.groups)for(const id of g.caseIds)memberships.set(id,(memberships.get(id)||0)+1);
+ S.other=S.filtered.filter(c=>!memberships.has(c.id));
+ const overlaps=[...memberships.values()].filter(n=>n>1).length;
+ const accounting=$('groupAccounting');accounting.replaceChildren();
+ accounting.append(node('span',memberships.size+' grouped | '+S.other.length+' other = '+S.filtered.length+' cases'));
+ if(overlaps)accounting.append(node('span',overlaps+' in multiple groups'));
+ S.issues=quality();$('allBtn').textContent='All '+S.filtered.length+' cases';
+ $('snapshotStatus').textContent='Loaded '+S.imported.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',hour12:false})+' | '+($('displayZone').value==='UTC'?'UTC':'Local')+' display';
+ const filtered=S.filtered.length!==S.cases.length;$('filterStatus').textContent=filtered?S.filtered.length+' / '+S.cases.length+' after filters':'';
+ $('groupsHeading').textContent=(presetDefs.find(p=>p[0]===S.preset)?.[1]||'Custom')+' | '+S.groups.length+' groups';
+ renderGroupList();if(S.selection==='all')selectGroup('all');else if(S.selection==='other'&&S.other.length)selectGroup('other');else if(S.groups.some(g=>g.key===S.selection))selectGroup(S.selection);else selectGroup(S.groups[0]?.key||'all');highlightPreset();
+}
+function groupCount(count){const out=node('div',undefined,'group-count');out.append(node('b',String(count)),node('small',count===1?'case':'cases'));return out;}
+function renderGroupList(){
+ const out=$('groupList');out.replaceChildren();const fields=presetFields();
+ for(const g of S.groups.slice(0,500)){
+  const b=node('button',undefined,'group-btn');b.dataset.key=g.key;b.append(groupCount(g.count));const text=node('div');
+  const names=g.sharedFileNames||fields.map((f,i)=>displayGroupValue(f,g.values[i]));
+  for(const name of names){const label=node('div',name,'group-name');label.title=name;text.append(label);}
+  const span=groupSpan(g);if(span)text.append(node('div',span,'group-sub'));
+  b.append(text);b.addEventListener('click',()=>selectGroup(g.key));out.append(b);
+ }
+ if(S.groupError)out.append(node('div','Grouping unavailable. See Settings > Import details.','empty-mini'));
+ else if(!S.groups.length&&!S.other.length)out.append(node('div','No cases in this view.','empty-mini'));
+ if(S.groups.length>500)out.append(node('div','500 groups shown. Narrow the search.','empty-mini'));
+ if(S.other.length){
+  const b=node('button',undefined,'group-btn group-other');b.dataset.key='other';b.append(groupCount(S.other.length));
+  const text=node('div');text.append(node('div','Other cases','group-name'),node('div','Not in a shared group','group-sub'));
+  b.append(text);b.addEventListener('click',()=>selectGroup('other'));out.append(b);
+ }
+}
+function detection(c){const rule=values(c.fields[S.mapping.rule]);return rule.length?{kind:'Risk rule',text:rule.join(' | ')}:{kind:'Trigger',text:scalar(c.fields[S.mapping.title])};}
+function selectedCases(){return S.selected?.cases||[];}
+function selectGroup(key){S.selection=key;let group=S.groups.find(g=>g.key===key);if(!group){const cases=key==='other'?S.other:S.filtered;group={key,values:[],caseIds:cases.map(c=>c.id),cases,count:cases.length,first:null,last:null,unknownTimes:0,pseudo:true};}S.selected=group;$('allBtn').classList.toggle('active',group.pseudo&&key!=='other');for(const b of $('groupList').querySelectorAll('button[data-key]'))b.classList.toggle('active',b.dataset.key===key);const fields=presetFields();$('selectionTitle').textContent=group.pseudo?(key==='other'?'Other cases':'All cases'):group.sharedFileNames?group.sharedFileNames.join(', '):fields.map((f,i)=>displayGroupValue(f,group.values[i])).join(' + ');$('selectionTitle').title=group.pseudo?'':(group.sharedFileNames||group.values).join(' | ');const entityCount=new Set(group.cases.flatMap(c=>values(c.fields[ENTITY_FIELD]))).size;$('selectionMeta').textContent=group.count+' cases'+(group.sharedFileNames?.length>1?' | '+group.sharedFileNames.length+' shared file names':'')+(entityCount?' | '+entityCount+' entity values':'')+(groupSpan(group)?' | '+$('timeBasis').value+' '+groupSpan(group):'');const sharedDetections=[...new Set(group.cases.map(c=>JSON.stringify(detection(c))))];if(sharedDetections.length===1&&!['rule','trigger'].includes(S.preset)){const common=JSON.parse(sharedDetections[0]);if(common.text)$('selectionMeta').textContent+=' | '+common.kind+': '+(common.kind==='Risk rule'?prettyRule(common.text):common.text);}$('copyIdsBtn').disabled=!group.count;$('groupAction').disabled=!group.count;$('caseRows').replaceChildren(renderCaseTable(group.cases,fields,group.pseudo));updateSharedSummary();}
+function caseURL(id){const template=$('linkTemplate').value.trim();if(!template.includes('{id}'))return null;try{const u=new URL(template.replaceAll('{id}',encodeURIComponent(id)));return['http:','https:'].includes(u.protocol)&&!u.username&&!u.password?u.href:null;}catch{return null;}}
+function caseEntity(c){const risk=scalar(c.fields[S.mapping.entity]);return risk?{name:risk,kind:scalar(c.fields[S.mapping.entityType])}:{name:values(c.fields[ENTITY_FIELD]).join(' | '),kind:''};}
+function renderCaseTable(cases,groupFields,pseudo){if(!cases.length)return node('div','No cases in this view.','empty-mini');const wrap=node('div'),table=node('table',undefined,'case-table'),head=node('thead'),header=node('tr'),body=node('tbody');const has=role=>S.mapping[role]&&cases.some(c=>present(c.fields[S.mapping[role]]));const columns=[{key:'id',label:'Case',cls:'case-id'}];if(cases.some(c=>caseEntity(c).name))columns.push({key:'entityDisplay',label:'Entity',cls:'entity-cell'});
+ const detections=new Set(cases.map(c=>{const d=detection(c);return d.kind+':'+d.text;}));if(detections.size>1||(pseudo&&cases.some(c=>detection(c).text)))columns.push({key:'detection',label:'Rule / trigger',cls:'rule-cell'});
+ const timeKeys=$('showBothTimes').checked?['occurred','created']:[$('timeBasis').value];for(const key of timeKeys)if(S.mapping[key])columns.push({key,label:(key==='created'?'Created':'Occurred')+' ('+($('displayZone').value==='UTC'?'UTC':'local')+')',cls:'time-cell'});
+ if($('showOwner').checked&&has('owner'))columns.push({key:'owner',label:'Owner',cls:'owner-cell'});if($('showUrgency').checked&&has('urgency'))columns.push({key:'urgency',label:'Urgency',cls:'urgency-cell'});
+ for(const col of columns)header.append(node('th',col.label));head.append(header);table.append(head,body);wrap.append(table);const tf=timeField();const ordered=[...cases].sort((a,b)=>(parseTime(b.fields[tf])??-Infinity)-(parseTime(a.fields[tf])??-Infinity)||a.id.localeCompare(b.id));let shown=0;
+ function add(){for(const c of ordered.slice(shown,shown+150)){const tr=node('tr');tr.title='Open case details';for(const col of columns){const td=node('td',undefined,col.cls);const v=c.fields[S.mapping[col.key]];if(col.key==='id'){const u=caseURL(c.id);if(u){const a=node('a',c.id);a.href=u;a.target='_blank';a.rel='noopener noreferrer';a.addEventListener('click',e=>e.stopPropagation());td.append(a);}else td.textContent=c.id;}else if(col.key==='entityDisplay'){const e=caseEntity(c);td.append(node('span',e.name));if(e.kind)td.append(node('span',e.kind,'entity-kind'));}else if(['occurred','created'].includes(col.key)){td.textContent=timeDisplay(v);td.title=string(v);}else if(col.key==='detection'){const d=detection(c);td.append(node('span',d.kind==='Risk rule'?prettyRule(d.text):d.text));td.append(node('span',d.kind,'entity-kind'));td.title=d.text;}else if(col.key==='urgency'){const s=string(v);td.append(node('span',s,'urgency'+(/^(1-|2-)|critical|high/i.test(s)?' high':'')));}else td.textContent=string(v);tr.append(td);}tr.addEventListener('click',()=>openRecord(c));body.append(tr);}shown=Math.min(shown+150,ordered.length);}
+ add();if(cases.length>150){const b=node('button','Show next 150','small');b.style.margin='12px';b.addEventListener('click',()=>{add();if(shown===ordered.length)b.remove();});wrap.append(b);}return wrap;
+}
+function groupSummary(){const g=S.selected;if(!g)return '';const lines=[];if(g.pseudo)lines.push($('selectionTitle').textContent);else if(g.sharedFileNames)lines.push('Shared file names: '+g.sharedFileNames.join(', '));else presetFields().forEach((f,i)=>lines.push(valueLabel(f)+': '+g.values[i]));lines.push('Cases ('+g.count+'): '+g.caseIds.join(', '));if(groupSpan(g))lines.push(($('timeBasis').value==='created'?'Created':'Occurred')+': '+groupSpan(g)+' ('+($('displayZone').value==='UTC'?'UTC':'local')+')');lines.push('Loaded: '+S.imported.toISOString());return lines.join('\n');}
+function exportSelected(){const selected=selectedCases(),m=S.mapping;const keys=['id','title','rule','entity','entityType','created','occurred','owner','urgency','filename','filepath'];const rows=[keys.map(k=>roles.find(([r])=>r===k)[1])];for(const c of selected)rows.push(keys.map(k=>k==='id'?c.id:string(c.fields[m[k]])));exportFile('case_pivot_selection.csv',P.escapeCSV(rows));}
+function addRecordPair(label,value,title=''){
+ if(!present(value))return;
+ const pair=node('div',undefined,'pair'),dd=node('dd',string(value));
+ if(title)dd.title=title;pair.append(node('dt',label),dd);$('recordDetails').append(pair);return dd;
+}
+function renderRawFields(){
+ const out=$('rawFields');out.replaceChildren();if(!S.record)return;
+ const terms=$('rawFieldSearch').value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+ for(const [f,v]of Object.entries(S.record.fields)){
+  if([FILE_FIELD,ENTITY_FIELD,HASH_FIELD].includes(f)||!present(v))continue;
+  const text=string(v);if(!terms.every(term=>(f+' '+text).toLowerCase().includes(term)))continue;
+  const tr=node('tr');tr.append(node('td',f),node('td',text));out.append(tr);
+ }
+}
+function renderFileSources(c){
+ const evidence=c.fields[FILE_EVIDENCE],out=$('recordFileSourceRows');out.replaceChildren();
+ const has=evidence&&(evidence.references.length||evidence.excluded.length);
+ $('recordFileSources').hidden=!has;$('recordFileSources').open=false;if(!has)return;
+ for(const item of evidence.reported){
+  const block=node('div',undefined,'file-source');block.append(node('strong',item.value),node('div',item.source+' | Reported name','shared-source'));out.append(block);
+ }
+ for(const item of evidence.references){
+  const block=node('div',undefined,'file-source');block.append(node('strong',item.value),node('div',item.source+' | '+item.section+' | Command reference','shared-source'));
+  const snippet=node('pre',item.excerpt,'source-excerpt');block.append(snippet);out.append(block);
+ }
+ for(const item of evidence.excluded){
+  const block=node('div',undefined,'file-source');block.append(node('strong',item.value),node('div',item.source+' | '+item.reason,'shared-source'));out.append(block);
+ }
+}
+function openRecord(c){
+ S.record=c;$('recordTitle').textContent='Case '+c.id;
+ const u=caseURL(c.id);$('recordOpenLink').hidden=!u;if(u)$('recordOpenLink').href=u;
+ $('recordDetails').replaceChildren();
+ const list=[['title','Case trigger'],['rule','Contributing risk rule'],['entity','Risk object'],['entityType','Entity type'],['host','Host'],['user','User'],['created','Created'],['occurred','Occurred'],['owner','Owner'],['urgency','Urgency']];
+ for(const [role,label]of list){
+  const field=S.mapping[role],v=c.fields[field];if(!field||!present(v))continue;
+  const isTime=['created','occurred'].includes(role),dd=addRecordPair(label,isTime?timeDisplay(v,true):v,isTime?string(v):'');
+  if(isTime&&dd)dd.classList.add('nowrap');
+ }
+ const evidence=c.fields[FILE_EVIDENCE];
+ if(evidence){
+  addRecordPair('File names',evidence.reported.map(item=>item.value));
+  addRecordPair('Referenced files',[...new Set(evidence.references.map(item=>item.value))]);
+ }
+ addRecordPair('File paths (reported)',c.fields[S.mapping.filepath]);
+ addRecordPair('Hash',c.fields[HASH_FIELD]);
+ addRecordPair('Command line',c.fields[S.mapping.commandline]);
+ renderFileSources(c);$('rawDetails').open=false;$('rawFieldSearch').value='';$('rawFields').replaceChildren();showDialog('recordDialog');
+}
+function settingsTab(name){window.PivotSelect.close();for(const k of ['display','mapping','custom','capture'])$('tab-'+k).hidden=k!==name;for(const b of $('settingsDialog').querySelectorAll('[data-tab]'))b.classList.toggle('active',b.dataset.tab===name);if(name==='mapping')mappingUI();if(name==='custom')customUI();if(name==='capture')importDetailsUI();refreshDropdowns();}
+function openSettings(tab='display'){settingsTab(tab);showDialog('settingsDialog');}
+function mappingUI(){const pending=S.pending?.flat?S.pending:null;const rows=pending?pending.flat.rows:S.rows,fields=pending?pending.flat.fields:S.fields,mapping=pending?pending.mapping:S.mapping;const visible=fieldsWithData(rows,fields);$('mappingFields').replaceChildren();errorIn('mappingError','');if(!fields.length){$('mappingFields').append(node('p','Load cases to map fields.','muted'));return;}for(const [role,title]of roles){const wrap=node('label',title),select=node('select');select.id='map_'+role;const candidates=visible.includes(mapping[role])?visible:[...visible,...(mapping[role]?[mapping[role]]:[])];setOptions(select,candidates,mapping[role],'Not mapped');decorateFieldOptions(select,pending?null:S.fieldStats);const coverage=node('span',undefined,'field-coverage');const update=()=>{const f=select.value;const stat=!pending&&S.fieldStats?.get(f);coverage.textContent=f?(stat?stat.populated+'/'+stat.total+' cases populated':rows.filter(r=>present(r[f])).length+'/'+rows.length+' rows populated'):'';};select.addEventListener('change',update);update();wrap.append(select,coverage);$('mappingFields').append(wrap);}}
+function applyMapping(){
+ try{
+  const mapping=Object.fromEntries(roles.map(([r])=>[r,$('map_'+r)?.value||'']));
+  if(!mapping.id)throw Error('Select the case ID field.');
+  if(S.pending?.flat){
+   const p=S.pending;if(p.token!==S.loadToken)return;
+   const diff=Object.fromEntries(roles.filter(([r])=>mapping[r]!==p.mapping[r]).map(([r])=>[r,mapping[r]]));
+   S.prefs.maps[p.profile]={...(S.prefs.maps[p.profile]||{}),...diff};
+   commitRows(p,p.candidate,p.flat,p.profile,mapping);return;
+  }
+  const built=P.buildCases(deriveRows(S.rows,mapping),mapping);
+  if(!built.cases.length&&S.rows.length)throw Error('No usable IDs in that field.');
+  const diff=Object.fromEntries(roles.filter(([r])=>mapping[r]!==S.mapping[r]).map(([r])=>[r,mapping[r]]));
+  S.mapping=mapping;S.cases=built.cases;S.build=built;
+  S.prefs.maps[S.profile]={...(S.prefs.maps[S.profile]||{}),...diff};savePrefs();
+  rebuildIndex();renderOwnerStatus();buildPresetControls();S.selection='';render();closeDialog('settingsDialog');
+ }catch(e){errorIn('mappingError',e.message);}
+}
+function customUI(){const fields=prioritizeFields([...fieldsWithData(),ENTITY_FIELD,FILE_FIELD,HASH_FIELD].filter(f=>S.cases.some(c=>present(c.fields[f]))));for(let i=1;i<=3;i++)setOptions($('custom'+i),fields,S.custom[i-1],i===1?'Choose a field':'None');for(let i=1;i<=3;i++)decorateFieldOptions($('custom'+i));updateCustomHints();}
+function importDetailsUI(){
+ const out=$('importDetails'),q=$('qualityDetails');out.replaceChildren();q.replaceChildren();
+ if(!S.imported){out.append(node('p','No cases loaded.'));return;}
+ const entries=[['Loaded cases',String(S.cases.length)],['Imported rows',String(S.rows.length)],['Response total',S.total===null?'Not supplied':String(S.total)],['Imported',S.imported.toISOString()],['Input',S.encoding],['Fields',String(S.fields.length)]];
+ if(S.parseMetadata){entries.push(['Embedded JSON values',String(S.parseMetadata.decodedValues||0)],['Label names',String(S.parseMetadata.labelNames||0)]);}
+ for(const [k,v]of entries){const row=node('div',undefined,'pair');row.append(node('dt',k),node('dd',v));out.append(row);}
+ for(const issue of S.issues)q.append(node('p',issue));
+}
+function clearCases(){
+ window.PivotSelect.close();
+ ++S.loadToken;clearTimeout(searchTimer);clearTimeout(toastTimer);
+ Object.assign(S,{parseMetadata:null,fieldStats:new Map(),sharedStats:[],sharedAll:null,rows:[],fields:[],mapping:{},cases:[],filtered:[],profile:'',encoding:'',source:'',total:null,imported:null,build:null,result:null,groups:[],other:[],selection:'',selected:null,search:new Map(),issues:[],groupError:'',pending:null,record:null,custom:[],preset:S.prefs.preset});
+ // Hide results first, then discard every data-bearing view and pending import.
+ for(const id of ['workspace','controls','bottom','coverageBtn','candidateWrap','toast'])$(id).hidden=true;
+ for(const id of ['recordFileSourceRows','sharedFieldRows','customHint1','customHint2','customHint3','groupList','groupAccounting','caseRows','recordDetails','rawFields','mappingFields','importDetails','qualityDetails','candidateSelect','presetButtons','otherPivot','custom1','custom2','custom3'])$(id).replaceChildren();
+ for(const id of ['pasteInput','search','copyText','fileInput','sharedFieldSearch','rawFieldSearch'])$(id).value='';
+ for(const id of ['sharedFieldStatus','coverageBtn','selectionTitle','selectionMeta','snapshotStatus','filterStatus','importError','mappingError','toast'])$(id).textContent='';
+ $('coverageBtn').title='';$('coverageBtn').classList.remove('partial');$('selectionTitle').title='';
+ $('allBtn').textContent='All cases';$('allBtn').classList.remove('active');$('groupsHeading').textContent='Groups';
+ $('recordTitle').textContent='Case';$('recordOpenLink').removeAttribute('href');$('recordOpenLink').hidden=true;$('rawDetails').open=false;$('recordFileSources').open=false;$('recordFileSources').hidden=true;
+ $('windowMinutes').value='0';$('groupAction').value='';$('copyIdsBtn').disabled=true;$('groupAction').disabled=true;
+ renderOwnerStatus();setLoading(false);$('sharedFieldsBtn').textContent='Shared fields';$('sharedFieldsBtn').disabled=true;$('sharedAllFields').checked=false;
+ for(const id of ['sharedFieldsDialog','recordDialog','settingsDialog','copyDialog','helpDialog'])closeDialog(id);
+ refreshDropdowns();$('pasteInput').focus();
+}
+function initCaptureBookmark(){let src='';try{src=JSON.parse($('captureSource').textContent);}catch{}const url='javascript:'+encodeURIComponent(src);$('captureBookmark').href=url;$('captureBookmark').addEventListener('click',e=>{e.preventDefault();flash('Drag this link to bookmarks, then use it in XSOAR.');});$('copyBookmarkBtn').addEventListener('click',()=>copy(url));}
+function discoveryFields(){return [...new Set([...S.fields,ENTITY_FIELD,FILE_FIELD,HASH_FIELD])].filter(f=>!['rawJSON','rawData'].includes(f));}
+function summarizeFields(cases,fields){return window.PivotFieldStats.summarize(cases,fields,{ignoreCase:$('ignoreCase').checked,normalize:P.normalize});}
+function rebuildFieldStats(){S.fieldStats=new Map(summarizeFields(S.cases,discoveryFields()).map(stat=>[stat.field,stat]));}
+function fieldName(field){if(field===FILE_FIELD)return 'File names';if(field===HASH_FIELD)return 'File hashes';if(field===ENTITY_FIELD)return 'Entity';const role=roles.find(([r])=>S.mapping[r]===field);return role?role[1]:field.replace(/^CustomFields\./,'');}
+function previewValues(stat){return stat.values.slice(0,2).map(v=>(v.value.replace(/\s+/g,' ').length>150?v.value.replace(/\s+/g,' ').slice(0,147)+'...':v.value.replace(/\s+/g,' '))).join(' | ');}
+function decorateFieldOptions(select,stats=S.fieldStats){for(const option of select.options){const stat=stats?.get(option.value);if(!stat){delete option.dataset.coverage;delete option.dataset.preview;continue;}option.dataset.coverage=stat.populated+'/'+stat.total+' cases';option.dataset.preview=previewValues(stat);}}
+function evidenceFields(){return [...new Set([FILE_FIELD,HASH_FIELD,...['host','user','entity','destIP','rule','title','filepath','commandline'].map(r=>S.mapping[r]).filter(Boolean)])];}
+function prioritizeFields(fields){const priority=evidenceFields(),rank=f=>{const i=priority.indexOf(f);return i<0?priority.length:i;};return [...fields].sort((a,b)=>rank(a)-rank(b)||a.localeCompare(b));}
+function updateCustomHints(){for(let i=1;i<=3;i++){const out=$('customHint'+i),stat=S.fieldStats?.get($('custom'+i).value);out.replaceChildren();if(!stat)continue;out.append(node('span',stat.populated+'/'+stat.total+' cases populated | '+stat.distinct+' distinct values'));const preview=previewValues(stat);if(preview){const example=node('span',preview,'field-value-preview');example.title=preview;out.append(example);}}}
+function updateSharedSummary(){
+ S.sharedStats=summarizeFields(selectedCases(),evidenceFields());S.sharedAll=null;
+ const count=S.sharedStats.filter(stat=>stat.values.some(value=>value.count>1)).length;
+ $('sharedFieldsBtn').textContent='Shared fields ('+count+')';$('sharedFieldsBtn').disabled=selectedCases().length<2;
+ if($('sharedFieldsDialog').open)renderSharedFields();
+}
+function openSharedFields(){if(selectedCases().length<2)return;$('sharedFieldSearch').value='';$('sharedAllFields').checked=false;renderSharedFields();showDialog('sharedFieldsDialog');$('sharedFieldSearch').focus();}
+function renderSharedFields(){
+ const cases=selectedCases(),all=$('sharedAllFields').checked;
+ if(all&&!S.sharedAll)S.sharedAll=summarizeFields(cases,discoveryFields());
+ const stats=all?S.sharedAll:S.sharedStats,terms=$('sharedFieldSearch').value.trim().toLowerCase().split(/\s+/).filter(Boolean),rows=[];
+ for(const stat of stats||[])for(const value of stat.values){if(value.count<2)continue;const text=(stat.field+' '+fieldName(stat.field)+' '+value.value).toLowerCase();if(terms.every(term=>text.includes(term)))rows.push({field:stat.field,...value});}
+ const priority=evidenceFields(),rank=field=>{const i=priority.indexOf(field);return i<0?priority.length:i;};
+ rows.sort((a,b)=>rank(a.field)-rank(b.field)||a.field.localeCompare(b.field)||b.count-a.count||a.value.localeCompare(b.value));
+ $('sharedFieldStatus').textContent=cases.length+' selected cases | '+new Set(rows.map(row=>row.field)).size+' fields with shared values';
+ const body=$('sharedFieldRows');body.replaceChildren();
+ if(!rows.length){const tr=node('tr'),td=node('td','No shared values match this view.','muted');td.colSpan=3;tr.append(td);body.append(tr);return;}
+ for(const row of rows){
+  const tr=node('tr'),fieldCell=node('td'),valueCell=node('td',row.value,'shared-value'),countCell=node('td',row.count+'/'+cases.length,'shared-count');
+  const button=node('button','Group by '+fieldName(row.field),'small quiet');button.dataset.pivotField=row.field;button.addEventListener('click',()=>useDiscoveredField(row.field));fieldCell.append(button);
+  const hasReferences=cases.some(c=>c.fields[FILE_EVIDENCE]?.references.length);
+  const source=row.field===FILE_FIELD?(S.mapping.filename||'File names')+(hasReferences?' + command references':''):row.field===HASH_FIELD?(S.mapping.hash||row.field):row.field;const path=node('div',source,'shared-source');path.title=source;fieldCell.append(path);tr.append(fieldCell,valueCell,countCell);body.append(tr);
+ }
+}
+function useDiscoveredField(field){
+ S.custom=[field];S.preset=field===FILE_FIELD?'files':field===ENTITY_FIELD?'entity':'custom';S.selection='';takePrefs();closeDialog('sharedFieldsDialog');buildPresetControls();render();
+}
+
+S.prefs=loadPrefs();S.preset=S.prefs.preset;syncPrefsControls();
+for(const b of document.querySelectorAll('[data-close]'))b.addEventListener('click',()=>closeDialog(b.dataset.close));for(const b of document.querySelectorAll('[data-tab]'))b.addEventListener('click',()=>settingsTab(b.dataset.tab));
+$('loadTextBtn').addEventListener('click',()=>importInput($('pasteInput').value));
+$('useCandidateBtn').addEventListener('click',()=>commitCandidate(Number($('candidateSelect').value)));
+$('openBtn').addEventListener('click',()=>{$('fileInput').value='';$('fileInput').click();});
+$('fileInput').addEventListener('change',async e=>{
+ const f=e.target.files[0];if(!f)return;window.PivotSelect.close();const token=++S.loadToken;S.pending=null;setLoading(true);errorIn('importError','');$('candidateWrap').hidden=true;
+ try{
+  if(f.size>50*1024*1024)throw Error('Use a file smaller than 50 MB.');
+  const bytes=new Uint8Array(await f.arrayBuffer());if(token!==S.loadToken)return;
+  await importInput(bytes,f.name,token);
+ }catch(err){if(token===S.loadToken)errorIn('importError',err.message);}
+ finally{if(token===S.loadToken)setLoading(false);}
+});
+$('settingsBtn').addEventListener('click',()=>openSettings());$('coverageBtn').addEventListener('click',()=>openSettings('capture'));$('helpBtn').addEventListener('click',()=>showDialog('helpDialog'));
+$('clearBtn').addEventListener('click',clearCases);
+$('resetSettingsBtn').addEventListener('click',()=>{S.prefs={...defaults,maps:{}};syncPrefsControls();rebuildFieldStats();savePrefs();S.preset=S.prefs.preset;if(S.imported)buildPresetControls();render();flash('Preferences reset');});
+$('applyMappingBtn').addEventListener('click',applyMapping);$('copySchemaBtn').addEventListener('click',()=>copy((S.pending?.flat?.fields||S.fields).join('\n')));
+$('otherPivot').addEventListener('change',()=>{const p=$('otherPivot').value;if(p==='custom')openSettings('custom');else if(p)changePreset(p);});$('applyCustomBtn').addEventListener('click',()=>{S.custom=[...new Set([1,2,3].map(i=>$('custom'+i).value).filter(Boolean))];if(!S.custom.length){flash('Choose a grouping field.',true);return;}S.preset='custom';S.selection='';takePrefs();render();closeDialog('settingsDialog');});
+$('allBtn').addEventListener('click',()=>selectGroup('all'));$('copyIdsBtn').addEventListener('click',()=>copy(selectedCases().map(c=>c.id).join(', ')));$('groupAction').addEventListener('change',()=>{const action=$('groupAction').value;$('groupAction').value='';if(action==='summary')copy(groupSummary());if(action==='csv')exportSelected();});$('recordCopyBtn').addEventListener('click',()=>{if(S.record)copy(S.record.id);});
+$('search').addEventListener('input',()=>{clearTimeout(searchTimer);searchTimer=setTimeout(render,120);});for(const k of ['displayZone','naiveZone','dateOrder','showOwner','showUrgency','showBothTimes','ignoreCase','timeBasis'])$(k).addEventListener('change',()=>{takePrefs();render();});$('windowMinutes').addEventListener('change',render);$('linkTemplate').addEventListener('change',()=>{const text=$('linkTemplate').value.trim();if(text&&!caseURL('123'))flash('Use an HTTP(S) case URL with {id} in place of its case ID.',true);takePrefs();render();});for(const k of ['ownerFilter','statusFilter'])$(k).addEventListener('change',render);
+$('rawDetails').addEventListener('toggle',()=>{if($('rawDetails').open)renderRawFields();});
+$('rawFieldSearch').addEventListener('input',renderRawFields);
+$('sharedFieldsBtn').addEventListener('click',openSharedFields);$('sharedFieldSearch').addEventListener('input',renderSharedFields);$('sharedAllFields').addEventListener('change',renderSharedFields);for(let i=1;i<=3;i++)$('custom'+i).addEventListener('change',updateCustomHints);$('ignoreCase').addEventListener('change',rebuildFieldStats);
+refreshDropdowns();
+window.addEventListener('DOMContentLoaded',initCaptureBookmark);window.addEventListener('error',e=>flash('This action failed: '+e.message,true));
+})();
+
+</script>
+<script type="application/json" id="captureSource">"/* SOC Case Pivot passive capture. Run as a bookmarklet in the case-search tab. */\n(() => {\n  'use strict';\n  const KEY = '__socCasePivotCaptureV1__';\n  const existing = window[KEY];\n  if (existing && typeof existing.show === 'function') { existing.show(); return; }\n  const MAX = 15 * 1024 * 1024;\n  const originalFetch = window.fetch;\n  const proto = window.XMLHttpRequest && window.XMLHttpRequest.prototype;\n  const originalSend = proto && proto.send;\n  let active = true, sequence = 0, latestSequence = -1, latestText = '';\n  const matchedPaths = new Set(), readers = new Set();\n  const document = window.document;\n  const host = document.createElement('div');\n  host.id = 'soc-case-pivot-capture';\n  host.style.cssText = 'position:fixed;right:18px;bottom:18px;z-index:2147483647;max-width:calc(100vw - 36px);';\n  const root = host.attachShadow ? host.attachShadow({ mode: 'open' }) : host;\n  const panel = document.createElement('div');\n  panel.style.cssText = 'box-sizing:border-box;width:290px;max-width:100%;padding:13px;background:#13212e;color:#edf4f8;border:1px solid #6d879c;border-radius:9px;box-shadow:0 5px 24px #0008;font:13px/1.4 system-ui,sans-serif;';\n  const title = document.createElement('strong'); title.textContent = 'SOC Case Pivot capture';\n  const status = document.createElement('div'); status.textContent = 'Waiting for case search';\n  status.style.cssText = 'margin-top:6px;font-size:15px;';\n  const detail = document.createElement('div');\n  detail.textContent = 'Use XSOAR normally. Full reload stops capture.';\n  detail.style.cssText = 'margin:4px 0 9px;color:#b8c9d6;font-size:11px;';\n  const buttons = document.createElement('div'); buttons.style.cssText = 'display:flex;gap:7px;';\n  const copy = document.createElement('button'); copy.textContent = 'Copy latest cases'; copy.disabled = true;\n  const stop = document.createElement('button'); stop.textContent = 'Stop';\n  for (const button of [copy, stop]) button.style.cssText = 'font:12px system-ui,sans-serif;padding:6px 9px;color:#fff;background:#234963;border:1px solid #738d9f;border-radius:4px;cursor:pointer;';\n  const fallback = document.createElement('textarea');\n  fallback.setAttribute('aria-label', 'Captured cases. Press Ctrl+C to copy.');\n  fallback.readOnly = true; fallback.hidden = true;\n  fallback.style.cssText = 'box-sizing:border-box;width:100%;height:85px;margin-top:8px;font:11px monospace;';\n  buttons.append(copy, stop); panel.append(title, status, detail, buttons, fallback); root.append(panel);\n  (document.body || document.documentElement).append(host);\n\n  function sameOriginPath(url) {\n    try { const parsed = new URL(url); return parsed.origin === window.location.origin ? parsed.pathname : null; }\n    catch (_) { return null; }\n  }\n  function note(message) { if (active) detail.textContent = message; }\n  function cancelReader(reader) { try { const p = reader.cancel(); if (p && p.catch) p.catch(() => {}); } catch (_) {} }\n  async function readLimited(stream) {\n    if (!stream || typeof stream.getReader !== 'function') return null;\n    const reader = stream.getReader(); readers.add(reader);\n    const decoder = new TextDecoder(); let size = 0, result = '';\n    try {\n      while (active) {\n        const chunk = await reader.read();\n        if (chunk.done) return result + decoder.decode();\n        size += chunk.value.byteLength;\n        if (size > MAX) { cancelReader(reader); note('Response exceeds 15 MB. Narrow the case search.'); return null; }\n        result += decoder.decode(chunk.value, { stream: true });\n      }\n      cancelReader(reader); return null;\n    } finally { readers.delete(reader); try { reader.releaseLock(); } catch (_) {} }\n  }\n  async function inflate(value) {\n    if (typeof value !== 'string' || value.length > MAX || !/^H4sI/.test(value.trim()) || typeof DecompressionStream !== 'function') return null;\n    const bytes = Uint8Array.from(atob(value.trim()), c => c.charCodeAt(0));\n    const text = await readLimited(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip')));\n    return text === null ? null : JSON.parse(text);\n  }\n  function isObject(value) { return value !== null && typeof value === 'object' && !Array.isArray(value); }\n  function tooLarge(text) { return text.length > MAX || new Blob([text]).size > MAX; }\n  function present(value) { return (typeof value === 'string' && value.trim() !== '') || (typeof value === 'number' && Number.isFinite(value)); }\n  function isCase(row) {\n    if (!isObject(row) || !present(row.id) || !(present(row.created) || present(row.occurred))) return false;\n    return (typeof row.name === 'string' && row.name.trim() !== '') || isObject(row.CustomFields) || isObject(row.customFields) || isObject(row.customfields);\n  }\n  async function captureText(text, order, path, format) {\n    if (!active || typeof text !== 'string' || tooLarge(text)) return;\n    let payload;\n    try {\n      const trimmed = text.trim();\n      payload = /^H4sI/.test(trimmed) ? await inflate(trimmed) : JSON.parse(trimmed);\n      if (typeof payload === 'string') payload = await inflate(payload);\n      if (!isObject(payload) || typeof payload.total !== 'number' || !Number.isFinite(payload.total) || payload.total \u003c 0) return;\n      const key = Object.prototype.hasOwnProperty.call(payload, 'data') ? 'data' : 'incidents';\n      let rows = payload[key];\n      if (typeof rows === 'string') rows = await inflate(rows);\n      if (!Array.isArray(rows) || rows.length > 50000 || !rows.every(isCase)) return;\n      const hasSearchMetadata = ['searchAfter', 'searchBefore', 'notUpdated'].some(k => Object.prototype.hasOwnProperty.call(payload, k));\n      if (rows.length === 0 && (payload.total !== 0 || (!matchedPaths.has(path) && !hasSearchMetadata))) return;\n      if (!active) return;\n      if (rows.length) matchedPaths.add(path);\n      if (order \u003c latestSequence) return;\n      const receivedAt = new Date();\n      const packed = JSON.stringify({ total: payload.total, data: rows, _casePivotCapture: { receivedAt: receivedAt.toISOString(), format } });\n      if (tooLarge(packed)) { note('Case snapshot exceeds 15 MB. Narrow the case search.'); return; }\n      latestSequence = order; latestText = packed;\n      status.textContent = rows.length + ' / ' + payload.total + ' cases';\n      detail.textContent = 'Captured ' + receivedAt.toLocaleTimeString() + '. Latest response only.';\n      copy.disabled = false; fallback.hidden = true; fallback.value = '';\n    } catch (_) { /* Non-case JSON, unsupported encoding, or malformed data is ignored. */ }\n  }\n  function observedFetch() {\n    const order = ++sequence;\n    const promise = originalFetch.apply(this, arguments);\n    if (active && promise && typeof promise.then === 'function') {\n      promise.then(response => {\n        if (!active || !response || !response.ok) return;\n        const path = sameOriginPath(response.url); if (path === null) return;\n        const type = response.headers && response.headers.get('content-type') || '';\n        if (type && !/json|text\\/plain/i.test(type)) return;\n        const length = Number(response.headers && response.headers.get('content-length'));\n        if (length > MAX) { note('Response exceeds 15 MB. Narrow the case search.'); return; }\n        let cloned; try { cloned = response.clone(); } catch (_) { return; }\n        return readLimited(cloned.body).then(text => captureText(text, order, path, 'fetch-json'));\n      }).catch(() => {});\n    }\n    return promise;\n  }\n  function observedSend() {\n    const xhr = this, order = ++sequence;\n    const listener = function () {\n      if (!active || xhr.status \u003c 200 || xhr.status >= 300) return;\n      const path = sameOriginPath(xhr.responseURL); if (path === null) return;\n      try {\n        let text;\n        if (xhr.responseType === 'json') text = JSON.stringify(xhr.response);\n        else if (!xhr.responseType || xhr.responseType === 'text') text = xhr.responseText;\n        else return;\n        if (typeof text === 'string' && tooLarge(text)) { note('Response exceeds 15 MB. Narrow the case search.'); return; }\n        void captureText(text, order, path, 'xhr-json');\n      } catch (_) {}\n    };\n    try { xhr.addEventListener('load', listener, { once: true }); } catch (_) {}\n    try { return originalSend.apply(this, arguments); }\n    catch (error) { try { xhr.removeEventListener('load', listener); } catch (_) {} throw error; }\n  }\n  const controller = {\n    show() { host.hidden = false; },\n    stop() {\n      if (!active) return; active = false;\n      try { if (window.fetch === observedFetch) window.fetch = originalFetch; } catch (_) {}\n      try { if (proto && proto.send === observedSend) proto.send = originalSend; } catch (_) {}\n      for (const reader of readers) cancelReader(reader);\n      latestText = ''; matchedPaths.clear(); fallback.value = '';\n      if (window[KEY] === controller) delete window[KEY];\n      host.remove();\n    }\n  };\n  copy.addEventListener('click', async () => {\n    if (!active || !latestText) return;\n    const text = latestText;\n    try {\n      if (!window.navigator.clipboard || typeof window.navigator.clipboard.writeText !== 'function') throw new Error('Clipboard unavailable');\n      await window.navigator.clipboard.writeText(text);\n      note('Copied. Paste into Case Pivot, then Load.');\n    } catch (_) {\n      if (!active) return;\n      fallback.value = text; fallback.hidden = false; fallback.focus(); fallback.select();\n      let copied = false; try { copied = document.execCommand('copy'); } catch (_) {}\n      if (copied) { fallback.hidden = true; fallback.value = ''; note('Copied. Paste into Case Pivot, then Load.'); }\n      else note('Clipboard blocked. Press Ctrl+C in the selected text.');\n    }\n  });\n  stop.addEventListener('click', controller.stop);\n  window[KEY] = controller;\n  let hooked = false;\n  try { if (typeof originalFetch === 'function') { window.fetch = observedFetch; hooked = window.fetch === observedFetch; } } catch (_) {}\n  try { if (proto && typeof originalSend === 'function') { proto.send = observedSend; hooked = hooked || proto.send === observedSend; } } catch (_) {}\n  if (!hooked) { status.textContent = 'Capture unavailable'; detail.textContent = 'This page does not allow passive response hooks.'; }\n})();\n"</script>
+</body></html>

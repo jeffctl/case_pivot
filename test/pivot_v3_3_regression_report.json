@@ -1,0 +1,54 @@
+{
+  "artifact": {
+    "bytes": 152344,
+    "sha256": "474d00278e49ad83746d2c633344c15f9a8505ff7627babccb8f07ceed103048"
+  },
+  "environment": "Node VM and minimal DOM/event shim; no browser rendering or permission claim",
+  "current": {
+    "rows": 14,
+    "unique_case_ids": 14,
+    "reported_total": 14,
+    "time": {
+      "valid_instants": 28,
+      "cases_with_distinct_times": 14
+    },
+    "flattened_fields": 662,
+    "files": {
+      "groups": 2,
+      "grouped": 4,
+      "other": 10
+    }
+  },
+  "checks": [
+    "current gzip/base64 capture preserves identities, totals, Created and Occurred",
+    "raw fields remain unchanged while embedded JSON and label-aware fields become searchable",
+    "Files replaces corrupt keys with literal XLL references and preserves exact source spans",
+    "JSON-encoded file hash arrays are available as exact individual values",
+    "case details separate reported/referenced files and preserve searchable raw evidence",
+    "decoded paths remain selectable and shared file values retain exact case counts",
+    "repeated Load, plain JSON and original byte-file input produce one identical snapshot",
+    "older JSON and CSV captures retain totals, explicit extensionless names and both times",
+    "Clear removes raw/derived evidence, provenance, search results and parse metadata"
+  ],
+  "status": "passed",
+  "old": {
+    "cases": 50,
+    "reported_total": 117,
+    "time": {
+      "valid_instants": 100,
+      "cases_with_distinct_times": 50
+    },
+    "missing_name_match": {
+      "cases": 2,
+      "shared_names": 2
+    }
+  },
+  "csv": {
+    "cases": 12,
+    "time": {
+      "valid_instants": 24,
+      "cases_with_distinct_times": 12
+    }
+  },
+  "completed_at": "2026-12-10T14:27:31.044Z"
+}
