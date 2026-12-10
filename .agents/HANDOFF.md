@@ -2,7 +2,7 @@
 
 ## Current state
 
-Open `dist/index.html` for the current app. `VERSION` tracks the release and is printed by the build.
+Open `dist/index.html` for the current app. `VERSION` tracks the release and is printed by the build. The [README](../README.md) covers analyst use and the tests available in a fresh checkout.
 
 SHA-256 is `20d2d68d40dd1a6d3175c9f44c511decb2d1a85f27104af7561a13ce92508bb0`. The build writes it to `dist/MANIFEST.sha256.json` under `index.html`.
 
