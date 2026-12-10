@@ -11,7 +11,11 @@ decoder = (root / 'js' / 'pivot_decode.js').read_text(encoding='utf-8')
 
 sources = {
     '/* __PIVOT_ENGINE__ */': decoder + '\n' + (root / 'js' / 'pivot_engine.js').read_text(encoding='utf-8'),
-    '/* __PIVOT_EVIDENCE__ */': (root / 'js' / 'pivot_evidence.js').read_text(encoding='utf-8'),
+    '/* __PIVOT_EVIDENCE__ */': (
+        (root / 'js' / 'pivot_evidence.js').read_text(encoding='utf-8')
+        + '\n'
+        + (root / 'js' / 'pivot_history.js').read_text(encoding='utf-8')
+    ),
     '/* __PIVOT_SELECT__ */': (
         (root / 'js' / 'pivot_field_stats.js').read_text(encoding='utf-8')
         + '\n'

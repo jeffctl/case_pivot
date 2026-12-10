@@ -34,7 +34,28 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
 @media(max-width:720px){.app{height:auto;min-height:100vh}.top{flex-wrap:wrap}.top .actions{flex-wrap:wrap}.workspace{grid-template-columns:1fr;grid-template-rows:240px minmax(370px,1fr)}.case-scroll{max-height:60vh}.controls input[type=search]{order:3;flex-basis:100%}.segments{flex-wrap:wrap;max-width:100%}.grid,.grid.three{grid-template-columns:1fr}.pair{grid-template-columns:95px minmax(0,1fr)}}
 .import-panel{margin-bottom:14px;flex-shrink:0}.import-line{display:flex;align-items:center;gap:12px}.import-line textarea{height:64px;min-height:64px;max-height:180px;flex:1}.import-line .actions{flex-wrap:nowrap}.import-panel .message{margin-bottom:0}.import-panel #candidateWrap{margin-top:10px}#allBtn.active{border-color:var(--accent);color:var(--accent)}@media(max-width:700px){.import-line{align-items:stretch;flex-direction:column}.import-line .actions{justify-content:flex-end}.top{margin-bottom:12px}}
 .group-count b{display:block}.group-count small{display:block;font-size:10px;line-height:1.4;font-weight:400}.group-accounting{padding:8px 14px;border-bottom:1px solid var(--line);font-size:11px;color:var(--muted);display:flex;gap:4px 12px;flex-wrap:wrap}.group-other{border-top:1px solid var(--line);border-radius:0;margin-top:5px}.group-name+.group-name{margin-top:3px}
-.field-value-preview{display:block;margin-top:3px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#sharedFieldsDialog{width:min(1100px,95vw)}.shared-tools{display:flex;gap:16px;align-items:center}.shared-tools input[type=search]{flex:1;min-width:0}.shared-tools .check{white-space:nowrap}.shared-status{font-size:11px!important;margin:10px 0!important}.shared-table-wrap{overflow:auto}.shared-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:12px}.shared-table th{text-align:left;color:var(--muted);font-weight:500;padding:8px 10px;border-bottom:1px solid var(--line)}.shared-table th:first-child{width:32%}.shared-table th:last-child{width:80px}.shared-table td{padding:9px 10px;vertical-align:top;border-bottom:1px solid var(--line)}.shared-table td.shared-value{white-space:pre-wrap;word-break:normal;overflow-wrap:normal;overflow-x:auto}.shared-table td.shared-count{white-space:nowrap;font-variant-numeric:tabular-nums}.shared-source{font-size:10px;color:var(--muted);margin-top:4px;overflow:auto;white-space:nowrap}.shared-table button{max-width:100%;white-space:normal;text-align:left}
+.field-value-preview{display:block;margin-top:3px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#sharedFieldsDialog{width:min(1100px,95vw)}
+.shared-tools{display:flex;gap:8px 16px;align-items:center;flex-wrap:wrap}
+.shared-tools input[type=search]{flex:1 1 16ch;min-width:0}
+.shared-tools .check{white-space:normal}
+.shared-status{font-size:11px!important;margin:10px 0!important}
+.shared-table{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;font-size:12px}
+.shared-table th,.shared-table td{padding:8px 10px;vertical-align:top;border-bottom:1px solid var(--line)}
+.shared-table th{text-align:left;color:var(--muted);font-weight:500;background:var(--panel);position:sticky;top:0;z-index:1}
+.shared-table th:first-child{width:32%}
+.shared-table th:last-child{width:calc(11ch + 20px);text-align:right}
+.shared-field-name,.shared-table td.shared-value,.shared-source{min-width:0;word-break:normal;overflow-wrap:anywhere}
+.shared-table td.shared-value{white-space:pre-wrap}
+.shared-table td.shared-count{white-space:nowrap;font-variant-numeric:tabular-nums;text-align:right}
+.shared-source{font-size:10px;color:var(--muted);margin-top:4px;white-space:pre-wrap}
+button.shared-field-action{margin-top:6px;max-width:100%;white-space:normal;text-align:left}
+.shared-page td{text-align:center;border:0}
+@media(max-width:500px){
+  .shared-table th,.shared-table td{padding:6px}
+  .shared-table th:last-child{width:calc(11ch + 12px)}
+  button.shared-field-action{padding-inline:4px}
+}
 .psc-native{display:none!important}
 button.psc-button{display:inline-flex;align-items:center;justify-content:space-between;gap:12px;min-width:0;max-width:100%;background:var(--input,#11111b);border:1px solid var(--line,#6c7086);border-radius:0;padding:8px 10px;font:inherit;font-weight:400;color:var(--text,#cdd6f4);text-align:left;vertical-align:middle;white-space:nowrap}
 button.psc-button:hover,button.psc-button[aria-expanded=true]{border-color:var(--accent,#89b4fa)}
@@ -65,13 +86,26 @@ label>button.psc-button{display:flex;width:100%;margin-top:4px}
 .psc-status{flex:0 0 auto;min-height:26px;padding:5px 10px;border-top:1px solid var(--line,#6c7086);font-size:10px;color:var(--muted,#a6adc8);white-space:nowrap}
 
 .file-source{padding:9px 0;border-bottom:1px solid var(--line);font-size:12px}.file-source strong{font-weight:550}.source-excerpt{margin:6px 0 0;padding:8px;background:var(--input,#11111b);white-space:pre-wrap;word-break:normal;overflow-wrap:normal;overflow-x:auto;font:11px/1.5 var(--font)}#rawFieldSearch{width:100%;margin:8px 0}
+.group-name,.selection h2{overflow-wrap:anywhere;overflow-x:visible}
+.selection p,.case-table td.rule-cell,.pair dt{overflow-wrap:anywhere}
+.pair dd:not(.nowrap),.source-excerpt{min-width:0;overflow-wrap:anywhere;overflow-x:visible}
+.raw-table{table-layout:fixed}
+.raw-table td,.raw-table td:last-child{white-space:pre-wrap;overflow-wrap:anywhere;overflow-x:visible}
+.raw-table td:first-child{width:32%}
+.import-line .actions{flex-wrap:wrap}
+.prior-results{min-width:0;overflow-wrap:anywhere}
+.prior-results h3{margin:0 0 6px}
+.prior-match{border-top:1px solid var(--line);padding:10px 0}
+.prior-match h4{display:flex;flex-wrap:wrap;gap:4px 12px;margin:0 0 4px}
+.prior-match details{margin-top:4px;min-width:0}
 </style>
 </head>
 <body>
 <div class="app">
 <header class="top"><div class="brand"><h1>Case Pivot</h1><button id="coverageBtn" class="count-badge" hidden aria-label="Show import coverage"></button></div><div class="actions"><button id="settingsBtn" class="icon" aria-label="Settings" title="Settings"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m9 3-.8 2.2-2.3 1L3.8 6l-1.5 3 1.6 1.7v2.6L2.3 15l1.5 3 2.1-.2 2.3 1L9 21h4l.8-2.2 2.3-1 2.1.2 1.5-3-1.6-1.7v-2.6L19.7 9l-1.5-3-2.1.2-2.3-1L13 3Z"/><circle cx="11" cy="12" r="3"/></svg></button><button id="helpBtn" class="icon" aria-label="Help" title="Help">?</button></div></header>
 <section class="import-panel" aria-label="Load cases">
-<div class="import-line"><label class="sr-only" for="pasteInput">Paste case response</label><textarea id="pasteInput" rows="2" placeholder="Paste response" spellcheck="false" autocomplete="off"></textarea><div class="actions"><button id="loadTextBtn" class="primary" type="button">Load</button><button id="openBtn" type="button">Open file</button><button id="clearBtn" type="button">Clear</button></div></div>
+<div class="import-line"><label class="sr-only" for="pasteInput">Paste case response</label><textarea id="pasteInput" rows="2" placeholder="Paste response" spellcheck="false" autocomplete="off"></textarea><div class="actions"><button id="loadTextBtn" class="primary" type="button">Load</button><button id="openBtn" type="button">Open file</button><button id="openHistoryBtn" type="button">Open history</button><button id="clearBtn" type="button">Clear</button></div></div>
+<p id="historyStatus" class="shared-status" role="status" hidden></p><div id="historyError" class="message error" role="alert"></div>
 <div id="importError" class="message error" role="alert"></div><div id="candidateWrap" class="line" hidden><label for="candidateSelect">Case records</label><select id="candidateSelect"></select><button id="useCandidateBtn" class="small primary">Load selected</button></div>
 </section>
 <div id="controls" class="controls" hidden><div id="presetButtons" class="segments"></div><label class="sr-only" for="otherPivot">More pivots</label><select id="otherPivot"><option value="">More pivots</option></select><label for="search" class="sr-only">Search cases</label><input id="search" type="search" placeholder="Search cases" autocomplete="off"><label class="inline-label">Time<select id="timeBasis"><option value="occurred">Occurred</option><option value="created">Created</option></select></label><label class="inline-label">Within<select id="windowMinutes"><option value="0">All</option><option value="5">5 min</option><option value="15">15 min</option><option value="30">30 min</option><option value="60">1 hour</option><option value="120">2 hours</option></select></label></div>
@@ -79,6 +113,7 @@ label>button.psc-button{display:flex;width:100%;margin-top:4px}
 <footer id="bottom" class="bottom" hidden><span id="snapshotStatus"></span><div class="line"><span id="filterStatus"></span></div></footer>
 </div>
 <input id="fileInput" type="file" accept=".json,.csv,.tsv,.txt,.gz,.gzip" hidden>
+<input id="historyInput" type="file" accept=".json,.csv,.tsv,.txt,.gz,.gzip" hidden>
 <dialog id="settingsDialog"><div class="dialog-top"><h2>Settings</h2><button class="icon" data-close="settingsDialog" aria-label="Close settings">x</button></div><div class="dialog-body"><div class="tabs"><button data-tab="display" class="active">Display</button><button data-tab="mapping">Fields</button><button data-tab="custom">Custom pivot</button><button data-tab="capture">Import details</button></div>
 <div id="tab-display"><div class="section"><div class="grid"><label>Display time zone<select id="displayZone"><option value="UTC">UTC</option><option value="local">Computer local time</option></select></label><label>Times without an offset<select id="naiveZone"><option value="UTC">Treat as UTC</option><option value="local">Treat as computer local time</option></select></label><label>Numeric date order<select id="dateOrder"><option value="YMD">Year / Month / Day</option><option value="MDY">Month / Day / Year</option><option value="DMY">Day / Month / Year</option></select></label><label>Case URL template<input id="linkTemplate" type="text" placeholder="Replace a case ID with {id}" autocomplete="off" spellcheck="false"></label></div></div><div class="section"><h3>Table</h3><div class="grid"><label class="check"><input id="showOwner" type="checkbox" checked> Owner</label><label class="check"><input id="showUrgency" type="checkbox" checked> Urgency</label><label class="check"><input id="showBothTimes" type="checkbox"> Both Created and Occurred</label><label class="check"><input id="ignoreCase" type="checkbox"> Ignore case when grouping</label></div></div><div class="section"><div class="grid"><label>Owner filter<select id="ownerFilter"><option value="">All owners</option></select></label><label>Status filter<select id="statusFilter"><option value="">All statuses</option></select></label></div></div><div class="section"><button id="resetSettingsBtn" class="small">Reset preferences</button></div></div>
 <div id="tab-mapping" hidden><div id="mappingFields" class="grid"></div><div class="spacer"></div><div class="line"><button id="applyMappingBtn" class="primary">Apply fields</button><button id="copySchemaBtn" class="small">Copy field names</button></div><div id="mappingError" class="message error"></div></div>
@@ -87,12 +122,13 @@ label>button.psc-button{display:flex;width:100%;margin-top:4px}
 </div></dialog>
 <dialog id="helpDialog"><div class="dialog-top"><h2>Help</h2><button class="icon" data-close="helpDialog" aria-label="Close help">x</button></div><div class="dialog-body">
 <div class="section"><p>Paste response, then <strong>Load</strong>. Each load replaces the list.</p><p><strong>Created:</strong> case generated. <strong>Occurred:</strong> event happened.</p></div>
+<div class="section"><p>Use <strong>Open history</strong> to load a separate closed-case export. Open a case to see earlier matches and their sources. The Time setting determines which timestamps are compared. With only one export, prior matches come from the current snapshot.</p></div>
 <div class="section"><p><strong>Commands:</strong> Find cases with the same command text or a shared launcher, leading options, and last literal filename. Check the original command and source in case details before treating cases as related.</p></div>
 <div class="section"><p><strong>Files:</strong> exact reported names plus literal command references recovered when the reported names are incomplete. A reference does not establish execution. File sources keeps the original values and extraction context.</p><p><strong>Embedded JSON:</strong> complete objects and arrays are decoded into @JSON fields. @Label fields retain label names. Malformed text is preserved.</p></div>
 <div class="section"><h3>Capture shortcut</h3><p>Drag <a id="captureBookmark" class="button" href="#">Capture XSOAR cases</a> to your bookmarks bar. <button id="copyBookmarkBtn" class="small">Copy bookmark address</button></p><ol><li>Click the bookmark in XSOAR just before running your queue search.</li><li>Run the search, check the captured case count, then click <strong>Copy latest cases</strong>.</li><li>Paste here, then <strong>Load</strong>.</li></ol><p>Capture follows the first endpoint that returns a case search. To switch endpoints, click <strong>Stop</strong> and start the bookmark again.</p></div>
 </div></dialog>
-<dialog id="sharedFieldsDialog"><div class="dialog-top"><h2>Shared fields</h2><button class="icon" data-close="sharedFieldsDialog" aria-label="Close shared fields">x</button></div><div class="dialog-body"><div class="shared-tools"><label class="sr-only" for="sharedFieldSearch">Find a field or value</label><input id="sharedFieldSearch" type="search" placeholder="Find a field or value" autocomplete="off"><label class="check"><input id="sharedAllFields" type="checkbox"> All fields</label></div><p id="sharedFieldStatus" class="shared-status"></p><div class="shared-table-wrap"><table class="shared-table"><thead><tr><th>Field</th><th>Shared value</th><th>Cases</th></tr></thead><tbody id="sharedFieldRows"></tbody></table></div></div></dialog>
-<dialog id="recordDialog"><div class="dialog-top"><h2 id="recordTitle">Case</h2><button class="icon" data-close="recordDialog" aria-label="Close case details">x</button></div><div class="dialog-body"><div class="record-tools"><button id="recordCopyBtn" class="small">Copy ID</button><a id="recordOpenLink" class="button" target="_blank" rel="noopener noreferrer" hidden>Open case</a></div><dl id="recordDetails" class="detail-fields"></dl><details id="recordFileSources" hidden><summary>File sources</summary><div id="recordFileSourceRows"></div></details><details id="rawDetails"><summary>All populated fields</summary><label class="sr-only" for="rawFieldSearch">Find a field or value</label><input id="rawFieldSearch" type="search" placeholder="Find a field or value" autocomplete="off"><div class="record-raw"><table id="rawFields" class="raw-table"></table></div></details></div></dialog>
+<dialog id="sharedFieldsDialog"><div class="dialog-top"><h2>Shared fields</h2><button class="icon" data-close="sharedFieldsDialog" aria-label="Close shared fields">x</button></div><div class="dialog-body"><div class="shared-tools"><label class="sr-only" for="sharedFieldSearch">Find a field or value</label><input id="sharedFieldSearch" type="search" placeholder="Find a field or value" autocomplete="off"><label class="check"><input id="sharedEvidenceOnly" type="checkbox"> Mapped evidence only</label></div><p id="sharedFieldStatus" class="shared-status"></p><div class="shared-table-wrap"><table class="shared-table"><thead><tr><th>Field</th><th>Shared value</th><th>Cases</th></tr></thead><tbody id="sharedFieldRows"></tbody></table></div></div></dialog>
+<dialog id="recordDialog"><div class="dialog-top"><h2 id="recordTitle">Case</h2><button class="icon" data-close="recordDialog" aria-label="Close case details">x</button></div><div class="dialog-body"><div class="record-tools"><button id="recordCopyBtn" class="small">Copy ID</button><a id="recordOpenLink" class="button" target="_blank" rel="noopener noreferrer" hidden>Open case</a></div><section id="priorCases" class="section prior-results" hidden aria-labelledby="priorHeading"><h3 id="priorHeading">Prior cases</h3><p id="priorStatus" class="shared-status"></p><div id="priorRows"></div></section><dl id="recordDetails" class="detail-fields"></dl><details id="recordFileSources" hidden><summary>File sources</summary><div id="recordFileSourceRows"></div></details><details id="rawDetails"><summary>All populated fields</summary><label class="sr-only" for="rawFieldSearch">Find a field or value</label><input id="rawFieldSearch" type="search" placeholder="Find a field or value" autocomplete="off"><div class="record-raw"><table id="rawFields" class="raw-table"></table></div></details></div></dialog>
 <dialog id="copyDialog"><div class="dialog-top"><h2>Copy text</h2><button class="icon" data-close="copyDialog" aria-label="Close copy">x</button></div><div class="dialog-body"><textarea id="copyText" readonly spellcheck="false"></textarea></div></dialog>
 <div id="toast" class="toast" role="status" hidden></div>
 <script>
@@ -567,13 +603,13 @@ label>button.psc-button{display:flex;width:100%;margin-top:4px}
       id: ['id', 'incidentid', 'caseid'],
       created: ['created', 'createdtime', 'creationtime', 'datecreated'],
       occurred: ['occurred', 'occurredtime', 'eventtime', 'timestamp'],
-      rule: ['splunkoriginalsource', 'detectionrulename', 'detectionrule', 'correlationsearchname', 'searchname', 'signature', 'rule', 'rulename'],
+      rule: ['splunkoriginalsource', 'contributingriskrule', 'detectionrulename', 'detectionrule', 'correlationsearchname', 'searchname', 'signature', 'rule', 'rulename'],
       entity: ['riskobject', 'entity', 'entityname', 'affectedentity'],
       entityType: ['riskobjecttype', 'entitytype'],
       owner: ['owner', 'assignedto', 'assignee', 'caseowner'],
       status: ['status', 'casestatus', 'incidentstatus'],
       urgency: ['urgency', 'notableurgency', 'priorityrating', 'priority', 'severity'],
-      title: ['name', 'incidentname', 'casename', 'title'],
+      title: ['name', 'incidentname', 'casename', 'title', 'casetrigger', 'casetriggertitle'],
       host: ['targethostname', 'sourcehostname', 'hostname', 'host', 'endpointname', 'computername', 'devicename', 'desthostname', 'destinationhostname', 'hosts'],
       user: ['targetuser', 'targetusername', 'sourceuser', 'sourceusername', 'username', 'user', 'accountname', 'userid', 'email', 'useremail'],
       destIP: ['destinationip', 'destip', 'dstip', 'remoteip', 'targetip', 'targetipaddress'],
@@ -1168,6 +1204,84 @@ label>button.psc-button{display:flex;width:100%;margin-top:4px}
   return { extract: extract, commandMatches: commandMatches };
 });
 
+(function (root, factory) {
+  'use strict';
+  if (typeof module === 'object' && module.exports) module.exports = factory(require('./pivot_engine.js'));
+  else root.PivotHistory = factory(root.PivotCore);
+})(typeof globalThis !== 'undefined' ? globalThis : this, function (core) {
+  'use strict';
+
+  const weights = { hash: 256, command: 128, pattern: 64, file: 32, host: 16, user: 8, ip: 4, rule: 2, title: 1 };
+  const genericDetections = new Set([
+    'alert', 'case', 'detection', 'incident', 'rule', 'trigger',
+    'critical', 'high', 'medium', 'low', 'informational', 'info', 'warning',
+    'new', 'open', 'pending', 'in progress', 'closed', 'resolved',
+    'risk threshold', 'risk threshold exceeded', 'risk threshold reached', 'risk threshold triggered',
+  ]);
+
+  function genericDetection(kind, value) {
+    if (kind !== 'rule' && kind !== 'title') return false;
+    const words = value.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+    return !words || genericDetections.has(words) || kind === 'title' && /\brisk (?:score )?thresholds?\b/.test(words);
+  }
+
+  function indexSignals(signals, ignoreCase) {
+    const index = new Map();
+    for (const signal of signals || []) {
+      if (!signal || !Object.hasOwn(weights, signal.kind) || typeof signal.value === 'boolean') continue;
+      const value = core.normalize(signal.value, ignoreCase);
+      if (!value || genericDetection(signal.kind, value)) continue;
+      const key = signal.kind + ':' + value;
+      if (!index.has(key)) index.set(key, signal);
+    }
+    return index;
+  }
+
+  function compareText(a, b) {
+    return a < b ? -1 : a > b ? 1 : 0;
+  }
+
+  function compare(anchor, history, { ignoreCase = false } = {}) {
+    const result = { matches: [], compared: 0, later: 0, unknownTime: 0, withoutEvidence: 0 };
+    const anchorId = core.normalize(anchor?.id);
+    if (!anchorId) return result;
+
+    const current = indexSignals(anchor.signals, ignoreCase);
+    const candidates = new Map();
+    for (const candidate of history || []) {
+      const id = core.normalize(candidate?.id);
+      if (id && id !== anchorId) candidates.set(id, candidate);
+    }
+
+    for (const candidate of candidates.values()) {
+      if (!Number.isFinite(anchor.time) || !Number.isFinite(candidate.time)) { result.unknownTime++; continue; }
+      if (candidate.time >= anchor.time) { result.later++; continue; }
+      result.compared++;
+
+      const evidence = [];
+      if (current.size) {
+        for (const [key, prior] of indexSignals(candidate.signals, ignoreCase)) {
+          const shared = current.get(key);
+          if (shared) evidence.push({ kind: shared.kind, value: shared.value, source: shared.source, priorSource: prior.source });
+        }
+      }
+      if (!evidence.length) { result.withoutEvidence++; continue; }
+
+      evidence.sort((a, b) => weights[b.kind] - weights[a.kind] || compareText(String(a.value), String(b.value)));
+      // Count each evidence kind once and keep rule/title-only matches below specific evidence.
+      const kinds = new Set(evidence.map(signal => signal.kind));
+      const score = [...kinds].reduce((sum, kind) => sum + weights[kind], 0);
+      result.matches.push({ case: candidate, evidence, score });
+    }
+
+    result.matches.sort((a, b) => b.score - a.score || b.evidence.length - a.evidence.length ||
+      b.case.time - a.case.time || compareText(core.normalize(a.case.id), core.normalize(b.case.id)));
+    return result;
+  }
+
+  return { compare };
+});
+
 </script>
 <script>
 (function (root, factory) {
@@ -1716,7 +1830,8 @@ const COMMAND_FIELD='@Command patterns',COMMAND_EVIDENCE=Symbol('commandEvidence
 const roles=[['id','Case ID'],['title','Case trigger / title'],['rule','Contributing risk rule'],['entity','Risk object'],['entityType','Risk object type'],['created','Created'],['occurred','Occurred'],['owner','Owner'],['status','Status'],['urgency','Urgency'],['host','Host'],['user','User'],['filename','File names'],['filepath','File paths'],['hash','File hash'],['commandline','Command line'],['destIP','Destination IP']];
 const defaults={displayZone:'UTC',naiveZone:'UTC',dateOrder:'YMD',linkTemplate:'',showOwner:true,showUrgency:true,showBothTimes:false,ignoreCase:false,timeBasis:'occurred',preset:'files',maps:{}};
 const S={rows:[],fields:[],mapping:{},cases:[],filtered:[],profile:'',encoding:'',source:'',total:null,imported:null,build:null,preset:'entity',custom:[],result:null,groups:[],other:[],selection:'',selected:null,search:new Map(),issues:[],groupError:'',pending:null,record:null,loading:false,loadToken:0,prefs:null,fieldStats:new Map(),sharedStats:[],sharedAll:null,parseMetadata:null};
-let toastTimer,searchTimer,importController;
+let toastTimer,searchTimer,importController,historyController;
+let history=null;
 function refreshDropdowns(){window.PivotSelect.refresh();}
 function node(tag,text,cls){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;}
 function string(v){return v===null||v===undefined?'':Array.isArray(v)?v.map(string).join('\n'):typeof v==='object'?JSON.stringify(v):String(v);}
@@ -1811,6 +1926,7 @@ function commitRows(pending,candidate,flat,profile,mapping){
  savePrefs();$('pasteInput').value='';$('fileInput').value='';$('candidateWrap').hidden=true;$('candidateSelect').replaceChildren();errorIn('importError','');
  $('recordDetails').replaceChildren();$('rawFields').replaceChildren();$('recordFileSourceRows').replaceChildren();$('recordFileSources').hidden=true;$('recordFileSources').open=false;$('rawFieldSearch').value='';$('copyText').value='';
  for(const id of ['sharedFieldsDialog','settingsDialog','recordDialog','copyDialog'])closeDialog(id);
+ renderPriorCases();
  rebuildIndex();renderOwnerStatus();buildPresetControls();render();
 }
 function rebuildIndex(){S.search=new Map(S.cases.map(c=>[c.id,Object.entries(c.fields).filter(([k])=>!['rawJSON','rawData',COMMAND_FIELD].includes(k)).map(([,v])=>string(v)).join('\n').toLowerCase()]));rebuildFieldStats();}
@@ -1980,6 +2096,102 @@ function renderCommandSources(commands){
  }
  $('recordDetails').append(pair);
 }
+const historyEvidenceLabels={hash:'File hash',command:'Exact command',pattern:'Command pattern',file:'Filename',host:'Host',user:'Account',ip:'Destination IP',rule:'Contributing risk rule',title:'Case title'};
+function historyCase(c,mapping,basis){
+ const signals=[];
+ const add=(kind,value,source)=>signals.push({kind,value,source});
+ for(const [role,kind]of [['host','host'],['user','user'],['destIP','ip'],['rule','rule'],['title','title'],['hash','hash']]){
+  const field=mapping[role];
+  const found=decodedValues(c.fields,field);
+  for(const value of role==='rule'?P.splitEvidenceList(found):found)add(kind,value,field);
+ }
+ const entityType=scalar(c.fields[mapping.entityType]).toLowerCase();
+ const entityKind={host:'host',system:'host',user:'user'}[entityType];
+ if(entityKind)for(const value of decodedValues(c.fields,mapping.entity))add(entityKind,value,mapping.entity);
+ const files=c.fields[FILE_EVIDENCE];
+ for(const item of files.reported)add('file',item.value,item.source);
+ for(const item of files.references)add('file',item.value,item.source+' (command reference)');
+ for(const item of c.fields[COMMAND_EVIDENCE]){
+  const source=item.source+' | '+item.section;
+  add('command',item.text,source);
+  if(item.kind==='anchors')add('pattern',item.value,source);
+ }
+ return {id:c.id,time:parseTime(c.fields[mapping[basis]]),title:scalar(c.fields[mapping.title]),status:scalar(c.fields[mapping.status]),signals};
+}
+function renderPriorCases(){
+ const panel=$('priorCases'),rows=$('priorRows'),status=$('priorStatus');
+ rows.replaceChildren();status.textContent='';panel.hidden=!S.record;
+ if(!S.record)return;
+ const basis=$('timeBasis').value,snapshot=history||S;
+ const current=historyCase(S.record,S.mapping,basis);
+ const candidates=snapshot.cases.map(c=>historyCase(c,snapshot.mapping,basis));
+ const result=window.PivotHistory.compare(current,candidates,{ignoreCase:$('ignoreCase').checked});
+ const label=basis==='created'?'Created':'Occurred';
+ const count=result.matches.length;
+ status.textContent=count+(count===1?' match':' matches')+' | '+result.compared+' earlier cases checked by '+label+' in '+(history?'loaded history':'the current snapshot');
+ if(snapshot.total>snapshot.cases.length)status.textContent+=' | '+snapshot.cases.length+' loaded of '+snapshot.total+' reported';
+ if(result.unknownTime)status.textContent+=' | '+result.unknownTime+' dates unavailable';
+ if(result.later)status.textContent+=' | '+result.later+' at or after this case';
+ if(!result.matches.length){
+  rows.append(node('p',current.time===null?'This case has no usable '+label+' timestamp.':result.compared?'No earlier cases share the available evidence.':'No earlier cases are available in this input.','muted'));
+  return;
+ }
+ let shown=0;
+ const more=node('button','Show next 10','small');
+ function appendMatches(){
+  more.remove();
+  for(const match of result.matches.slice(shown,shown+10)){
+   const prior=match.case,card=node('article',undefined,'prior-match'),heading=node('h4'),url=caseURL(prior.id);
+   if(url){const link=node('a','Case '+prior.id,'nowrap');link.href=url;link.target='_blank';link.rel='noopener noreferrer';heading.append(link);}
+   else heading.append(node('span','Case '+prior.id,'nowrap'));
+   heading.append(node('span',fmt(prior.time,true),'nowrap muted'));
+   card.append(heading);
+   if(prior.status||prior.title)card.append(node('div',[prior.status,prior.title].filter(Boolean).join(' | '),'shared-source'));
+   for(const ev of match.evidence){
+    const details=node('details'),value=string(ev.value),preview=value.length>150?value.slice(0,147)+'...':value;
+    const reference=ev.kind==='file'&&[ev.source,ev.priorSource].some(source=>source.endsWith(' (command reference)'));
+    const evidenceLabel=reference?'Filename (includes a command reference)':historyEvidenceLabels[ev.kind];
+    details.append(node('summary',evidenceLabel+': '+preview),node('div','This case: '+ev.source+' | Prior case: '+ev.priorSource,'shared-source'));
+    if(value!==preview)details.append(node('pre',value,'source-excerpt'));
+    card.append(details);
+   }
+   rows.append(card);
+  }
+  shown+=10;
+  if(shown<result.matches.length)rows.append(more);
+ }
+ more.addEventListener('click',appendMatches);appendMatches();
+}
+function showHistoryStatus(){
+ const status=$('historyStatus');
+ status.hidden=!history&&!historyController;
+ status.textContent=historyController?'Loading history':history?history.cases.length+' history cases loaded'+(history.total!==null?' | '+history.total+' reported':''):'';
+}
+async function loadHistory(file){
+ historyController?.abort();
+ const controller=new AbortController();
+ historyController=controller;
+ const options={signal:controller.signal};
+ errorIn('historyError','');showHistoryStatus();
+ try{
+  if(file.size>50*1024*1024)throw Error('Use a history file smaller than 50 MB.');
+  const bytes=new Uint8Array(await file.arrayBuffer());
+  if(controller.signal.aborted)return;
+  const decoded=await P.decodeInput(bytes,options);
+  const parsed=await P.parseDecodedInput(decoded,options);
+  if(controller.signal.aborted)return;
+  const candidate=parsed.candidates[P.selectCandidate(parsed)];
+  if(!candidate)throw Error('Open a CSV or a response containing one case list.');
+  const flat=P.flattenRows(candidate.rows),mapping=P.suggestMapping(flat.fields,flat.rows);
+  const built=mapping.id?P.buildCases(deriveRows(flat.rows,mapping),mapping):{cases:[]};
+  if(flat.rows.length&&!built.cases.length)throw Error('The history file needs a usable Case ID field.');
+  history={cases:built.cases,mapping,total:candidate.total};
+  if($('recordDialog').open)renderPriorCases();
+ }catch(error){if(!controller.signal.aborted)errorIn('historyError',error.message);}
+ finally{
+  if(historyController===controller){historyController=null;$('historyInput').value='';showHistoryStatus();}
+ }
+}
 function openRecord(c){
  S.record=c;$('recordTitle').textContent='Case '+c.id;
  const u=caseURL(c.id);$('recordOpenLink').hidden=!u;if(u)$('recordOpenLink').href=u;
@@ -2003,7 +2215,7 @@ function openRecord(c){
   renderCommandSources(!selected||selected.pseudo?commands:commands.filter(match=>matchesCommandGroup(match,selected)));
  }
  else addRecordPair('Command line',c.fields[S.mapping.commandline]);
- renderFileSources(c);$('rawDetails').open=false;$('rawFieldSearch').value='';$('rawFields').replaceChildren();showDialog('recordDialog');
+ renderFileSources(c);renderPriorCases();$('rawDetails').open=false;$('rawFieldSearch').value='';$('rawFields').replaceChildren();showDialog('recordDialog');
 }
 function settingsTab(name){window.PivotSelect.close();for(const k of ['display','mapping','custom','capture'])$('tab-'+k).hidden=k!==name;for(const b of $('settingsDialog').querySelectorAll('[data-tab]'))b.classList.toggle('active',b.dataset.tab===name);if(name==='mapping')mappingUI();if(name==='custom')customUI();if(name==='capture')importDetailsUI();refreshDropdowns();}
 function openSettings(tab='display'){settingsTab(tab);showDialog('settingsDialog');}
@@ -2039,7 +2251,10 @@ function clearCases(){
  window.PivotSelect.close();
  ++S.loadToken;clearTimeout(searchTimer);clearTimeout(toastTimer);
  importController?.abort();importController=null;
+ historyController?.abort();historyController=null;history=null;
+ $('historyInput').value='';errorIn('historyError','');showHistoryStatus();
  Object.assign(S,{parseMetadata:null,fieldStats:new Map(),sharedStats:[],sharedAll:null,rows:[],fields:[],mapping:{},cases:[],filtered:[],profile:'',encoding:'',source:'',total:null,imported:null,build:null,result:null,groups:[],other:[],selection:'',selected:null,search:new Map(),issues:[],groupError:'',pending:null,record:null,custom:[],preset:S.prefs.preset});
+ renderPriorCases();
  // Hide results first, then discard every data-bearing view and pending import.
  for(const id of ['workspace','controls','bottom','coverageBtn','candidateWrap','toast'])$(id).hidden=true;
  for(const id of ['recordFileSourceRows','sharedFieldRows','customHint1','customHint2','customHint3','groupList','groupAccounting','caseRows','recordDetails','rawFields','mappingFields','importDetails','qualityDetails','candidateSelect','presetButtons','otherPivot','custom1','custom2','custom3'])$(id).replaceChildren();
@@ -2049,7 +2264,7 @@ function clearCases(){
  $('allBtn').textContent='All cases';$('allBtn').classList.remove('active');$('groupsHeading').textContent='Groups';
  $('recordTitle').textContent='Case';$('recordOpenLink').removeAttribute('href');$('recordOpenLink').hidden=true;$('rawDetails').open=false;$('recordFileSources').open=false;$('recordFileSources').hidden=true;
  $('windowMinutes').value='0';$('groupAction').value='';$('copyIdsBtn').disabled=true;$('groupAction').disabled=true;
- renderOwnerStatus();setLoading(false);$('sharedFieldsBtn').textContent='Shared fields';$('sharedFieldsBtn').disabled=true;$('sharedAllFields').checked=false;
+ renderOwnerStatus();setLoading(false);$('sharedFieldsBtn').textContent='Shared fields';$('sharedFieldsBtn').disabled=true;$('sharedEvidenceOnly').checked=false;
  for(const id of ['sharedFieldsDialog','recordDialog','settingsDialog','copyDialog','helpDialog'])closeDialog(id);
  refreshDropdowns();$('pasteInput').focus();
 }
@@ -2060,32 +2275,48 @@ function rebuildFieldStats(){S.fieldStats=new Map(summarizeFields(S.cases,discov
 function fieldName(field){if(field===FILE_FIELD)return 'File names';if(field===HASH_FIELD)return 'File hashes';if(field===ENTITY_FIELD)return 'Entity';const role=roles.find(([r])=>S.mapping[r]===field);return role?role[1]:field.replace(/^CustomFields\./,'');}
 function previewValues(stat){return stat.values.slice(0,2).map(v=>(v.value.replace(/\s+/g,' ').length>150?v.value.replace(/\s+/g,' ').slice(0,147)+'...':v.value.replace(/\s+/g,' '))).join(' | ');}
 function decorateFieldOptions(select,stats=S.fieldStats){for(const option of select.options){const stat=stats?.get(option.value);if(!stat){delete option.dataset.coverage;delete option.dataset.preview;continue;}option.dataset.coverage=stat.populated+'/'+stat.total+' cases';option.dataset.preview=previewValues(stat);}}
-function evidenceFields(){return [...new Set([FILE_FIELD,HASH_FIELD,...['host','user','entity','destIP','rule','title','filepath','commandline'].map(r=>S.mapping[r]).filter(Boolean)])];}
+function evidenceFields(){return [...new Set([FILE_FIELD,HASH_FIELD,...['host','user','entity','destIP','rule','title','filepath','commandline'].map(r=>S.mapping[r]).filter(Boolean)])].filter(field=>!['rawJSON','rawData'].includes(field));}
 function prioritizeFields(fields){const priority=evidenceFields(),rank=f=>{const i=priority.indexOf(f);return i<0?priority.length:i;};return [...fields].sort((a,b)=>rank(a)-rank(b)||a.localeCompare(b));}
 function updateCustomHints(){for(let i=1;i<=3;i++){const out=$('customHint'+i),stat=S.fieldStats?.get($('custom'+i).value);out.replaceChildren();if(!stat)continue;out.append(node('span',stat.populated+'/'+stat.total+' cases populated | '+stat.distinct+' distinct values'));const preview=previewValues(stat);if(preview){const example=node('span',preview,'field-value-preview');example.title=preview;out.append(example);}}}
 function updateSharedSummary(){
  S.sharedStats=summarizeFields(selectedCases(),evidenceFields());S.sharedAll=null;
- const count=S.sharedStats.filter(stat=>stat.values.some(value=>value.count>1)).length;
- $('sharedFieldsBtn').textContent='Shared fields ('+count+')';$('sharedFieldsBtn').disabled=selectedCases().length<2;
+ $('sharedFieldsBtn').disabled=selectedCases().length<2;
  if($('sharedFieldsDialog').open)renderSharedFields();
+ else{$('sharedFieldRows').replaceChildren();$('sharedFieldStatus').textContent='';}
 }
-function openSharedFields(){if(selectedCases().length<2)return;$('sharedFieldSearch').value='';$('sharedAllFields').checked=false;renderSharedFields();showDialog('sharedFieldsDialog');$('sharedFieldSearch').focus();}
+function openSharedFields(){if(selectedCases().length<2)return;$('sharedFieldSearch').value='';$('sharedEvidenceOnly').checked=false;renderSharedFields();showDialog('sharedFieldsDialog');$('sharedFieldSearch').focus();}
 function renderSharedFields(){
- const cases=selectedCases(),all=$('sharedAllFields').checked;
- if(all&&!S.sharedAll)S.sharedAll=summarizeFields(cases,discoveryFields());
- const stats=all?S.sharedAll:S.sharedStats,terms=$('sharedFieldSearch').value.trim().toLowerCase().split(/\s+/).filter(Boolean),rows=[];
+ const cases=selectedCases(),evidenceOnly=$('sharedEvidenceOnly').checked;
+ if(!evidenceOnly&&!S.sharedAll)S.sharedAll=summarizeFields(cases,discoveryFields());
+ const stats=evidenceOnly?S.sharedStats:S.sharedAll,terms=$('sharedFieldSearch').value.trim().toLowerCase().split(/\s+/).filter(Boolean),rows=[];
  for(const stat of stats||[])for(const value of stat.values){if(value.count<2)continue;const text=(stat.field+' '+fieldName(stat.field)+' '+value.value).toLowerCase();if(terms.every(term=>text.includes(term)))rows.push({field:stat.field,...value});}
  const priority=evidenceFields(),rank=field=>{const i=priority.indexOf(field);return i<0?priority.length:i;};
  rows.sort((a,b)=>rank(a.field)-rank(b.field)||a.field.localeCompare(b.field)||b.count-a.count||a.value.localeCompare(b.value));
- $('sharedFieldStatus').textContent=cases.length+' selected cases | '+new Set(rows.map(row=>row.field)).size+' fields with shared values';
- const body=$('sharedFieldRows');body.replaceChildren();
- if(!rows.length){const tr=node('tr'),td=node('td','No shared values match this view.','muted');td.colSpan=3;tr.append(td);body.append(tr);return;}
- for(const row of rows){
-  const tr=node('tr'),fieldCell=node('td'),valueCell=node('td',row.value,'shared-value'),countCell=node('td',row.count+'/'+cases.length,'shared-count');
-  const button=node('button','Group by '+fieldName(row.field),'small quiet');button.dataset.pivotField=row.field;button.addEventListener('click',()=>useDiscoveredField(row.field));fieldCell.append(button);
-  const hasReferences=cases.some(c=>c.fields[FILE_EVIDENCE]?.references.length);
-  const source=row.field===FILE_FIELD?(S.mapping.filename||'File names')+(hasReferences?' + command references':''):row.field===HASH_FIELD?(S.mapping.hash||row.field):row.field;const path=node('div',source,'shared-source');path.title=source;fieldCell.append(path);tr.append(fieldCell,valueCell,countCell);body.append(tr);
+ const fieldCount=new Set(rows.map(row=>row.field)).size;
+ const status=$('sharedFieldStatus'),body=$('sharedFieldRows');body.replaceChildren();
+ const heading=cases.length+' selected cases | '+fieldCount+' fields with shared values';
+ if(!rows.length){status.textContent=heading;const tr=node('tr'),td=node('td','No shared values match this view.','muted');td.colSpan=3;tr.append(td);body.append(tr);return;}
+
+ const hasReferences=cases.some(c=>c.fields[FILE_EVIDENCE]?.references.length);
+ const pageSize=50,page=node('tr',undefined,'shared-page'),pageCell=node('td'),more=node('button',undefined,'small');
+ pageCell.colSpan=3;more.id='sharedFieldsMore';pageCell.append(more);page.append(pageCell);body.append(page);
+ let shown=0;
+ function appendPage(){
+  if(page.parentNode!==body)return;
+  const batch=rows.slice(shown,shown+pageSize);
+  for(const row of batch){
+   const tr=node('tr'),fieldCell=node('td'),valueCell=node('td',row.value,'shared-value'),countCell=node('td',row.count+'/'+cases.length,'shared-count');
+   const name=fieldName(row.field);
+   const button=node('button','Group by','small quiet shared-field-action');button.setAttribute('aria-label','Group by '+name);button.dataset.pivotField=row.field;button.addEventListener('click',()=>useDiscoveredField(row.field));
+   const source=row.field===FILE_FIELD?(S.mapping.filename||'File names')+(hasReferences?' + command references':''):row.field===HASH_FIELD?(S.mapping.hash||row.field):row.field;
+   const path=node('div',source,'shared-source');path.title=source;fieldCell.append(node('div',name,'shared-field-name'),path,button);tr.append(fieldCell,valueCell,countCell);body.insertBefore(tr,page);
+  }
+  shown+=batch.length;
+  status.textContent=heading+' | '+shown+' of '+rows.length+' shared values';
+  if(shown===rows.length)page.remove();
+  else more.textContent='Show next '+Math.min(pageSize,rows.length-shown);
  }
+ more.addEventListener('click',appendPage);appendPage();
 }
 function useDiscoveredField(field){
  S.custom=[field];S.preset=field===FILE_FIELD?'files':field===ENTITY_FIELD?'entity':'custom';S.selection='';takePrefs();closeDialog('sharedFieldsDialog');buildPresetControls();render();
@@ -2096,6 +2327,8 @@ for(const b of document.querySelectorAll('[data-close]'))b.addEventListener('cli
 $('loadTextBtn').addEventListener('click',()=>importInput($('pasteInput').value));
 $('useCandidateBtn').addEventListener('click',()=>commitCandidate(Number($('candidateSelect').value)));
 $('openBtn').addEventListener('click',()=>{$('fileInput').value='';$('fileInput').click();});
+$('openHistoryBtn').addEventListener('click',()=>{$('historyInput').value='';$('historyInput').click();});
+$('historyInput').addEventListener('change',e=>{const file=e.target.files[0];if(file)return loadHistory(file);});
 $('fileInput').addEventListener('change',async e=>{
  const f=e.target.files[0];if(!f)return;window.PivotSelect.close();const token=++S.loadToken;S.pending=null;setLoading(true);errorIn('importError','');$('candidateWrap').hidden=true;
  importController?.abort();importController=null;
@@ -2115,7 +2348,7 @@ $('allBtn').addEventListener('click',()=>selectGroup('all'));$('copyIdsBtn').add
 $('search').addEventListener('input',()=>{clearTimeout(searchTimer);searchTimer=setTimeout(render,120);});for(const k of ['displayZone','naiveZone','dateOrder','showOwner','showUrgency','showBothTimes','ignoreCase','timeBasis'])$(k).addEventListener('change',()=>{takePrefs();render();});$('windowMinutes').addEventListener('change',render);$('linkTemplate').addEventListener('change',()=>{const text=$('linkTemplate').value.trim();if(text&&!caseURL('123'))flash('Use an HTTP(S) case URL with {id} in place of its case ID.',true);takePrefs();render();});for(const k of ['ownerFilter','statusFilter'])$(k).addEventListener('change',render);
 $('rawDetails').addEventListener('toggle',()=>{if($('rawDetails').open)renderRawFields();});
 $('rawFieldSearch').addEventListener('input',renderRawFields);
-$('sharedFieldsBtn').addEventListener('click',openSharedFields);$('sharedFieldSearch').addEventListener('input',renderSharedFields);$('sharedAllFields').addEventListener('change',renderSharedFields);for(let i=1;i<=3;i++)$('custom'+i).addEventListener('change',updateCustomHints);$('ignoreCase').addEventListener('change',rebuildFieldStats);
+$('sharedFieldsBtn').addEventListener('click',openSharedFields);$('sharedFieldSearch').addEventListener('input',renderSharedFields);$('sharedEvidenceOnly').addEventListener('change',renderSharedFields);for(let i=1;i<=3;i++)$('custom'+i).addEventListener('change',updateCustomHints);$('ignoreCase').addEventListener('change',rebuildFieldStats);
 refreshDropdowns();
 window.addEventListener('DOMContentLoaded',initCaptureBookmark);window.addEventListener('error',e=>flash('This action failed: '+e.message,true));
 })();

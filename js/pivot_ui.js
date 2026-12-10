@@ -5,7 +5,8 @@ const COMMAND_FIELD='@Command patterns',COMMAND_EVIDENCE=Symbol('commandEvidence
 const roles=[['id','Case ID'],['title','Case trigger / title'],['rule','Contributing risk rule'],['entity','Risk object'],['entityType','Risk object type'],['created','Created'],['occurred','Occurred'],['owner','Owner'],['status','Status'],['urgency','Urgency'],['host','Host'],['user','User'],['filename','File names'],['filepath','File paths'],['hash','File hash'],['commandline','Command line'],['destIP','Destination IP']];
 const defaults={displayZone:'UTC',naiveZone:'UTC',dateOrder:'YMD',linkTemplate:'',showOwner:true,showUrgency:true,showBothTimes:false,ignoreCase:false,timeBasis:'occurred',preset:'files',maps:{}};
 const S={rows:[],fields:[],mapping:{},cases:[],filtered:[],profile:'',encoding:'',source:'',total:null,imported:null,build:null,preset:'entity',custom:[],result:null,groups:[],other:[],selection:'',selected:null,search:new Map(),issues:[],groupError:'',pending:null,record:null,loading:false,loadToken:0,prefs:null,fieldStats:new Map(),sharedStats:[],sharedAll:null,parseMetadata:null};
-let toastTimer,searchTimer,importController;
+let toastTimer,searchTimer,importController,historyController;
+let history=null;
 function refreshDropdowns(){window.PivotSelect.refresh();}
 function node(tag,text,cls){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;}
 function string(v){return v===null||v===undefined?'':Array.isArray(v)?v.map(string).join('\n'):typeof v==='object'?JSON.stringify(v):String(v);}
@@ -100,6 +101,7 @@ function commitRows(pending,candidate,flat,profile,mapping){
  savePrefs();$('pasteInput').value='';$('fileInput').value='';$('candidateWrap').hidden=true;$('candidateSelect').replaceChildren();errorIn('importError','');
  $('recordDetails').replaceChildren();$('rawFields').replaceChildren();$('recordFileSourceRows').replaceChildren();$('recordFileSources').hidden=true;$('recordFileSources').open=false;$('rawFieldSearch').value='';$('copyText').value='';
  for(const id of ['sharedFieldsDialog','settingsDialog','recordDialog','copyDialog'])closeDialog(id);
+ renderPriorCases();
  rebuildIndex();renderOwnerStatus();buildPresetControls();render();
 }
 function rebuildIndex(){S.search=new Map(S.cases.map(c=>[c.id,Object.entries(c.fields).filter(([k])=>!['rawJSON','rawData',COMMAND_FIELD].includes(k)).map(([,v])=>string(v)).join('\n').toLowerCase()]));rebuildFieldStats();}
@@ -269,6 +271,102 @@ function renderCommandSources(commands){
  }
  $('recordDetails').append(pair);
 }
+const historyEvidenceLabels={hash:'File hash',command:'Exact command',pattern:'Command pattern',file:'Filename',host:'Host',user:'Account',ip:'Destination IP',rule:'Contributing risk rule',title:'Case title'};
+function historyCase(c,mapping,basis){
+ const signals=[];
+ const add=(kind,value,source)=>signals.push({kind,value,source});
+ for(const [role,kind]of [['host','host'],['user','user'],['destIP','ip'],['rule','rule'],['title','title'],['hash','hash']]){
+  const field=mapping[role];
+  const found=decodedValues(c.fields,field);
+  for(const value of role==='rule'?P.splitEvidenceList(found):found)add(kind,value,field);
+ }
+ const entityType=scalar(c.fields[mapping.entityType]).toLowerCase();
+ const entityKind={host:'host',system:'host',user:'user'}[entityType];
+ if(entityKind)for(const value of decodedValues(c.fields,mapping.entity))add(entityKind,value,mapping.entity);
+ const files=c.fields[FILE_EVIDENCE];
+ for(const item of files.reported)add('file',item.value,item.source);
+ for(const item of files.references)add('file',item.value,item.source+' (command reference)');
+ for(const item of c.fields[COMMAND_EVIDENCE]){
+  const source=item.source+' | '+item.section;
+  add('command',item.text,source);
+  if(item.kind==='anchors')add('pattern',item.value,source);
+ }
+ return {id:c.id,time:parseTime(c.fields[mapping[basis]]),title:scalar(c.fields[mapping.title]),status:scalar(c.fields[mapping.status]),signals};
+}
+function renderPriorCases(){
+ const panel=$('priorCases'),rows=$('priorRows'),status=$('priorStatus');
+ rows.replaceChildren();status.textContent='';panel.hidden=!S.record;
+ if(!S.record)return;
+ const basis=$('timeBasis').value,snapshot=history||S;
+ const current=historyCase(S.record,S.mapping,basis);
+ const candidates=snapshot.cases.map(c=>historyCase(c,snapshot.mapping,basis));
+ const result=window.PivotHistory.compare(current,candidates,{ignoreCase:$('ignoreCase').checked});
+ const label=basis==='created'?'Created':'Occurred';
+ const count=result.matches.length;
+ status.textContent=count+(count===1?' match':' matches')+' | '+result.compared+' earlier cases checked by '+label+' in '+(history?'loaded history':'the current snapshot');
+ if(snapshot.total>snapshot.cases.length)status.textContent+=' | '+snapshot.cases.length+' loaded of '+snapshot.total+' reported';
+ if(result.unknownTime)status.textContent+=' | '+result.unknownTime+' dates unavailable';
+ if(result.later)status.textContent+=' | '+result.later+' at or after this case';
+ if(!result.matches.length){
+  rows.append(node('p',current.time===null?'This case has no usable '+label+' timestamp.':result.compared?'No earlier cases share the available evidence.':'No earlier cases are available in this input.','muted'));
+  return;
+ }
+ let shown=0;
+ const more=node('button','Show next 10','small');
+ function appendMatches(){
+  more.remove();
+  for(const match of result.matches.slice(shown,shown+10)){
+   const prior=match.case,card=node('article',undefined,'prior-match'),heading=node('h4'),url=caseURL(prior.id);
+   if(url){const link=node('a','Case '+prior.id,'nowrap');link.href=url;link.target='_blank';link.rel='noopener noreferrer';heading.append(link);}
+   else heading.append(node('span','Case '+prior.id,'nowrap'));
+   heading.append(node('span',fmt(prior.time,true),'nowrap muted'));
+   card.append(heading);
+   if(prior.status||prior.title)card.append(node('div',[prior.status,prior.title].filter(Boolean).join(' | '),'shared-source'));
+   for(const ev of match.evidence){
+    const details=node('details'),value=string(ev.value),preview=value.length>150?value.slice(0,147)+'...':value;
+    const reference=ev.kind==='file'&&[ev.source,ev.priorSource].some(source=>source.endsWith(' (command reference)'));
+    const evidenceLabel=reference?'Filename (includes a command reference)':historyEvidenceLabels[ev.kind];
+    details.append(node('summary',evidenceLabel+': '+preview),node('div','This case: '+ev.source+' | Prior case: '+ev.priorSource,'shared-source'));
+    if(value!==preview)details.append(node('pre',value,'source-excerpt'));
+    card.append(details);
+   }
+   rows.append(card);
+  }
+  shown+=10;
+  if(shown<result.matches.length)rows.append(more);
+ }
+ more.addEventListener('click',appendMatches);appendMatches();
+}
+function showHistoryStatus(){
+ const status=$('historyStatus');
+ status.hidden=!history&&!historyController;
+ status.textContent=historyController?'Loading history':history?history.cases.length+' history cases loaded'+(history.total!==null?' | '+history.total+' reported':''):'';
+}
+async function loadHistory(file){
+ historyController?.abort();
+ const controller=new AbortController();
+ historyController=controller;
+ const options={signal:controller.signal};
+ errorIn('historyError','');showHistoryStatus();
+ try{
+  if(file.size>50*1024*1024)throw Error('Use a history file smaller than 50 MB.');
+  const bytes=new Uint8Array(await file.arrayBuffer());
+  if(controller.signal.aborted)return;
+  const decoded=await P.decodeInput(bytes,options);
+  const parsed=await P.parseDecodedInput(decoded,options);
+  if(controller.signal.aborted)return;
+  const candidate=parsed.candidates[P.selectCandidate(parsed)];
+  if(!candidate)throw Error('Open a CSV or a response containing one case list.');
+  const flat=P.flattenRows(candidate.rows),mapping=P.suggestMapping(flat.fields,flat.rows);
+  const built=mapping.id?P.buildCases(deriveRows(flat.rows,mapping),mapping):{cases:[]};
+  if(flat.rows.length&&!built.cases.length)throw Error('The history file needs a usable Case ID field.');
+  history={cases:built.cases,mapping,total:candidate.total};
+  if($('recordDialog').open)renderPriorCases();
+ }catch(error){if(!controller.signal.aborted)errorIn('historyError',error.message);}
+ finally{
+  if(historyController===controller){historyController=null;$('historyInput').value='';showHistoryStatus();}
+ }
+}
 function openRecord(c){
  S.record=c;$('recordTitle').textContent='Case '+c.id;
  const u=caseURL(c.id);$('recordOpenLink').hidden=!u;if(u)$('recordOpenLink').href=u;
@@ -292,7 +390,7 @@ function openRecord(c){
   renderCommandSources(!selected||selected.pseudo?commands:commands.filter(match=>matchesCommandGroup(match,selected)));
  }
  else addRecordPair('Command line',c.fields[S.mapping.commandline]);
- renderFileSources(c);$('rawDetails').open=false;$('rawFieldSearch').value='';$('rawFields').replaceChildren();showDialog('recordDialog');
+ renderFileSources(c);renderPriorCases();$('rawDetails').open=false;$('rawFieldSearch').value='';$('rawFields').replaceChildren();showDialog('recordDialog');
 }
 function settingsTab(name){window.PivotSelect.close();for(const k of ['display','mapping','custom','capture'])$('tab-'+k).hidden=k!==name;for(const b of $('settingsDialog').querySelectorAll('[data-tab]'))b.classList.toggle('active',b.dataset.tab===name);if(name==='mapping')mappingUI();if(name==='custom')customUI();if(name==='capture')importDetailsUI();refreshDropdowns();}
 function openSettings(tab='display'){settingsTab(tab);showDialog('settingsDialog');}
@@ -328,7 +426,10 @@ function clearCases(){
  window.PivotSelect.close();
  ++S.loadToken;clearTimeout(searchTimer);clearTimeout(toastTimer);
  importController?.abort();importController=null;
+ historyController?.abort();historyController=null;history=null;
+ $('historyInput').value='';errorIn('historyError','');showHistoryStatus();
  Object.assign(S,{parseMetadata:null,fieldStats:new Map(),sharedStats:[],sharedAll:null,rows:[],fields:[],mapping:{},cases:[],filtered:[],profile:'',encoding:'',source:'',total:null,imported:null,build:null,result:null,groups:[],other:[],selection:'',selected:null,search:new Map(),issues:[],groupError:'',pending:null,record:null,custom:[],preset:S.prefs.preset});
+ renderPriorCases();
  // Hide results first, then discard every data-bearing view and pending import.
  for(const id of ['workspace','controls','bottom','coverageBtn','candidateWrap','toast'])$(id).hidden=true;
  for(const id of ['recordFileSourceRows','sharedFieldRows','customHint1','customHint2','customHint3','groupList','groupAccounting','caseRows','recordDetails','rawFields','mappingFields','importDetails','qualityDetails','candidateSelect','presetButtons','otherPivot','custom1','custom2','custom3'])$(id).replaceChildren();
@@ -338,7 +439,7 @@ function clearCases(){
  $('allBtn').textContent='All cases';$('allBtn').classList.remove('active');$('groupsHeading').textContent='Groups';
  $('recordTitle').textContent='Case';$('recordOpenLink').removeAttribute('href');$('recordOpenLink').hidden=true;$('rawDetails').open=false;$('recordFileSources').open=false;$('recordFileSources').hidden=true;
  $('windowMinutes').value='0';$('groupAction').value='';$('copyIdsBtn').disabled=true;$('groupAction').disabled=true;
- renderOwnerStatus();setLoading(false);$('sharedFieldsBtn').textContent='Shared fields';$('sharedFieldsBtn').disabled=true;$('sharedAllFields').checked=false;
+ renderOwnerStatus();setLoading(false);$('sharedFieldsBtn').textContent='Shared fields';$('sharedFieldsBtn').disabled=true;$('sharedEvidenceOnly').checked=false;
  for(const id of ['sharedFieldsDialog','recordDialog','settingsDialog','copyDialog','helpDialog'])closeDialog(id);
  refreshDropdowns();$('pasteInput').focus();
 }
@@ -349,32 +450,48 @@ function rebuildFieldStats(){S.fieldStats=new Map(summarizeFields(S.cases,discov
 function fieldName(field){if(field===FILE_FIELD)return 'File names';if(field===HASH_FIELD)return 'File hashes';if(field===ENTITY_FIELD)return 'Entity';const role=roles.find(([r])=>S.mapping[r]===field);return role?role[1]:field.replace(/^CustomFields\./,'');}
 function previewValues(stat){return stat.values.slice(0,2).map(v=>(v.value.replace(/\s+/g,' ').length>150?v.value.replace(/\s+/g,' ').slice(0,147)+'...':v.value.replace(/\s+/g,' '))).join(' | ');}
 function decorateFieldOptions(select,stats=S.fieldStats){for(const option of select.options){const stat=stats?.get(option.value);if(!stat){delete option.dataset.coverage;delete option.dataset.preview;continue;}option.dataset.coverage=stat.populated+'/'+stat.total+' cases';option.dataset.preview=previewValues(stat);}}
-function evidenceFields(){return [...new Set([FILE_FIELD,HASH_FIELD,...['host','user','entity','destIP','rule','title','filepath','commandline'].map(r=>S.mapping[r]).filter(Boolean)])];}
+function evidenceFields(){return [...new Set([FILE_FIELD,HASH_FIELD,...['host','user','entity','destIP','rule','title','filepath','commandline'].map(r=>S.mapping[r]).filter(Boolean)])].filter(field=>!['rawJSON','rawData'].includes(field));}
 function prioritizeFields(fields){const priority=evidenceFields(),rank=f=>{const i=priority.indexOf(f);return i<0?priority.length:i;};return [...fields].sort((a,b)=>rank(a)-rank(b)||a.localeCompare(b));}
 function updateCustomHints(){for(let i=1;i<=3;i++){const out=$('customHint'+i),stat=S.fieldStats?.get($('custom'+i).value);out.replaceChildren();if(!stat)continue;out.append(node('span',stat.populated+'/'+stat.total+' cases populated | '+stat.distinct+' distinct values'));const preview=previewValues(stat);if(preview){const example=node('span',preview,'field-value-preview');example.title=preview;out.append(example);}}}
 function updateSharedSummary(){
  S.sharedStats=summarizeFields(selectedCases(),evidenceFields());S.sharedAll=null;
- const count=S.sharedStats.filter(stat=>stat.values.some(value=>value.count>1)).length;
- $('sharedFieldsBtn').textContent='Shared fields ('+count+')';$('sharedFieldsBtn').disabled=selectedCases().length<2;
+ $('sharedFieldsBtn').disabled=selectedCases().length<2;
  if($('sharedFieldsDialog').open)renderSharedFields();
+ else{$('sharedFieldRows').replaceChildren();$('sharedFieldStatus').textContent='';}
 }
-function openSharedFields(){if(selectedCases().length<2)return;$('sharedFieldSearch').value='';$('sharedAllFields').checked=false;renderSharedFields();showDialog('sharedFieldsDialog');$('sharedFieldSearch').focus();}
+function openSharedFields(){if(selectedCases().length<2)return;$('sharedFieldSearch').value='';$('sharedEvidenceOnly').checked=false;renderSharedFields();showDialog('sharedFieldsDialog');$('sharedFieldSearch').focus();}
 function renderSharedFields(){
- const cases=selectedCases(),all=$('sharedAllFields').checked;
- if(all&&!S.sharedAll)S.sharedAll=summarizeFields(cases,discoveryFields());
- const stats=all?S.sharedAll:S.sharedStats,terms=$('sharedFieldSearch').value.trim().toLowerCase().split(/\s+/).filter(Boolean),rows=[];
+ const cases=selectedCases(),evidenceOnly=$('sharedEvidenceOnly').checked;
+ if(!evidenceOnly&&!S.sharedAll)S.sharedAll=summarizeFields(cases,discoveryFields());
+ const stats=evidenceOnly?S.sharedStats:S.sharedAll,terms=$('sharedFieldSearch').value.trim().toLowerCase().split(/\s+/).filter(Boolean),rows=[];
  for(const stat of stats||[])for(const value of stat.values){if(value.count<2)continue;const text=(stat.field+' '+fieldName(stat.field)+' '+value.value).toLowerCase();if(terms.every(term=>text.includes(term)))rows.push({field:stat.field,...value});}
  const priority=evidenceFields(),rank=field=>{const i=priority.indexOf(field);return i<0?priority.length:i;};
  rows.sort((a,b)=>rank(a.field)-rank(b.field)||a.field.localeCompare(b.field)||b.count-a.count||a.value.localeCompare(b.value));
- $('sharedFieldStatus').textContent=cases.length+' selected cases | '+new Set(rows.map(row=>row.field)).size+' fields with shared values';
- const body=$('sharedFieldRows');body.replaceChildren();
- if(!rows.length){const tr=node('tr'),td=node('td','No shared values match this view.','muted');td.colSpan=3;tr.append(td);body.append(tr);return;}
- for(const row of rows){
-  const tr=node('tr'),fieldCell=node('td'),valueCell=node('td',row.value,'shared-value'),countCell=node('td',row.count+'/'+cases.length,'shared-count');
-  const button=node('button','Group by '+fieldName(row.field),'small quiet');button.dataset.pivotField=row.field;button.addEventListener('click',()=>useDiscoveredField(row.field));fieldCell.append(button);
-  const hasReferences=cases.some(c=>c.fields[FILE_EVIDENCE]?.references.length);
-  const source=row.field===FILE_FIELD?(S.mapping.filename||'File names')+(hasReferences?' + command references':''):row.field===HASH_FIELD?(S.mapping.hash||row.field):row.field;const path=node('div',source,'shared-source');path.title=source;fieldCell.append(path);tr.append(fieldCell,valueCell,countCell);body.append(tr);
+ const fieldCount=new Set(rows.map(row=>row.field)).size;
+ const status=$('sharedFieldStatus'),body=$('sharedFieldRows');body.replaceChildren();
+ const heading=cases.length+' selected cases | '+fieldCount+' fields with shared values';
+ if(!rows.length){status.textContent=heading;const tr=node('tr'),td=node('td','No shared values match this view.','muted');td.colSpan=3;tr.append(td);body.append(tr);return;}
+
+ const hasReferences=cases.some(c=>c.fields[FILE_EVIDENCE]?.references.length);
+ const pageSize=50,page=node('tr',undefined,'shared-page'),pageCell=node('td'),more=node('button',undefined,'small');
+ pageCell.colSpan=3;more.id='sharedFieldsMore';pageCell.append(more);page.append(pageCell);body.append(page);
+ let shown=0;
+ function appendPage(){
+  if(page.parentNode!==body)return;
+  const batch=rows.slice(shown,shown+pageSize);
+  for(const row of batch){
+   const tr=node('tr'),fieldCell=node('td'),valueCell=node('td',row.value,'shared-value'),countCell=node('td',row.count+'/'+cases.length,'shared-count');
+   const name=fieldName(row.field);
+   const button=node('button','Group by','small quiet shared-field-action');button.setAttribute('aria-label','Group by '+name);button.dataset.pivotField=row.field;button.addEventListener('click',()=>useDiscoveredField(row.field));
+   const source=row.field===FILE_FIELD?(S.mapping.filename||'File names')+(hasReferences?' + command references':''):row.field===HASH_FIELD?(S.mapping.hash||row.field):row.field;
+   const path=node('div',source,'shared-source');path.title=source;fieldCell.append(node('div',name,'shared-field-name'),path,button);tr.append(fieldCell,valueCell,countCell);body.insertBefore(tr,page);
+  }
+  shown+=batch.length;
+  status.textContent=heading+' | '+shown+' of '+rows.length+' shared values';
+  if(shown===rows.length)page.remove();
+  else more.textContent='Show next '+Math.min(pageSize,rows.length-shown);
  }
+ more.addEventListener('click',appendPage);appendPage();
 }
 function useDiscoveredField(field){
  S.custom=[field];S.preset=field===FILE_FIELD?'files':field===ENTITY_FIELD?'entity':'custom';S.selection='';takePrefs();closeDialog('sharedFieldsDialog');buildPresetControls();render();
@@ -385,6 +502,8 @@ for(const b of document.querySelectorAll('[data-close]'))b.addEventListener('cli
 $('loadTextBtn').addEventListener('click',()=>importInput($('pasteInput').value));
 $('useCandidateBtn').addEventListener('click',()=>commitCandidate(Number($('candidateSelect').value)));
 $('openBtn').addEventListener('click',()=>{$('fileInput').value='';$('fileInput').click();});
+$('openHistoryBtn').addEventListener('click',()=>{$('historyInput').value='';$('historyInput').click();});
+$('historyInput').addEventListener('change',e=>{const file=e.target.files[0];if(file)return loadHistory(file);});
 $('fileInput').addEventListener('change',async e=>{
  const f=e.target.files[0];if(!f)return;window.PivotSelect.close();const token=++S.loadToken;S.pending=null;setLoading(true);errorIn('importError','');$('candidateWrap').hidden=true;
  importController?.abort();importController=null;
@@ -404,7 +523,7 @@ $('allBtn').addEventListener('click',()=>selectGroup('all'));$('copyIdsBtn').add
 $('search').addEventListener('input',()=>{clearTimeout(searchTimer);searchTimer=setTimeout(render,120);});for(const k of ['displayZone','naiveZone','dateOrder','showOwner','showUrgency','showBothTimes','ignoreCase','timeBasis'])$(k).addEventListener('change',()=>{takePrefs();render();});$('windowMinutes').addEventListener('change',render);$('linkTemplate').addEventListener('change',()=>{const text=$('linkTemplate').value.trim();if(text&&!caseURL('123'))flash('Use an HTTP(S) case URL with {id} in place of its case ID.',true);takePrefs();render();});for(const k of ['ownerFilter','statusFilter'])$(k).addEventListener('change',render);
 $('rawDetails').addEventListener('toggle',()=>{if($('rawDetails').open)renderRawFields();});
 $('rawFieldSearch').addEventListener('input',renderRawFields);
-$('sharedFieldsBtn').addEventListener('click',openSharedFields);$('sharedFieldSearch').addEventListener('input',renderSharedFields);$('sharedAllFields').addEventListener('change',renderSharedFields);for(let i=1;i<=3;i++)$('custom'+i).addEventListener('change',updateCustomHints);$('ignoreCase').addEventListener('change',rebuildFieldStats);
+$('sharedFieldsBtn').addEventListener('click',openSharedFields);$('sharedFieldSearch').addEventListener('input',renderSharedFields);$('sharedEvidenceOnly').addEventListener('change',renderSharedFields);for(let i=1;i<=3;i++)$('custom'+i).addEventListener('change',updateCustomHints);$('ignoreCase').addEventListener('change',rebuildFieldStats);
 refreshDropdowns();
 window.addEventListener('DOMContentLoaded',initCaptureBookmark);window.addEventListener('error',e=>flash('This action failed: '+e.message,true));
 })();

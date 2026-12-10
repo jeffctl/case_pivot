@@ -173,7 +173,66 @@ function assertCleared(env){const s=env.probe.state;assert.equal(s.cases.length,
   await env.get('settingsDialog').querySelectorAll('[data-tab]').find(b=>b.dataset.tab==='custom').click();const customOption=env.get('custom1').options.find(o=>o.value===fileField);assert.ok(customOption);assert.equal(customOption.textContent,fileField);assert.equal(customOption.dataset.coverage,mapOption.dataset.coverage);const customTrigger=env.doc.querySelectorAll('.psc-button').find(b=>b.dataset.pivotSelectFor==='custom1');await customTrigger.click();const popupSearch=env.get('pivot-select-search');popupSearch.value='filename';await popupSearch.fire('input');const renderedOption=env.get('pivot-select-list').querySelectorAll('[data-psc-index]').find(o=>o.querySelector('.psc-option-name')?.textContent===fileField);assert.ok(renderedOption);assert.equal(renderedOption.querySelector('.psc-option-count').textContent,customOption.dataset.coverage);assert.equal(renderedOption.querySelector('.psc-option-preview').textContent,customOption.dataset.preview);await renderedOption.querySelector('.psc-option-name').click();assert.equal(env.get('custom1').value,fileField);assert.ok(env.get('customHint1').textContent.includes(`${independentPop}/50 cases populated`));assert.ok(env.get('customHint1').textContent.includes(rawFileStat.distinct+' distinct values'));env.get('settingsDialog').close();console.log('PASS mapping/custom options show accurate coverage and preview metadata without modifying native field values');
   await env.get('presetButtons').children.find(b=>b.dataset.preset==='files').click();const fileGroup=current.groups.find(g=>g.sharedFileNames?.length===4);assert.ok(fileGroup);await env.get('groupList').children.find(b=>b.dataset.key===fileGroup.key).click();assert.equal(current.selected.count,15);await env.get('sharedFieldsBtn').click();assert.equal(env.get('sharedFieldsDialog').open,true);assert.ok(env.get('sharedFieldStatus').textContent.startsWith('15 selected cases'));
   const fileRows=env.get('sharedFieldRows').children.filter(row=>row.querySelector('[data-pivot-field]')?.dataset.pivotField==='@File names');assert.equal(fileRows.length,4);for(const row of fileRows){assert.equal(row.children[2].textContent,'15/15');assert.equal(row.querySelector('.shared-source').textContent,fileField);assert.ok(fileGroup.sharedFileNames.includes(row.children[1].textContent));}
-  const selectedIDs=new Set(current.selected.caseIds);const cachedFileStats=current.sharedStats.find(s=>s.field==='@File names');for(const value of cachedFileStats.values){assert.equal(value.count,15);assert.equal(JSON.stringify([...value.caseIds].sort()),JSON.stringify([...selectedIDs].sort()));}const defaultCount=env.get('sharedFieldRows').children.length;env.get('sharedAllFields').checked=true;await env.get('sharedAllFields').fire('change');assert.ok(env.get('sharedFieldRows').children.length>=defaultCount);env.get('sharedFieldSearch').value=clearSharedFieldSearch;await env.get('sharedFieldSearch').fire('input');const foundRows=env.get('sharedFieldRows').children.filter(r=>r.querySelector('[data-pivot-field]'));assert.ok(foundRows.length>0);assert.ok(foundRows.every(r=>r.textContent.toLowerCase().includes(clearSharedFieldSearch)));const selectedFieldAction=foundRows.find(r=>r.querySelector('[data-pivot-field]').dataset.pivotField==='@File names')?.querySelector('[data-pivot-field]');assert.ok(selectedFieldAction);await selectedFieldAction.click();assert.equal(env.get('sharedFieldsDialog').open,false);assert.equal(current.preset,'files');assert.ok(current.groups.some(g=>g.sharedFileNames?.some(value=>value.toLowerCase().includes(clearSharedFieldSearch))&&g.count===15));console.log('PASS selected-group Shared fields shows four actual filenames at 15/15 with exact source/membership; All fields/search and Group by action work');
+  const selectedIDs=new Set(current.selected.caseIds);
+  const cachedFileStats=current.sharedAll.find(s=>s.field==='@File names');
+  for(const value of cachedFileStats.values){
+   assert.equal(value.count,15);
+   assert.equal(JSON.stringify([...value.caseIds].sort()),JSON.stringify([...selectedIDs].sort()));
+  }
+  assert.equal(env.get('sharedEvidenceOnly').checked,false);
+  env.get('sharedFieldSearch').value=clearSharedFieldSearch;
+  await env.get('sharedFieldSearch').fire('input');
+  const foundRows=env.get('sharedFieldRows').children.filter(r=>r.querySelector('[data-pivot-field]'));
+  assert.ok(foundRows.length>0);
+  assert.ok(foundRows.every(r=>r.textContent.toLowerCase().includes(clearSharedFieldSearch)));
+  const selectedFieldAction=foundRows.find(r=>r.querySelector('[data-pivot-field]').dataset.pivotField==='@File names')?.querySelector('[data-pivot-field]');
+  assert.ok(selectedFieldAction);
+  await selectedFieldAction.click();
+  assert.equal(env.get('sharedFieldsDialog').open,false);
+  assert.equal(current.preset,'files');
+  assert.ok(current.groups.some(g=>g.sharedFileNames?.some(value=>value.toLowerCase().includes(clearSharedFieldSearch))&&g.count===15));
+  console.log('PASS selected-group Shared fields shows four actual filenames at 15/15 with exact source and membership, and Group by works');
+
+  const fieldName='zzLongUnmappedField'+'FieldName'.repeat(20);
+  const sharedText='long literal '+'Z'.repeat(300)+' final-search-term';
+  const extraFields=Object.fromEntries(Array.from({length:60},(_,i)=>['custom'+String(i).padStart(2,'0'),'shared'+i]));
+  extraFields[fieldName]=sharedText;
+  const batchFixture={total:2,data:['batch-a','batch-b'].map(id=>({
+   id,name:id,created:'2026-12-09T19:10:00Z',rawJSON:'opaque-root-test',rawData:'opaque-root-test',CustomFields:extraFields
+  }))};
+  await loadText(env,JSON.stringify(batchFixture),2);
+  await env.get('allBtn').click();
+  await env.get('sharedFieldsBtn').click();
+  const sharedRows=()=>env.get('sharedFieldRows').children.filter(row=>row.querySelector('[data-pivot-field]'));
+  const longFieldRow=()=>sharedRows().find(row=>row.querySelector('[data-pivot-field]').dataset.pivotField==='CustomFields.'+fieldName);
+  assert.equal(sharedRows().length,50);
+  assert.equal(longFieldRow(),undefined);
+  assert.ok(env.get('sharedFieldsMore'));
+  env.get('sharedFieldSearch').value='final-search-term';
+  await env.get('sharedFieldSearch').fire('input');
+  assert.equal(sharedRows().length,1);
+  assert.equal(longFieldRow().children[1].textContent,sharedText);
+  assert.equal(longFieldRow().querySelector('.shared-source').textContent,'CustomFields.'+fieldName);
+  assert.equal(longFieldRow().querySelector('[data-pivot-field]').textContent,'Group by');
+  env.get('sharedEvidenceOnly').checked=true;
+  await env.get('sharedEvidenceOnly').fire('change');
+  assert.equal(sharedRows().length,0);
+  env.get('sharedEvidenceOnly').checked=false;
+  await env.get('sharedEvidenceOnly').fire('change');
+  assert.equal(sharedRows().length,1);
+  env.get('sharedFieldSearch').value='opaque-root-test';
+  await env.get('sharedFieldSearch').fire('input');
+  assert.equal(sharedRows().length,0);
+  env.get('sharedFieldSearch').value='';
+  await env.get('sharedFieldSearch').fire('input');
+  assert.equal(sharedRows().length,50);
+  await env.get('sharedFieldsMore').click();
+  assert.ok(longFieldRow());
+  assert.equal(env.get('sharedFieldsMore'),null);
+  await env.get('clearBtn').click();
+  assertCleared(env);
+  assert.equal(env.get('sharedFieldRows').children.length,0);
+  console.log('PASS all discovered shared fields are searched before paging, with optional mapped evidence and complete values');
   const discoveryFixture={total:3,data:[['discovery-a','-shared.exe\n-shared.exe'],['discovery-b','-shared.exe\n-only-b.exe'],['discovery-c','-only-c.exe\n-only-c.exe']].map(([id,filename])=>({id,name:id,created:'2026-12-09T19:10:00Z',occurred:'2026-12-09T19:00:00Z',CustomFields:{filename}}))};await loadText(env,JSON.stringify(discoveryFixture),3);await env.get('allBtn').click();await env.get('sharedFieldsBtn').click();const repeatedRows=env.get('sharedFieldRows').children.filter(row=>row.querySelector('[data-pivot-field]')?.dataset.pivotField==='@File names');assert.equal(repeatedRows.length,1);assert.equal(repeatedRows[0].children[1].textContent,'shared.exe');assert.equal(repeatedRows[0].children[2].textContent,'2/3');assert.ok(!env.get('sharedFieldRows').textContent.includes('only-b.exe'));assert.ok(!env.get('sharedFieldRows').textContent.includes('only-c.exe'));await env.get('clearBtn').click();assertCleared(env);assert.equal(current.fieldStats.size,0);assert.equal(current.sharedStats.length,0);assert.equal(current.sharedAll,null);assert.equal(env.get('sharedFieldsDialog').open,false);assert.equal(env.get('sharedFieldRows').children.length,0);assert.equal(env.get('sharedFieldSearch').value,'');assert.equal(env.get('sharedFieldStatus').textContent,'');for(const id of ['customHint1','customHint2','customHint3'])assert.equal(env.get(id).textContent,'');assert.equal(env.get('sharedFieldsBtn').disabled,true);console.log('PASS shared view excludes singleton values and deduplicates repeated file entries; Clear removes discovery data and hints');
   const caseFixture={total:2,data:['Variant.exe','variant.exe'].map((filename,i)=>({id:'case-variant-'+i,name:'Variant trigger',created:'2026-12-09T19:10:00Z',occurred:'2026-12-09T19:00:00Z',CustomFields:{filename}}))};await loadText(env,JSON.stringify(caseFixture),2);assert.equal(current.fieldStats.get('@File names').distinct,2);await env.get('settingsBtn').click();env.get('ignoreCase').checked=true;await env.get('ignoreCase').fire('change');assert.equal(current.fieldStats.get('@File names').distinct,1);await env.get('resetSettingsBtn').click();assert.equal(env.get('ignoreCase').checked,false);assert.equal(current.fieldStats.get('@File names').distinct,2);await env.get('clearBtn').click();assertCleared(env);console.log('PASS Reset preferences rebuilds distinct-value counts after ignore-case changes');
 

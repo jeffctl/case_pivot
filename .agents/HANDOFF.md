@@ -4,9 +4,9 @@
 
 Open `dist/index.html` for the current app. `VERSION` tracks the release and is printed by the build. The [README](../README.md) covers analyst use and the tests available in a fresh checkout.
 
-SHA-256 is `20d2d68d40dd1a6d3175c9f44c511decb2d1a85f27104af7561a13ce92508bb0`. The build writes it to `dist/MANIFEST.sha256.json` under `index.html`.
+SHA-256 is `f98fbe0ec62069e327d1a48b8e2baa62df695515f86aca2cfb8c79a5574ec1b0`. The build writes it to `dist/MANIFEST.sha256.json` under `index.html`.
 
-The 3.5 build adds a Commands pivot to the existing offline app. The build and all seven test runners passed on 2026-12-10. The 3.4 build added packed-response import, capture hardening, and the TermTools PasteDiff theme.
+The 3.6 build compares a selected case with earlier cases and lets analysts load a separate history export. Shared fields searches all discovered fields by default and wraps long values and paths. The build and all eight test runners passed on 2026-12-10. Browser layout remains unverified.
 
 ## Goal
 
@@ -20,9 +20,9 @@ XSOAR receives risk-threshold cases via Splunk and can also receive direct detec
 - Case-array selection, field mapping, last-record-wins ID deduplication, and separate loaded/reported totals.
 - Trigger, contributing risk rule, entity, files, commands, host, user, host plus user, hash, destination IP, and custom field pivots.
 - Commands uses the mapped command field and labeled Process Command Line sections of the loaded response. It shows exact command matches or candidates sharing a launcher basename, leading options, and last literal filename near the end of the same command. Groups show the hosts and accounts, and case details show the original command and its source.
-- Searchable dropdowns, field population counts and value previews, Shared fields view, and record field search.
+- Searchable dropdowns, field population counts and value previews, Shared fields view, and record field search. Shared fields searches across the full result set and displays 50 shared values per batch. Mapped evidence is an optional filter.
 - Exact matching, optional case folding, anchored time windows, group overlap accounting, and selectable Other cases.
-- Normal paste and Load; each load replaces. Clear invalidates pending async imports and removes retained data from the UI.
+- Load replaces the current snapshot. Open history replaces the separate history snapshot and keeps current cases available. Case details compare against loaded history or earlier cases in the current snapshot using the selected time basis. Clear invalidates pending imports and clears both snapshots.
 - Case detail view, copy IDs and summaries, CSV export, optional user-configured case links.
 - Passive capture bookmarklet in Help. It observes future same-origin searches without making requests. It follows the first accepted response path until Stop. After starting it, run the intended queue search and check the captured count. Install the new bookmarklet from Help if you have an earlier copy.
 - All case data remains in page memory. Local storage contains preferences and mapping overrides, not case snapshots.
@@ -45,6 +45,7 @@ The recovered group contains one reported executable name and two literal workbo
 | `js/pivot_engine.js` | Input parsing, strict embedded JSON, label projection, mappings, times, grouping, CSV escaping |
 | `js/pivot_evidence.js` | Filename and command evidence with original source spans |
 | `js/pivot_ui.js` | App state, import flow, rendering, field discovery, Clear |
+| `js/pivot_history.js` | Ranked prior-case matches, chronology, and shared evidence |
 | `templates/case_pivot.template.html` | Page structure and embedded CSS |
 | `VERSION` | Release version |
 | `js/pivot_search_select.js` | Searchable select component |
@@ -79,6 +80,7 @@ python3 scripts/build_pivot.py
 node test/test_pivot_engine.cjs
 node test/test_nested_json.cjs
 node test/test_pivot_evidence.cjs
+node test/test_pivot_history.cjs
 node test/test_pivot_capture.cjs
 node test/test_pivot_field_stats.cjs
 node test/test_pivot_integration.cjs
@@ -90,8 +92,9 @@ node test/test_pivot_clear_state.cjs --display --search --fields
 - File and command evidence: 18 checks passed.
 - Passive capture regression passed against the built bookmarklet, including binary gzip, path pinning, and a clear notice for a failed decode on the pinned path.
 - Field statistics: six checks passed.
-- Standalone app integration: 11 checks passed, including packed-envelope replay and command grouping across different hosts and accounts. The command regression also covers case sensitivity, time windows, relevant source details, and Clear.
-- Clear state: 24 checks passed, including cancellation of a pending envelope decode.
+- Standalone app integration: 13 checks passed, including a synthetic 489-case history import, comparison of an active case, mixed-snapshot fallback, and Clear with pending history. The export from the 489-case screenshot was unavailable.
+- Clear state: 25 checks passed, including Shared fields paging and search, and cancellation of a pending envelope decode.
+- History: five checks passed for chronology, evidence ranking, and exact source-preserving matches.
 - Both integration runners used a Node VM and DOM/event shim. Live browser rendering and clipboard permissions remain unverified.
 - Both private JSON samples preserved the exact source rows and totals through bookmarklet VM replays with text and binary content types.
 - Current capture: 662 flattened fields, 278 physical JSON values decoded plus four nested values, 220 distinct label names, 14 invalid JSON-looking values preserved, zero decode-limit skips.
@@ -106,6 +109,6 @@ node test/test_pivot_clear_state.cjs --display --search --fields
 
 - Source labels and literal command structure limit what can be recovered. Arbitrary prose, unresolved filename fragments, or a missing source event cannot be reliably converted into filenames.
 - Referenced filename matches do not prove execution, equal hashes, or a confirmed incident relationship.
-- The tool analyzes only loaded records. A response total larger than the loaded count means other matching cases were not supplied.
+- The tool analyzes only loaded records. A response can report more matches than the rows it supplies. A synthetic 50-row response reporting 489 loaded 50 cases, and a complete 489-row response loaded all 489. The bookmarklet captures only the latest accepted response.
 - Original fields remain accessible. Derived fields are additional interpretations, not source replacements.
 - Browser layout and interactive behavior should be verified on a supported local browser before claiming that testing has been done.

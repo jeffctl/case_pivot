@@ -230,5 +230,51 @@ function checkFileAccounting(){
  assert.equal(S.cases.length,0);assert.equal(env.get('recordDetails').children.length,0);
  check('Commands groups across identities with explicit source evidence, separates differing anchors, and respects the time window and Clear');
 
+ const genericTitle='Risk Threshold Exceeded For Object Over 24 Hour Period';
+ const historyRule='Example endpoint telemetry rule';
+ const historyHash='ab'.repeat(32);
+ const currentCase={id:'current-case',name:genericTitle,created:later,occurred:later,
+  CustomFields:{targethostname:'host.example',splunkoriginalsource:historyRule,filehash:historyHash}};
+ await load(JSON.stringify({total:1,data:[currentCase]}),'Synthetic current cases');
+ const historyRows=[
+  ['Case ID','Name','Occurred','Status','Hostname','Contributing risk rule','File hash'],
+  ['prior-artifact','Example past activity',early,'Closed','host.example','',historyHash],
+  ['prior-rule','Example past detection',early,'Closed','different.example',historyRule,''],
+  ['prior-generic',genericTitle,early,'Closed','','',''],
+  ['later-artifact','Example later activity','2026-12-10T16:00:00Z','Closed','host.example','',historyHash],
+  ['undated-artifact','Example undated activity','','Closed','host.example','',historyHash],
+  ...Array.from({length:484},(_,i)=>['unrelated-'+i,'Example unrelated case',early,'Closed','other-'+i+'.example','',''])
+ ];
+ const historyBytes=new TextEncoder().encode(P.escapeCSV(historyRows));
+ env.get('historyInput').files=[{name:'synthetic-history.csv',size:historyBytes.length,arrayBuffer:async()=>historyBytes.buffer}];
+ await env.get('historyInput').fire('change');await env.flush();
+ assert.equal(env.get('historyStatus').textContent,'489 history cases loaded');
+ sameSet(S.cases.map(c=>c.id),['current-case'],'History does not replace current cases');
+ await openRecord('current-case');
+ const priorRows=env.get('priorRows');
+ assert.match(env.get('priorStatus').textContent,/2 matches \| 487 earlier cases checked by Occurred in loaded history \| 1 dates unavailable/);
+ same(priorRows.children.map(row=>row.children[0]?.children[0]?.textContent),['Case prior-artifact','Case prior-rule'],'Specific evidence ranks first, generic titles and later/undated cases excluded');
+ assert.ok(priorRows.textContent.includes('CustomFields.filehash')&&priorRows.textContent.includes('Prior case: File hash'),'Both evidence sources are available');
+ env.get('recordDialog').close();
+ await load(JSON.stringify({total:1,data:[{...currentCase,id:'new-current-case'}]}),'Replacement current snapshot');
+ await openRecord('new-current-case');assert.equal(priorRows.children.length,2,'History survives current replacement');
+ await env.get('clearBtn').click();
+ assert.equal(env.get('historyStatus').textContent,'');assert.equal(priorRows.children.length,0);
+ assert.equal(env.get('priorStatus').textContent,'');assert.equal(env.get('priorCases').hidden,true);
+ check('A 489-case history import keeps current cases separate and shows ranked, dated prior matches with evidence');
+
+ await load(JSON.stringify({data:[currentCase,{...currentCase,id:'prior-in-snapshot',occurred:early}]}),'Synthetic mixed snapshot');
+ await openRecord('current-case');
+ assert.match(env.get('priorStatus').textContent,/1 match \| 1 earlier cases checked by Occurred in the current snapshot/);
+ assert.ok(priorRows.textContent.includes('Case prior-in-snapshot'));
+ let resolveHistory;
+ const historyRead=new Promise(resolve=>{resolveHistory=resolve;});
+ env.get('historyInput').files=[{name:'pending-history.csv',size:historyBytes.length,arrayBuffer:()=>historyRead}];
+ const historyLoad=env.get('historyInput').fire('change');
+ assert.equal(env.get('historyStatus').textContent,'Loading history');
+ await env.get('clearBtn').click();resolveHistory(historyBytes.buffer);await historyLoad;
+ assert.equal(env.get('historyStatus').textContent,'');assert.equal(priorRows.children.length,0);
+ check('Mixed-snapshot comparison and Clear of pending history stay local to the current session');
+
  report.status='passed';report.completed_at=new Date().toISOString();fs.writeFileSync(reportPath,JSON.stringify(report,null,2)+'\n');console.log('Count-only integration report written.');
 })().catch(error=>{report.status='failed';report.failure={name:error.name,message:error.message,stack:error.stack?.split('\n').slice(0,7)};report.completed_at=new Date().toISOString();fs.writeFileSync(reportPath,JSON.stringify(report,null,2)+'\n');console.error('FAIL '+error.message);process.exitCode=1;});
