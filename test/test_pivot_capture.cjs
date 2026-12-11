@@ -13,34 +13,89 @@ const envelope = (id, total = 1) => ({ total, data: [caseRow(id)] });
 const flush = async () => { for (let i = 0; i < 8; i++) await new Promise(resolve => setImmediate(resolve)); };
 function deferred() { let resolve, reject; const promise = new Promise((yes, no) => { resolve = yes; reject = no; }); return { promise, resolve, reject }; }
 class Element {
-  constructor(tag) { this.tag = tag; this.style = {}; this.children = []; this.listeners = {}; this.textContent = ''; this.value = ''; this.hidden = false; }
+  constructor(tag, document) { this.tag = tag; this.ownerDocument = document; this.style = {}; this.children = []; this.listeners = {}; this.textContent = ''; this.value = ''; this.hidden = false; }
   append(...children) { for (const child of children) { child.parent = this; this.children.push(child); } }
-  attachShadow() { this.shadowRoot = new Element('shadow'); return this.shadowRoot; }
-  setAttribute() {}
+  attachShadow() { this.shadowRoot = new Element('shadow', this.ownerDocument); this.shadowRoot.parent = this; return this.shadowRoot; }
+  get isConnected() { return this === this.ownerDocument.body || !!this.parent?.isConnected; }
+  contains(target) { for (let node = target; node; node = node.tag === 'shadow' ? null : node.parent) if (node === this) return true; return false; }
+  getRootNode() {
+    let node = this;
+    while (node.parent && node.tag !== 'shadow') node = node.parent;
+    return node === this.ownerDocument.body ? this.ownerDocument : node;
+  }
+  setAttribute(name, value) { this[name] = value; }
   addEventListener(name, callback) { (this.listeners[name] ||= []).push(callback); }
-  async click() { for (const callback of this.listeners.click || []) await callback(); }
-  focus() { this.focused = true; }
+  async click() {
+    if (this.disabled) return;
+    const event = {
+      type: 'click', target: this, defaultPrevented: false, stopped: false,
+      preventDefault() { this.defaultPrevented = true; },
+      stopPropagation() { this.stopped = true; },
+      stopImmediatePropagation() { this.stopped = true; this.immediate = true; },
+    };
+    const path = [], pending = [];
+    for (let node = this; node; node = node.parent) path.push(node);
+    for (const node of path) {
+      event.currentTarget = node;
+      for (const callback of node.listeners.click || []) {
+        pending.push(callback.call(node, event));
+        if (event.immediate) break;
+      }
+      if (event.stopped) break;
+    }
+    await Promise.all(pending);
+    return event;
+  }
+  focus() {
+    const root = this.getRootNode();
+    this.ownerDocument.focusLog.push(this);
+    root.activeElement = this;
+    if (root.tag === 'shadow') this.ownerDocument.activeElement = root.parent;
+  }
+  blur() {
+    const root = this.getRootNode();
+    this.blurred = true;
+    if (root.activeElement === this) root.activeElement = null;
+    if (root === this.ownerDocument || this.ownerDocument.activeElement === root.parent) this.ownerDocument.activeElement = this.ownerDocument.body;
+  }
   select() { this.selected = true; }
-  remove() { this.removed = true; if (this.parent) this.parent.children = this.parent.children.filter(child => child !== this); }
+  remove() { this.removed = true; if (this.parent) this.parent.children = this.parent.children.filter(child => child !== this); this.parent = null; }
 }
 function setup() {
-  const body = new Element('body');
-  const document = { body, documentElement: body, createElement: tag => new Element(tag), execCommand: () => false };
+  const document = { focusLog: [], execCommands: [] };
+  const body = new Element('body', document);
+  Object.assign(document, {
+    body, documentElement: body, activeElement: body,
+    createElement: tag => new Element(tag, document),
+    execCommand(name) { this.execCommands.push(name); return false; },
+  });
   const nativeCalls = [], fetchQueue = [], clipboard = [];
   function nativeFetch(...args) { nativeCalls.push({ receiver: this, args }); return fetchQueue.shift(); }
   class XHR {
-    constructor() { this.listeners = {}; this.responseType = ''; this.status = 200; this.responseURL = 'https://xsoar.example/incidents/search'; }
-    addEventListener(name, fn, options) { (this.listeners[name] ||= []).push({ fn, once: options && options.once }); }
+    constructor() { this.listeners = {}; this.listenerAdds = 0; this.responseType = ''; this.status = 200; this.responseURL = 'https://xsoar.example/incidents/search'; }
+    addEventListener(name, fn, options) { this.listenerAdds++; (this.listeners[name] ||= []).push({ fn, once: options && options.once }); }
     removeEventListener(name, fn) { this.listeners[name] = (this.listeners[name] || []).filter(x => x.fn !== fn); }
+    get listenerCount() { return Object.values(this.listeners).reduce((count, list) => count + list.length, 0); }
     getResponseHeader(name) { return name.toLowerCase() === 'content-type' ? this.contentType || null : null; }
     send(...args) { nativeCalls.push({ xhr: this, args }); return 'original-send-return'; }
-    load() { const list = this.listeners.load || []; this.listeners.load = list.filter(x => !x.once); for (const x of list) x.fn.call(this); }
+    finishEvent(name) {
+      for (const entry of [...this.listeners[name] || []]) {
+        if (entry.once) this.removeEventListener(name, entry.fn);
+        entry.fn.call(this, { type: name, target: this });
+      }
+    }
+    load() { this.finishEvent('load'); this.finishEvent('loadend'); }
+    abort() { this.status = 0; this.finishEvent('abort'); this.finishEvent('loadend'); }
   }
   const window = { document, location: { origin: 'https://xsoar.example' }, fetch: nativeFetch, XMLHttpRequest: XHR, navigator: { clipboard: { writeText: async text => clipboard.push(text) } } };
   const context = vm.createContext({ window, URL, TextDecoder, TextEncoder, Blob, DecompressionStream, Uint8Array, ArrayBuffer, AbortController, atob, btoa, Date, Set });
   vm.runInContext(source, context);
-  function elements() { const panel = body.children[0].shadowRoot.children[0]; return { host: body.children[0], status: panel.children[1], detail: panel.children[2], copy: panel.children[3].children[0], stop: panel.children[3].children[1], fallback: panel.children[4] }; }
-  return { window, context, nativeFetch, XHR, nativeCalls, fetchQueue, clipboard, elements, body };
+  function elements() {
+    const host = body.children.find(element => element.id === 'soc-case-pivot-capture');
+    const panel = host.shadowRoot.children[0];
+    return { host, status: panel.children[1], detail: panel.children[2], copy: panel.children[3].children[0], stop: panel.children[3].children[1], fallback: panel.children[4] };
+  }
+  return { window, context, nativeFetch, XHR, nativeCalls, fetchQueue, clipboard, elements, body, document };
 }
 function response(payload, options = {}) {
   const bytes = payload instanceof Uint8Array ? payload : new TextEncoder().encode(typeof payload === 'string' ? payload : JSON.stringify(payload));
@@ -74,6 +129,12 @@ async function expectText(element, text, message) {
   vm.runInContext(source, env.context);
   assert.equal(env.window.fetch, hook, 'repeat activation keeps a single fetch wrapper');
   assert.equal(env.body.children.length, 1, 'repeat activation keeps one overlay');
+  const detached = env.elements().host;
+  detached.remove(); vm.runInContext(source, env.context);
+  assert.equal(env.elements().host, detached, 'repeating the bookmark reattaches the detached overlay');
+  assert.equal(env.window.fetch, hook, 'reattaching the overlay does not add another wrapper');
+  assert.equal(env.elements().copy.type, 'button');
+  assert.equal(env.elements().stop.type, 'button');
   const first = response(envelope(1, 117)); const p = Promise.resolve(first.result);
   env.fetchQueue.push(p); const receiver = { sentinel: true }, options = { method: 'POST', body: 'kept untouched' };
   assert.equal(env.window.fetch.call(receiver, '/incidents/search', options), p, 'original fetch Promise returned');
@@ -111,23 +172,49 @@ async function expectText(element, text, message) {
   Object.defineProperty(xhr, 'responseText', { get() { throw new Error('JSON XHR must not read responseText'); } });
   assert.equal(xhr.send('payload'), 'original-send-return'); xhr.load(); await flush();
   assert.equal(env.elements().status.textContent, '1 / 8 cases');
+  assert.equal(xhr.listenerCount, 0, 'successful XHR retires its listeners');
+  const canceledXhr = new env.XHR(); canceledXhr.send();
+  assert.ok(canceledXhr.listenerCount > 0, 'an active XHR has a capture listener');
+  canceledXhr.abort(); await flush();
+  assert.equal(canceledXhr.listenerCount, 0, 'loadend retires a canceled XHR without a load event');
+  assert.equal(env.elements().status.textContent, '1 / 8 cases');
   const textXhr = new env.XHR(); textXhr.responseText = JSON.stringify(envelope(9, 9)); textXhr.send(); textXhr.load(); await flush();
   assert.equal(env.elements().status.textContent, '1 / 9 cases');
   const unsupported = new env.XHR(); unsupported.responseType = 'arraybuffer'; unsupported.response = new ArrayBuffer(0); unsupported.send(); unsupported.load(); await flush();
   assert.equal(env.elements().status.textContent, '1 / 9 cases');
   env.window.navigator.clipboard.writeText = async () => { throw new Error('denied'); };
-  await env.elements().copy.click(); assert.equal(env.elements().fallback.hidden, false); assert.equal(env.elements().fallback.selected, true);
+  const pageField = env.document.createElement('input'); env.body.append(pageField); pageField.focus();
+  const existingFocusCalls = env.document.focusLog.length;
+  await env.elements().copy.click();
+  assert.equal(env.elements().fallback.hidden, false);
+  assert.equal(env.elements().fallback.readOnly, true);
+  assert.equal(env.elements().fallback.selected, undefined, 'fallback never selects text automatically');
+  assert.equal(env.document.execCommands.length, 0, 'fallback never invokes execCommand');
+  assert.equal(env.document.focusLog.length, existingFocusCalls, 'fallback never calls focus');
+  assert.equal(env.document.activeElement, pageField, 'fallback does not move focus from XSOAR');
   assert.equal(JSON.parse(env.elements().fallback.value).data[0].id, '9', 'manual copy contains the latest snapshot');
-  assert.match(env.elements().detail.textContent, /Ctrl\+C/);
+  assert.equal(env.elements().detail.textContent, 'Clipboard blocked. Select the text below and copy it.');
   const pending = deferred(); env.fetchQueue.push(pending.promise); env.window.fetch('/incidents/search');
   const pendingRead = deferred();
   const streaming = response(envelope(11, 11), { firstRead: pendingRead.promise });
   env.fetchQueue.push(Promise.resolve(streaming.result)); env.window.fetch('/incidents/search'); await flush();
   assert.equal(streaming.counters.reads, 1, 'Stop test has an active clone reader');
-  const oldElements = env.elements(); env.window[KEY].stop();
-  assert.equal(env.window.fetch, env.nativeFetch); assert.equal(env.window[KEY], undefined); assert.equal(env.body.children.length, 0);
+  const pendingXhr = new env.XHR(); pendingXhr.send();
+  assert.ok(pendingXhr.listenerCount > 0, 'Stop test has an unfinished XHR');
+  const oldElements = env.elements();
+  oldElements.fallback.focus();
+  const manualFocusCalls = env.document.focusLog.length;
+  let pageClicks = 0;
+  env.body.addEventListener('click', () => pageClicks++);
+  const stopClick = await oldElements.stop.click();
+  assert.equal(stopClick.stopped, true, 'Stop stops click propagation');
+  assert.equal(pageClicks, 0, 'Stop click does not reach the page');
+  assert.equal(env.window.fetch, env.nativeFetch); assert.equal(env.window[KEY], undefined); assert.equal(oldElements.host.isConnected, false);
   assert.equal(streaming.counters.cancelled, 1, 'Stop cancels the active clone reader');
   assert.equal(oldElements.fallback.value, '', 'Stop clears previously selected case text');
+  assert.equal(oldElements.fallback.blurred, true, 'Stop blurs the focused fallback');
+  assert.equal(env.document.focusLog.length, manualFocusCalls, 'Stop never focuses a page control');
+  assert.equal(pendingXhr.listenerCount, 0, 'Stop removes the unfinished XHR listener');
   pendingRead.resolve();
   pending.resolve(response(envelope(10, 10)).result); await flush(); assert.equal(oldElements.status.textContent, '1 / 9 cases', 'Stop prevents pending callbacks from emitting');
   const afterStop = new env.XHR(); afterStop.send('after-stop'); assert.equal(afterStop.listeners.load, undefined, 'Stop restores native XHR.send');
@@ -140,6 +227,48 @@ async function expectText(element, text, message) {
   await deliver(clean, { total: 0, data: [], searchAfter: null }); assert.equal(clean.elements().status.textContent, '0 / 0 cases', 'explicit search metadata accepts first zero-result search');
   const otherHook = () => {}; clean.window.fetch = otherHook; const otherSend = function () {}; clean.XHR.prototype.send = otherSend; clean.window[KEY].stop();
   assert.equal(clean.window.fetch, otherHook); assert.equal(clean.XHR.prototype.send, otherSend, 'Stop leaves later application wrappers intact');
+  const delegated = setup();
+  const observedSend = delegated.XHR.prototype.send;
+  const delegatedSend = function () { return observedSend.apply(this, arguments); };
+  delegated.XHR.prototype.send = delegatedSend;
+  delegated.elements().stop.focus();
+  const oldStop = delegated.elements().stop;
+  await oldStop.click();
+  assert.equal(oldStop.blurred, true, 'Stop blurs a focused overlay button');
+  assert.equal(delegated.XHR.prototype.send, delegatedSend);
+  const delegatedXhr = new delegated.XHR();
+  assert.equal(delegatedXhr.send('application request'), 'original-send-return');
+  assert.equal(delegatedXhr.listenerAdds, 0, 'the inactive delegated wrapper attaches no listeners');
+
+  const clipboardRace = setup();
+  await deliver(clipboardRace, envelope(31, 31));
+  const copyA = deferred(), writes = [];
+  clipboardRace.window.navigator.clipboard.writeText = text => { writes.push(text); return copyA.promise; };
+  const originalCopy = clipboardRace.elements().copy.click();
+  const duplicateCopy = clipboardRace.elements().copy.click();
+  await deliver(clipboardRace, envelope(32, 32));
+  const newerCopyWhilePending = clipboardRace.elements().copy.click();
+  assert.equal(writes.length, 1, 'one clipboard write remains in flight after duplicate clicks and a newer capture');
+  assert.equal(JSON.parse(writes[0]).data[0].id, '31');
+  const latestDetail = clipboardRace.elements().detail.textContent;
+  copyA.reject(new Error('copy denied'));
+  await Promise.all([originalCopy, duplicateCopy, newerCopyWhilePending]);
+  assert.equal(clipboardRace.elements().status.textContent, '1 / 32 cases');
+  assert.equal(clipboardRace.elements().fallback.value, '', 'a stale denied write cannot restore an older snapshot');
+  assert.equal(clipboardRace.elements().fallback.hidden, true);
+  assert.equal(clipboardRace.elements().detail.textContent, latestDetail, 'a stale denial cannot change the latest capture message');
+  const copyB = deferred();
+  clipboardRace.window.navigator.clipboard.writeText = text => { writes.push(text); return copyB.promise; };
+  const currentCopy = clipboardRace.elements().copy.click();
+  assert.equal(writes.length, 2, 'another write is allowed after the previous one finishes');
+  assert.equal(JSON.parse(writes[1]).data[0].id, '32');
+  const stoppedCopy = clipboardRace.elements();
+  await stoppedCopy.stop.click();
+  copyB.reject(new Error('late denial'));
+  await currentCopy;
+  assert.equal(stoppedCopy.fallback.value, '', 'denial after Stop cannot repopulate the textarea');
+  assert.equal(stoppedCopy.fallback.hidden, true);
+  assert.equal(clipboardRace.document.focusLog.length, 0, 'late denial never refocuses removed capture controls or the page');
   const racing = setup(); const queueResult = deferred(), backgroundRead = deferred();
   racing.fetchQueue.push(queueResult.promise); racing.window.fetch('/incidents/search');
   const racingBackground = await deliver(racing, envelope(14, 14), { url: 'https://xsoar.example/incidents/other-search', firstRead: backgroundRead.promise });
@@ -185,5 +314,5 @@ async function expectText(element, text, message) {
   const rejection = deferred(); compressed.fetchQueue.push(rejection.promise); const actual = compressed.window.fetch('/incidents/search');
   const rejectionCheck = assert.rejects(actual, /native failure/); rejection.reject(new Error('native failure')); await rejectionCheck;
   compressed.window[KEY].stop();
-  console.log('PASS: passive requests; original Promise, Response and arguments; clone-only reads; endpoint pinning; origin checks; ordering; empty search; binary gzip and gzip-base64; unreadable response; clipboard fallback; Stop and restart; 15 MB stream and expansion limits; native rejection.');
+  console.log('PASS: passive requests; original Promise, Response and arguments; clone-only reads; endpoint pinning; origin checks; ordering; empty search; binary gzip and gzip-base64; unreadable response; clipboard fallback without focus and stale-write guard; Stop click, XHR cleanup and restart; 15 MB stream and expansion limits; native rejection.');
 })().catch(error => { console.error(error); process.exitCode = 1; });

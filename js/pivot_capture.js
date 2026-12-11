@@ -10,8 +10,8 @@
   const originalSend = proto && proto.send;
   const abort = new AbortController();
   const decoder = createDecoder({ maxBytes: MAX, signal: abort.signal });
-  let active = true, sequence = 0, latestSequence = -1, latestText = '', pinnedPath = null;
-  const readers = new Set();
+  let active = true, sequence = 0, latestSequence = -1, latestText = '', pinnedPath = null, copying = false;
+  const readers = new Set(), pendingXHR = new Set();
   const document = window.document;
   const host = document.createElement('div');
   host.id = 'soc-case-pivot-capture';
@@ -28,13 +28,22 @@
   const buttons = document.createElement('div'); buttons.style.cssText = 'display:flex;gap:7px;';
   const copy = document.createElement('button'); copy.textContent = 'Copy latest cases'; copy.disabled = true;
   const stop = document.createElement('button'); stop.textContent = 'Stop';
-  for (const button of [copy, stop]) button.style.cssText = 'font:inherit;padding:6px 9px;color:#89b4fa;background:#313244;border:1px solid #45475a;border-radius:0;cursor:pointer;';
+  for (const button of [copy, stop]) {
+    button.type = 'button';
+    button.style.cssText = 'font:inherit;padding:6px 9px;color:#89b4fa;background:#313244;border:1px solid #45475a;border-radius:0;cursor:pointer;';
+  }
   const fallback = document.createElement('textarea');
-  fallback.setAttribute('aria-label', 'Captured cases. Press Ctrl+C to copy.');
+  fallback.setAttribute('aria-label', 'Captured cases for manual copy');
   fallback.readOnly = true; fallback.hidden = true;
   fallback.style.cssText = 'box-sizing:border-box;width:100%;height:85px;margin-top:8px;font:inherit;color:#cdd6f4;background:#181825;border:1px solid #45475a;border-radius:0;';
   buttons.append(copy, stop); panel.append(title, status, detail, buttons, fallback); root.append(panel);
   (document.body || document.documentElement).append(host);
+
+  function clearFallback() {
+    if ((root.activeElement || document.activeElement) === fallback) fallback.blur();
+    fallback.hidden = true;
+    fallback.value = '';
+  }
 
   function sameOriginPath(url) {
     try { const parsed = new URL(url); return parsed.origin === window.location.origin ? parsed.pathname : null; }
@@ -99,7 +108,8 @@
       pinnedPath = path; latestSequence = order; latestText = packed;
       status.textContent = rows.length + ' / ' + payload.total + ' cases';
       detail.textContent = 'Captured ' + receivedAt.toLocaleTimeString() + '. Latest response only.';
-      copy.disabled = false; fallback.hidden = true; fallback.value = '';
+      copy.disabled = copying;
+      clearFallback();
     } catch (error) {
       if (!canCapture(path) || order < latestSequence) return;
       if (error?.code === 'INPUT_SIZE_LIMIT') {
@@ -110,6 +120,7 @@
     }
   }
   function observedFetch() {
+    if (!active) return originalFetch.apply(this, arguments);
     const order = ++sequence;
     const promise = originalFetch.apply(this, arguments);
     if (active && promise && typeof promise.then === 'function') {
@@ -127,8 +138,15 @@
     return promise;
   }
   function observedSend() {
+    if (!active) return originalSend.apply(this, arguments);
     const xhr = this, order = ++sequence;
+    function cleanup() {
+      pendingXHR.delete(cleanup);
+      try { xhr.removeEventListener('load', listener); } catch (_) {}
+      try { xhr.removeEventListener('loadend', cleanup); } catch (_) {}
+    }
     const listener = function () {
+      cleanup();
       if (!active || xhr.status < 200 || xhr.status >= 300 || order < latestSequence) return;
       const path = sameOriginPath(xhr.responseURL); if (!canCapture(path)) return;
       try {
@@ -141,39 +159,60 @@
         void captureInput(input, order, path, 'xhr-json');
       } catch (_) {}
     };
-    try { xhr.addEventListener('load', listener, { once: true }); } catch (_) {}
+    try {
+      xhr.addEventListener('load', listener, { once: true });
+      xhr.addEventListener('loadend', cleanup, { once: true });
+      pendingXHR.add(cleanup);
+    } catch (_) { cleanup(); }
     try { return originalSend.apply(this, arguments); }
-    catch (error) { try { xhr.removeEventListener('load', listener); } catch (_) {} throw error; }
+    catch (error) { cleanup(); throw error; }
   }
   const controller = {
-    show() { host.hidden = false; },
+    show() {
+      if (!host.isConnected) (document.body || document.documentElement).append(host);
+      host.hidden = false;
+    },
     stop() {
       if (!active) return; active = false;
       try { if (window.fetch === observedFetch) window.fetch = originalFetch; } catch (_) {}
       try { if (proto && proto.send === observedSend) proto.send = originalSend; } catch (_) {}
       abort.abort();
       for (const reader of readers) cancelReader(reader);
-      latestText = ''; pinnedPath = null; fallback.value = '';
+      for (const cleanup of pendingXHR) cleanup();
+      latestText = ''; pinnedPath = null;
+      clearFallback();
+      const focused = root.activeElement || document.activeElement;
+      if (focused === copy || focused === stop) focused.blur();
       if (window[KEY] === controller) delete window[KEY];
       host.remove();
     }
   };
-  copy.addEventListener('click', async () => {
-    if (!active || !latestText) return;
+  copy.addEventListener('click', async event => {
+    event.stopPropagation();
+    if (!active || !latestText || copying) return;
     const text = latestText;
+    const order = latestSequence;
+    copying = true;
+    copy.disabled = true;
+    clearFallback();
     try {
       if (!window.navigator.clipboard || typeof window.navigator.clipboard.writeText !== 'function') throw new Error('Clipboard unavailable');
       await window.navigator.clipboard.writeText(text);
-      note('Copied. Paste into Case Pivot, then Load.');
+      if (order === latestSequence) note('Copied. Paste into Case Pivot, then Load.');
     } catch (_) {
-      if (!active) return;
-      fallback.value = text; fallback.hidden = false; fallback.focus(); fallback.select();
-      let copied = false; try { copied = document.execCommand('copy'); } catch (_) {}
-      if (copied) { fallback.hidden = true; fallback.value = ''; note('Copied. Paste into Case Pivot, then Load.'); }
-      else note('Clipboard blocked. Press Ctrl+C in the selected text.');
+      if (!active || order !== latestSequence) return;
+      fallback.value = text;
+      fallback.hidden = false;
+      note('Clipboard blocked. Select the text below and copy it.');
+    } finally {
+      copying = false;
+      if (active) copy.disabled = !latestText;
     }
   });
-  stop.addEventListener('click', controller.stop);
+  stop.addEventListener('click', event => {
+    event.stopPropagation();
+    controller.stop();
+  });
   window[KEY] = controller;
   let hooked = false;
   try { if (typeof originalFetch === 'function') { window.fetch = observedFetch; hooked = window.fetch === observedFetch; } } catch (_) {}

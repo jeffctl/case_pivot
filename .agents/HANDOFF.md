@@ -4,9 +4,9 @@
 
 Open `dist/index.html` for the current app. `VERSION` tracks the release and is printed by the build. The [README](../README.md) covers analyst use and the tests available in a fresh checkout.
 
-SHA-256 is `f98fbe0ec62069e327d1a48b8e2baa62df695515f86aca2cfb8c79a5574ec1b0`. The build writes it to `dist/MANIFEST.sha256.json` under `index.html`.
+SHA-256 is `3ee1ab1032f1491c7b6036f93ded506539fe0cd86cbf37956ba7b3f65b221d2e`. The build writes it to `dist/MANIFEST.sha256.json` under `index.html`.
 
-The 3.6 build compares a selected case with earlier cases and lets analysts load a separate history export. Shared fields searches all discovered fields by default and wraps long values and paths. The build and all eight test runners passed on 2026-12-10. Browser layout remains unverified.
+The 3.6.1 build fixes bookmarklet cleanup and manual clipboard fallback. Replace saved copies from Help and reload the XSOAR tab before using the new bookmarklet. The build and all eight test runners passed. Live XSOAR clipboard behavior remains unverified. The 3.6 build introduced the separate history export and all-field search.
 
 ## Goal
 
@@ -90,7 +90,7 @@ node test/test_pivot_clear_state.cjs --display --search --fields
 - Engine: 49 checks passed.
 - Embedded JSON: 13 checks passed.
 - File and command evidence: 18 checks passed.
-- Passive capture regression passed against the built bookmarklet, including binary gzip, path pinning, and a clear notice for a failed decode on the pinned path.
+- Passive capture regression passed against the built bookmarklet. It covers binary gzip, path pinning, a stale clipboard denial, single-write handling, the manual fallback without automatic focus, and removal of pending XHR listeners on Stop.
 - Field statistics: six checks passed.
 - Standalone app integration: 13 checks passed, including a synthetic 489-case history import, comparison of an active case, mixed-snapshot fallback, and Clear with pending history. The export from the 489-case screenshot was unavailable.
 - Clear state: 25 checks passed, including Shared fields paging and search, and cancellation of a pending envelope decode.
